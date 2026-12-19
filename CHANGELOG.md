@@ -3,6 +3,14 @@
 Todos los cambios notables de WATAQUIZ se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el versionado sigue [SemVer](https://semver.org/lang/es/) (`MAJOR.MINOR.PATCH`).
 
+## [0.12.0] - 2026-12-19
+
+### Commits
+
+- docs: record Roblox category
+- feat(server): support text-only questions in question bank loader
+- feat(assets): add Roblox category questions and roblox-games assets
+
 ## [0.11.0] - 2026-12-19
 
 ### Commits
