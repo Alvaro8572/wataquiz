@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "updated": "2026-12-19",
-  "totalFiles": 105,
+  "totalFiles": 107,
   "categories": {
     "audio_menu": {
       "path": "assets/audio/",
@@ -58,10 +58,10 @@
     },
     "anime": {
       "path": "assets/questions/anime/",
-      "count": 25,
+      "count": 27,
       "desglose": {
         "pokemon": 14,
-        "my-hero-academia": 2,
+        "my-hero-academia": 4,
         "jujutsu-kaisen": 9,
         "demon-slayer": 0,
         "uma-musume": 0,
