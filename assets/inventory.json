@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "updated": "2026-12-19",
-  "totalFiles": 119,
+  "totalFiles": 121,
   "categories": {
     "audio_menu": {
       "path": "assets/audio/",
@@ -75,15 +75,15 @@
     },
     "futbol": {
       "path": "assets/questions/futbol/",
-      "count": 9,
+      "count": 11,
       "desglose": {
         "trofeos": 9,
-        "jugadores": 0,
+        "jugadores": 2,
         "competiciones": 0,
         "escudos": 0
       },
       "faltantes": [
-        "Todas las imágenes de fútbol (jugadores, competiciones, escudos)"
+        "Faltan más imágenes de jugadores, competiciones y escudos"
       ],
       "estado": "parcial"
     },

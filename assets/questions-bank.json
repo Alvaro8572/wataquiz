@@ -1,7 +1,7 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "generated": "2026-12-19",
-  "total": 94,
+  "total": 286,
   "questions": [
     {
       "id": "geografia_europa_alemania_001",
@@ -1364,111 +1364,111 @@
       "media_type": "image"
     },
     {
-      "id": "futbol_trofeos_champions_107",
+      "id": "futbol_trofeo_champions_300",
       "tematica": "Fútbol",
-      "subtematica": "Trofeos",
-      "tipo": "Competición",
+      "subtematica": "Trofeo",
+      "tipo": "Trofeo",
       "enunciado": "¿Qué trofeo es este?",
       "opciones": [
-        "Premier League",
-        "Copa Mundial de la FIFA",
-        "Champions League",
-        "Mundial de Clubes"
+        "Mundial de Clubes",
+        "Recopa Sudamericana",
+        "Copa Libertadores",
+        "Champions League"
       ],
       "correcta": "Champions League",
       "media_url": "/questions/futbol/trofeos/champions.jpg",
       "media_type": "image"
     },
     {
-      "id": "futbol_trofeos_la-liga-espanola_108",
+      "id": "futbol_trofeo_la-liga_301",
       "tematica": "Fútbol",
-      "subtematica": "Trofeos",
-      "tipo": "Competición",
+      "subtematica": "Trofeo",
+      "tipo": "Trofeo",
       "enunciado": "¿Qué trofeo es este?",
       "opciones": [
         "Copa Libertadores",
-        "La Liga",
-        "Recopa Sudamericana",
-        "Mundial de Clubes"
+        "Mundial de Clubes",
+        "Premier League",
+        "La Liga"
       ],
       "correcta": "La Liga",
       "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
       "media_type": "image"
     },
     {
-      "id": "futbol_trofeos_libertadores_109",
+      "id": "futbol_trofeo_libertadores_302",
       "tematica": "Fútbol",
-      "subtematica": "Trofeos",
-      "tipo": "Competición",
+      "subtematica": "Trofeo",
+      "tipo": "Trofeo",
       "enunciado": "¿Qué trofeo es este?",
       "opciones": [
-        "Copa Mundial de la FIFA",
-        "Copa Libertadores",
+        "Eurocopa",
+        "Premier League",
         "La Liga",
-        "Premier League"
+        "Copa Libertadores"
       ],
       "correcta": "Copa Libertadores",
       "media_url": "/questions/futbol/trofeos/libertadores.jpg",
       "media_type": "image"
     },
     {
-      "id": "futbol_trofeos_mundial-de-clubes_110",
+      "id": "futbol_trofeo_mundial-clubes_303",
       "tematica": "Fútbol",
-      "subtematica": "Trofeos",
-      "tipo": "Competición",
+      "subtematica": "Trofeo",
+      "tipo": "Trofeo",
       "enunciado": "¿Qué trofeo es este?",
       "opciones": [
-        "Premier League",
+        "Eurocopa",
+        "Copa América",
         "Champions League",
-        "Mundial de Clubes",
-        "Copa Libertadores"
+        "Mundial de Clubes"
       ],
       "correcta": "Mundial de Clubes",
       "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
       "media_type": "image"
     },
     {
-      "id": "futbol_trofeos_mundial_111",
+      "id": "futbol_trofeo_mundial_304",
       "tematica": "Fútbol",
-      "subtematica": "Trofeos",
-      "tipo": "Competición",
+      "subtematica": "Trofeo",
+      "tipo": "Trofeo",
       "enunciado": "¿Qué trofeo es este?",
       "opciones": [
-        "La Liga",
-        "Copa Libertadores",
-        "Mundial de Clubes",
-        "Copa Mundial de la FIFA"
+        "Copa Mundial",
+        "Champions League",
+        "Premier League",
+        "Copa América"
       ],
-      "correcta": "Copa Mundial de la FIFA",
+      "correcta": "Copa Mundial",
       "media_url": "/questions/futbol/trofeos/mundial.jpg",
       "media_type": "image"
     },
     {
-      "id": "futbol_trofeos_premier-league_112",
+      "id": "futbol_trofeo_premier_305",
       "tematica": "Fútbol",
-      "subtematica": "Trofeos",
-      "tipo": "Competición",
+      "subtematica": "Trofeo",
+      "tipo": "Trofeo",
       "enunciado": "¿Qué trofeo es este?",
       "opciones": [
-        "Copa Mundial de la FIFA",
-        "Recopa Sudamericana",
+        "Copa Mundial",
+        "Eurocopa",
         "Premier League",
-        "Mundial de Clubes"
+        "Copa Libertadores"
       ],
       "correcta": "Premier League",
       "media_url": "/questions/futbol/trofeos/premier-league.jpg",
       "media_type": "image"
     },
     {
-      "id": "futbol_trofeos_recopa_113",
+      "id": "futbol_trofeo_recopa_306",
       "tematica": "Fútbol",
-      "subtematica": "Trofeos",
-      "tipo": "Competición",
+      "subtematica": "Trofeo",
+      "tipo": "Trofeo",
       "enunciado": "¿Qué trofeo es este?",
       "opciones": [
         "Mundial de Clubes",
-        "Premier League",
         "Recopa Sudamericana",
+        "Eurocopa",
         "Copa Libertadores"
       ],
       "correcta": "Recopa Sudamericana",
@@ -1476,35 +1476,3107 @@
       "media_type": "image"
     },
     {
-      "id": "futbol_trofeos_copa-america_200",
+      "id": "futbol_trofeo_eurocopa_307",
       "tematica": "Fútbol",
-      "subtematica": "Trofeos",
-      "tipo": "Competición",
+      "subtematica": "Trofeo",
+      "tipo": "Trofeo",
       "enunciado": "¿Qué trofeo es este?",
       "opciones": [
+        "Eurocopa",
         "Recopa Sudamericana",
         "Copa América",
-        "La Liga",
-        "Eurocopa"
+        "Copa Libertadores"
+      ],
+      "correcta": "Eurocopa",
+      "media_url": "/questions/futbol/trofeos/eurocopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_trofeo_copa-america_308",
+      "tematica": "Fútbol",
+      "subtematica": "Trofeo",
+      "tipo": "Trofeo",
+      "enunciado": "¿Qué trofeo es este?",
+      "opciones": [
+        "Copa América",
+        "Copa Libertadores",
+        "Champions League",
+        "Premier League"
       ],
       "correcta": "Copa América",
       "media_url": "/questions/futbol/trofeos/copa-america.jpg",
       "media_type": "image"
     },
     {
-      "id": "futbol_trofeos_eurocopa_201",
+      "id": "futbol_titulos_champions_2006-07_309",
       "tematica": "Fútbol",
-      "subtematica": "Trofeos",
-      "tipo": "Competición",
-      "enunciado": "¿Qué trofeo es este?",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Champions League 2006-07?",
       "opciones": [
-        "Champions League",
-        "Recopa Sudamericana",
-        "Mundial de Clubes",
-        "Eurocopa"
+        "Liverpool",
+        "Paris Saint-Germain",
+        "Milan",
+        "Barcelona"
       ],
-      "correcta": "Eurocopa",
+      "correcta": "Milan",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_champions_2007-08_310",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Champions League 2007-08?",
+      "opciones": [
+        "Manchester United",
+        "Inter Milan",
+        "Chelsea",
+        "Bayern Munich"
+      ],
+      "correcta": "Manchester United",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_champions_2008-09_311",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Champions League 2008-09?",
+      "opciones": [
+        "Bayern Munich",
+        "Manchester City",
+        "Barcelona",
+        "Manchester United"
+      ],
+      "correcta": "Barcelona",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_champions_2009-10_312",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Champions League 2009-10?",
+      "opciones": [
+        "Inter Milan",
+        "Paris Saint-Germain",
+        "Milan",
+        "Real Madrid"
+      ],
+      "correcta": "Inter Milan",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_champions_2010-11_313",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Champions League 2010-11?",
+      "opciones": [
+        "Milan",
+        "Barcelona",
+        "Manchester City",
+        "Paris Saint-Germain"
+      ],
+      "correcta": "Barcelona",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_champions_2011-12_314",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Champions League 2011-12?",
+      "opciones": [
+        "Manchester United",
+        "Chelsea",
+        "Barcelona",
+        "Real Madrid"
+      ],
+      "correcta": "Chelsea",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_champions_2012-13_315",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Champions League 2012-13?",
+      "opciones": [
+        "Bayern Munich",
+        "Barcelona",
+        "Inter Milan",
+        "Paris Saint-Germain"
+      ],
+      "correcta": "Bayern Munich",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_champions_2013-14_316",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Champions League 2013-14?",
+      "opciones": [
+        "Real Madrid",
+        "Bayern Munich",
+        "Paris Saint-Germain",
+        "Chelsea"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_champions_2014-15_317",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Champions League 2014-15?",
+      "opciones": [
+        "Chelsea",
+        "Barcelona",
+        "Bayern Munich",
+        "Manchester City"
+      ],
+      "correcta": "Barcelona",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_champions_2015-16_318",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Champions League 2015-16?",
+      "opciones": [
+        "Milan",
+        "Paris Saint-Germain",
+        "Real Madrid",
+        "Manchester City"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_champions_2016-17_319",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Champions League 2016-17?",
+      "opciones": [
+        "Barcelona",
+        "Real Madrid",
+        "Milan",
+        "Bayern Munich"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_champions_2017-18_320",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Champions League 2017-18?",
+      "opciones": [
+        "Manchester City",
+        "Real Madrid",
+        "Inter Milan",
+        "Manchester United"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_champions_2018-19_321",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Champions League 2018-19?",
+      "opciones": [
+        "Paris Saint-Germain",
+        "Inter Milan",
+        "Real Madrid",
+        "Liverpool"
+      ],
+      "correcta": "Liverpool",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_champions_2019-20_322",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Champions League 2019-20?",
+      "opciones": [
+        "Paris Saint-Germain",
+        "Bayern Munich",
+        "Barcelona",
+        "Liverpool"
+      ],
+      "correcta": "Bayern Munich",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_champions_2020-21_323",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Champions League 2020-21?",
+      "opciones": [
+        "Chelsea",
+        "Barcelona",
+        "Real Madrid",
+        "Manchester United"
+      ],
+      "correcta": "Chelsea",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_champions_2021-22_324",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Champions League 2021-22?",
+      "opciones": [
+        "Manchester City",
+        "Manchester United",
+        "Chelsea",
+        "Real Madrid"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_champions_2022-23_325",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Champions League 2022-23?",
+      "opciones": [
+        "Liverpool",
+        "Milan",
+        "Inter Milan",
+        "Manchester City"
+      ],
+      "correcta": "Manchester City",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_champions_2023-24_326",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Champions League 2023-24?",
+      "opciones": [
+        "Real Madrid",
+        "Milan",
+        "Bayern Munich",
+        "Paris Saint-Germain"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_champions_2024-25_327",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Champions League 2024-25?",
+      "opciones": [
+        "Paris Saint-Germain",
+        "Real Madrid",
+        "Manchester City",
+        "Bayern Munich"
+      ],
+      "correcta": "Paris Saint-Germain",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_champions_2025-26_328",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Champions League 2025-26?",
+      "opciones": [
+        "Manchester United",
+        "Liverpool",
+        "Manchester City",
+        "Paris Saint-Germain"
+      ],
+      "correcta": "Paris Saint-Germain",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_la-liga_2006-07_329",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la La Liga 2006-07?",
+      "opciones": [
+        "Real Madrid",
+        "Valencia",
+        "Sevilla",
+        "Barcelona"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_la-liga_2007-08_330",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la La Liga 2007-08?",
+      "opciones": [
+        "Real Madrid",
+        "Real Sociedad",
+        "Athletic Club",
+        "Sevilla"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_la-liga_2008-09_331",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la La Liga 2008-09?",
+      "opciones": [
+        "Real Sociedad",
+        "Real Madrid",
+        "Valencia",
+        "Barcelona"
+      ],
+      "correcta": "Barcelona",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_la-liga_2009-10_332",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la La Liga 2009-10?",
+      "opciones": [
+        "Valencia",
+        "Real Madrid",
+        "Sevilla",
+        "Barcelona"
+      ],
+      "correcta": "Barcelona",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_la-liga_2010-11_333",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la La Liga 2010-11?",
+      "opciones": [
+        "Real Madrid",
+        "Barcelona",
+        "Valencia",
+        "Sevilla"
+      ],
+      "correcta": "Barcelona",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_la-liga_2011-12_334",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la La Liga 2011-12?",
+      "opciones": [
+        "Sevilla",
+        "Real Madrid",
+        "Real Sociedad",
+        "Atlético Madrid"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_la-liga_2012-13_335",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la La Liga 2012-13?",
+      "opciones": [
+        "Atlético Madrid",
+        "Barcelona",
+        "Sevilla",
+        "Athletic Club"
+      ],
+      "correcta": "Barcelona",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_la-liga_2013-14_336",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la La Liga 2013-14?",
+      "opciones": [
+        "Real Sociedad",
+        "Atlético Madrid",
+        "Real Madrid",
+        "Valencia"
+      ],
+      "correcta": "Atlético Madrid",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_la-liga_2014-15_337",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la La Liga 2014-15?",
+      "opciones": [
+        "Atlético Madrid",
+        "Real Madrid",
+        "Barcelona",
+        "Athletic Club"
+      ],
+      "correcta": "Barcelona",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_la-liga_2015-16_338",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la La Liga 2015-16?",
+      "opciones": [
+        "Barcelona",
+        "Real Sociedad",
+        "Athletic Club",
+        "Atlético Madrid"
+      ],
+      "correcta": "Barcelona",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_la-liga_2016-17_339",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la La Liga 2016-17?",
+      "opciones": [
+        "Athletic Club",
+        "Valencia",
+        "Real Madrid",
+        "Atlético Madrid"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_la-liga_2017-18_340",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la La Liga 2017-18?",
+      "opciones": [
+        "Athletic Club",
+        "Barcelona",
+        "Atlético Madrid",
+        "Sevilla"
+      ],
+      "correcta": "Barcelona",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_la-liga_2018-19_341",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la La Liga 2018-19?",
+      "opciones": [
+        "Real Sociedad",
+        "Sevilla",
+        "Real Madrid",
+        "Barcelona"
+      ],
+      "correcta": "Barcelona",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_la-liga_2019-20_342",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la La Liga 2019-20?",
+      "opciones": [
+        "Sevilla",
+        "Real Madrid",
+        "Real Sociedad",
+        "Valencia"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_la-liga_2020-21_343",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la La Liga 2020-21?",
+      "opciones": [
+        "Athletic Club",
+        "Real Sociedad",
+        "Sevilla",
+        "Atlético Madrid"
+      ],
+      "correcta": "Atlético Madrid",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_la-liga_2021-22_344",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la La Liga 2021-22?",
+      "opciones": [
+        "Sevilla",
+        "Real Madrid",
+        "Real Sociedad",
+        "Valencia"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_la-liga_2022-23_345",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la La Liga 2022-23?",
+      "opciones": [
+        "Athletic Club",
+        "Barcelona",
+        "Sevilla",
+        "Atlético Madrid"
+      ],
+      "correcta": "Barcelona",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_la-liga_2023-24_346",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la La Liga 2023-24?",
+      "opciones": [
+        "Real Sociedad",
+        "Barcelona",
+        "Atlético Madrid",
+        "Real Madrid"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_la-liga_2024-25_347",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la La Liga 2024-25?",
+      "opciones": [
+        "Sevilla",
+        "Athletic Club",
+        "Atlético Madrid",
+        "Barcelona"
+      ],
+      "correcta": "Barcelona",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_la-liga_2025-26_348",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la La Liga 2025-26?",
+      "opciones": [
+        "Sevilla",
+        "Barcelona",
+        "Valencia",
+        "Atlético Madrid"
+      ],
+      "correcta": "Barcelona",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_libertadores_2007_349",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Libertadores 2007?",
+      "opciones": [
+        "Santos",
+        "Grêmio",
+        "Palmeiras",
+        "Boca Juniors"
+      ],
+      "correcta": "Boca Juniors",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_libertadores_2008_350",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Libertadores 2008?",
+      "opciones": [
+        "Boca Juniors",
+        "Palmeiras",
+        "LDU Quito",
+        "Botafogo"
+      ],
+      "correcta": "LDU Quito",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_libertadores_2009_351",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Libertadores 2009?",
+      "opciones": [
+        "River Plate",
+        "San Lorenzo",
+        "Estudiantes",
+        "LDU Quito"
+      ],
+      "correcta": "Estudiantes",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_libertadores_2010_352",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Libertadores 2010?",
+      "opciones": [
+        "Internacional",
+        "Santos",
+        "River Plate",
+        "Grêmio"
+      ],
+      "correcta": "Internacional",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_libertadores_2011_353",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Libertadores 2011?",
+      "opciones": [
+        "LDU Quito",
+        "Fluminense",
+        "Atlético Nacional",
+        "Santos"
+      ],
+      "correcta": "Santos",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_libertadores_2012_354",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Libertadores 2012?",
+      "opciones": [
+        "Palmeiras",
+        "San Lorenzo",
+        "Corinthians",
+        "Atlético Nacional"
+      ],
+      "correcta": "Corinthians",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_libertadores_2013_355",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Libertadores 2013?",
+      "opciones": [
+        "LDU Quito",
+        "Atlético Mineiro",
+        "San Lorenzo",
+        "Flamengo"
+      ],
+      "correcta": "Atlético Mineiro",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_libertadores_2014_356",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Libertadores 2014?",
+      "opciones": [
+        "Botafogo",
+        "San Lorenzo",
+        "Corinthians",
+        "Boca Juniors"
+      ],
+      "correcta": "San Lorenzo",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_libertadores_2015_357",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Libertadores 2015?",
+      "opciones": [
+        "Palmeiras",
+        "Botafogo",
+        "San Lorenzo",
+        "River Plate"
+      ],
+      "correcta": "River Plate",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_libertadores_2016_358",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Libertadores 2016?",
+      "opciones": [
+        "Atlético Mineiro",
+        "Flamengo",
+        "San Lorenzo",
+        "Atlético Nacional"
+      ],
+      "correcta": "Atlético Nacional",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_libertadores_2017_359",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Libertadores 2017?",
+      "opciones": [
+        "Botafogo",
+        "Corinthians",
+        "Boca Juniors",
+        "Grêmio"
+      ],
+      "correcta": "Grêmio",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_libertadores_2018_360",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Libertadores 2018?",
+      "opciones": [
+        "Santos",
+        "River Plate",
+        "Flamengo",
+        "Estudiantes"
+      ],
+      "correcta": "River Plate",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_libertadores_2019_361",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Libertadores 2019?",
+      "opciones": [
+        "San Lorenzo",
+        "Santos",
+        "LDU Quito",
+        "Flamengo"
+      ],
+      "correcta": "Flamengo",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_libertadores_2020_362",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Libertadores 2020?",
+      "opciones": [
+        "Fluminense",
+        "Boca Juniors",
+        "Palmeiras",
+        "LDU Quito"
+      ],
+      "correcta": "Palmeiras",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_libertadores_2021_363",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Libertadores 2021?",
+      "opciones": [
+        "Estudiantes",
+        "LDU Quito",
+        "Palmeiras",
+        "Atlético Mineiro"
+      ],
+      "correcta": "Palmeiras",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_libertadores_2022_364",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Libertadores 2022?",
+      "opciones": [
+        "River Plate",
+        "Flamengo",
+        "Grêmio",
+        "Internacional"
+      ],
+      "correcta": "Flamengo",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_libertadores_2023_365",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Libertadores 2023?",
+      "opciones": [
+        "River Plate",
+        "Atlético Nacional",
+        "Boca Juniors",
+        "Fluminense"
+      ],
+      "correcta": "Fluminense",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_libertadores_2024_366",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Libertadores 2024?",
+      "opciones": [
+        "San Lorenzo",
+        "LDU Quito",
+        "Botafogo",
+        "Internacional"
+      ],
+      "correcta": "Botafogo",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_libertadores_2025_367",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Libertadores 2025?",
+      "opciones": [
+        "Flamengo",
+        "Boca Juniors",
+        "Estudiantes",
+        "Santos"
+      ],
+      "correcta": "Flamengo",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_libertadores_2026_368",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Libertadores 2026?",
+      "opciones": [
+        "River Plate",
+        "Palmeiras",
+        "Grêmio",
+        "Corinthians"
+      ],
+      "correcta": "Palmeiras",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial-clubes_2005_369",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Mundial de Clubes 2005?",
+      "opciones": [
+        "Liverpool",
+        "Internacional",
+        "São Paulo",
+        "Corinthians"
+      ],
+      "correcta": "São Paulo",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial-clubes_2006_370",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Mundial de Clubes 2006?",
+      "opciones": [
+        "Corinthians",
+        "Chelsea",
+        "Manchester United",
+        "Internacional"
+      ],
+      "correcta": "Internacional",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial-clubes_2007_371",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Mundial de Clubes 2007?",
+      "opciones": [
+        "Milan",
+        "Real Madrid",
+        "Barcelona",
+        "Inter Milan"
+      ],
+      "correcta": "Milan",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial-clubes_2008_372",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Mundial de Clubes 2008?",
+      "opciones": [
+        "Inter Milan",
+        "Barcelona",
+        "Manchester United",
+        "Real Madrid"
+      ],
+      "correcta": "Manchester United",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial-clubes_2009_373",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Mundial de Clubes 2009?",
+      "opciones": [
+        "Milan",
+        "Barcelona",
+        "Inter Milan",
+        "Bayern Munich"
+      ],
+      "correcta": "Barcelona",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial-clubes_2010_374",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Mundial de Clubes 2010?",
+      "opciones": [
+        "Internacional",
+        "Manchester City",
+        "Inter Milan",
+        "Barcelona"
+      ],
+      "correcta": "Inter Milan",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial-clubes_2011_375",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Mundial de Clubes 2011?",
+      "opciones": [
+        "Real Madrid",
+        "Barcelona",
+        "Internacional",
+        "Manchester City"
+      ],
+      "correcta": "Barcelona",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial-clubes_2012_376",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Mundial de Clubes 2012?",
+      "opciones": [
+        "Corinthians",
+        "Real Madrid",
+        "Chelsea",
+        "Internacional"
+      ],
+      "correcta": "Corinthians",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial-clubes_2013_377",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Mundial de Clubes 2013?",
+      "opciones": [
+        "São Paulo",
+        "Chelsea",
+        "Bayern Munich",
+        "Internacional"
+      ],
+      "correcta": "Bayern Munich",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial-clubes_2014_378",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Mundial de Clubes 2014?",
+      "opciones": [
+        "Chelsea",
+        "Real Madrid",
+        "Inter Milan",
+        "Barcelona"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial-clubes_2015_379",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Mundial de Clubes 2015?",
+      "opciones": [
+        "Manchester United",
+        "Barcelona",
+        "Liverpool",
+        "Inter Milan"
+      ],
+      "correcta": "Barcelona",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial-clubes_2016_380",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Mundial de Clubes 2016?",
+      "opciones": [
+        "Bayern Munich",
+        "Barcelona",
+        "Manchester City",
+        "Real Madrid"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial-clubes_2017_381",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Mundial de Clubes 2017?",
+      "opciones": [
+        "Real Madrid",
+        "Manchester City",
+        "Inter Milan",
+        "Milan"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial-clubes_2018_382",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Mundial de Clubes 2018?",
+      "opciones": [
+        "Real Madrid",
+        "Manchester United",
+        "Bayern Munich",
+        "Corinthians"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial-clubes_2019_383",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Mundial de Clubes 2019?",
+      "opciones": [
+        "Milan",
+        "Liverpool",
+        "Corinthians",
+        "Manchester City"
+      ],
+      "correcta": "Liverpool",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial-clubes_2020_384",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Mundial de Clubes 2020?",
+      "opciones": [
+        "Liverpool",
+        "Barcelona",
+        "São Paulo",
+        "Bayern Munich"
+      ],
+      "correcta": "Bayern Munich",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial-clubes_2021_385",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Mundial de Clubes 2021?",
+      "opciones": [
+        "Inter Milan",
+        "Chelsea",
+        "Corinthians",
+        "São Paulo"
+      ],
+      "correcta": "Chelsea",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial-clubes_2022_386",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Mundial de Clubes 2022?",
+      "opciones": [
+        "Manchester United",
+        "Chelsea",
+        "Internacional",
+        "Real Madrid"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial-clubes_2023_387",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Mundial de Clubes 2023?",
+      "opciones": [
+        "Inter Milan",
+        "Barcelona",
+        "São Paulo",
+        "Manchester City"
+      ],
+      "correcta": "Manchester City",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial-clubes_2025_388",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Mundial de Clubes 2025?",
+      "opciones": [
+        "Real Madrid",
+        "Barcelona",
+        "Chelsea",
+        "Inter Milan"
+      ],
+      "correcta": "Chelsea",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial_1938_389",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Mundial 1938?",
+      "opciones": [
+        "Inglaterra",
+        "Italia",
+        "Uruguay",
+        "España"
+      ],
+      "correcta": "Italia",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial_1950_390",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Mundial 1950?",
+      "opciones": [
+        "Brasil",
+        "Argentina",
+        "Alemania Federal",
+        "Uruguay"
+      ],
+      "correcta": "Uruguay",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial_1954_391",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Mundial 1954?",
+      "opciones": [
+        "Argentina",
+        "Italia",
+        "Alemania Federal",
+        "Alemania"
+      ],
+      "correcta": "Alemania Federal",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial_1958_392",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Mundial 1958?",
+      "opciones": [
+        "Alemania",
+        "Brasil",
+        "España",
+        "Uruguay"
+      ],
+      "correcta": "Brasil",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial_1962_393",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Mundial 1962?",
+      "opciones": [
+        "Argentina",
+        "España",
+        "Brasil",
+        "Inglaterra"
+      ],
+      "correcta": "Brasil",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial_1966_394",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Mundial 1966?",
+      "opciones": [
+        "Argentina",
+        "Alemania Federal",
+        "Uruguay",
+        "Inglaterra"
+      ],
+      "correcta": "Inglaterra",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial_1970_395",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Mundial 1970?",
+      "opciones": [
+        "Alemania",
+        "Brasil",
+        "Alemania Federal",
+        "Francia"
+      ],
+      "correcta": "Brasil",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial_1974_396",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Mundial 1974?",
+      "opciones": [
+        "España",
+        "Francia",
+        "Alemania Federal",
+        "Uruguay"
+      ],
+      "correcta": "Alemania Federal",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial_1978_397",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Mundial 1978?",
+      "opciones": [
+        "España",
+        "Francia",
+        "Inglaterra",
+        "Argentina"
+      ],
+      "correcta": "Argentina",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial_1982_398",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Mundial 1982?",
+      "opciones": [
+        "Italia",
+        "España",
+        "Francia",
+        "Argentina"
+      ],
+      "correcta": "Italia",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial_1986_399",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Mundial 1986?",
+      "opciones": [
+        "Italia",
+        "Argentina",
+        "Inglaterra",
+        "España"
+      ],
+      "correcta": "Argentina",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial_1990_400",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Mundial 1990?",
+      "opciones": [
+        "Italia",
+        "Alemania Federal",
+        "Francia",
+        "Brasil"
+      ],
+      "correcta": "Alemania Federal",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial_1994_401",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Mundial 1994?",
+      "opciones": [
+        "Uruguay",
+        "Francia",
+        "Brasil",
+        "Alemania Federal"
+      ],
+      "correcta": "Brasil",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial_1998_402",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Mundial 1998?",
+      "opciones": [
+        "Francia",
+        "Alemania",
+        "Inglaterra",
+        "Alemania Federal"
+      ],
+      "correcta": "Francia",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial_2002_403",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Mundial 2002?",
+      "opciones": [
+        "Inglaterra",
+        "Italia",
+        "Brasil",
+        "España"
+      ],
+      "correcta": "Brasil",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial_2006_404",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Mundial 2006?",
+      "opciones": [
+        "España",
+        "Italia",
+        "Alemania Federal",
+        "Uruguay"
+      ],
+      "correcta": "Italia",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial_2010_405",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Mundial 2010?",
+      "opciones": [
+        "Argentina",
+        "Italia",
+        "Francia",
+        "España"
+      ],
+      "correcta": "España",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial_2014_406",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Mundial 2014?",
+      "opciones": [
+        "España",
+        "Uruguay",
+        "Alemania",
+        "Brasil"
+      ],
+      "correcta": "Alemania",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial_2018_407",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Mundial 2018?",
+      "opciones": [
+        "España",
+        "Francia",
+        "Alemania",
+        "Brasil"
+      ],
+      "correcta": "Francia",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_mundial_2022_408",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa Mundial 2022?",
+      "opciones": [
+        "Inglaterra",
+        "España",
+        "Alemania Federal",
+        "Argentina"
+      ],
+      "correcta": "Argentina",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_premier_2006-07_409",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Premier League 2006-07?",
+      "opciones": [
+        "Manchester City",
+        "Liverpool",
+        "Leicester City",
+        "Manchester United"
+      ],
+      "correcta": "Manchester United",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_premier_2007-08_410",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Premier League 2007-08?",
+      "opciones": [
+        "Manchester United",
+        "Arsenal",
+        "Liverpool",
+        "Manchester City"
+      ],
+      "correcta": "Manchester United",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_premier_2008-09_411",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Premier League 2008-09?",
+      "opciones": [
+        "Liverpool",
+        "Leicester City",
+        "Manchester United",
+        "Arsenal"
+      ],
+      "correcta": "Manchester United",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_premier_2009-10_412",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Premier League 2009-10?",
+      "opciones": [
+        "Chelsea",
+        "Manchester United",
+        "Leicester City",
+        "Arsenal"
+      ],
+      "correcta": "Chelsea",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_premier_2010-11_413",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Premier League 2010-11?",
+      "opciones": [
+        "Manchester City",
+        "Chelsea",
+        "Leicester City",
+        "Manchester United"
+      ],
+      "correcta": "Manchester United",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_premier_2011-12_414",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Premier League 2011-12?",
+      "opciones": [
+        "Liverpool",
+        "Manchester United",
+        "Manchester City",
+        "Arsenal"
+      ],
+      "correcta": "Manchester City",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_premier_2012-13_415",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Premier League 2012-13?",
+      "opciones": [
+        "Liverpool",
+        "Arsenal",
+        "Manchester United",
+        "Leicester City"
+      ],
+      "correcta": "Manchester United",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_premier_2013-14_416",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Premier League 2013-14?",
+      "opciones": [
+        "Liverpool",
+        "Manchester United",
+        "Manchester City",
+        "Leicester City"
+      ],
+      "correcta": "Manchester City",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_premier_2014-15_417",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Premier League 2014-15?",
+      "opciones": [
+        "Liverpool",
+        "Chelsea",
+        "Manchester United",
+        "Manchester City"
+      ],
+      "correcta": "Chelsea",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_premier_2015-16_418",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Premier League 2015-16?",
+      "opciones": [
+        "Manchester City",
+        "Leicester City",
+        "Manchester United",
+        "Arsenal"
+      ],
+      "correcta": "Leicester City",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_premier_2016-17_419",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Premier League 2016-17?",
+      "opciones": [
+        "Manchester City",
+        "Manchester United",
+        "Chelsea",
+        "Liverpool"
+      ],
+      "correcta": "Chelsea",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_premier_2017-18_420",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Premier League 2017-18?",
+      "opciones": [
+        "Liverpool",
+        "Manchester City",
+        "Chelsea",
+        "Manchester United"
+      ],
+      "correcta": "Manchester City",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_premier_2018-19_421",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Premier League 2018-19?",
+      "opciones": [
+        "Liverpool",
+        "Manchester United",
+        "Arsenal",
+        "Manchester City"
+      ],
+      "correcta": "Manchester City",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_premier_2019-20_422",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Premier League 2019-20?",
+      "opciones": [
+        "Chelsea",
+        "Liverpool",
+        "Manchester City",
+        "Arsenal"
+      ],
+      "correcta": "Liverpool",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_premier_2020-21_423",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Premier League 2020-21?",
+      "opciones": [
+        "Chelsea",
+        "Liverpool",
+        "Manchester City",
+        "Manchester United"
+      ],
+      "correcta": "Manchester City",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_premier_2021-22_424",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Premier League 2021-22?",
+      "opciones": [
+        "Leicester City",
+        "Liverpool",
+        "Manchester City",
+        "Manchester United"
+      ],
+      "correcta": "Manchester City",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_premier_2022-23_425",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Premier League 2022-23?",
+      "opciones": [
+        "Arsenal",
+        "Leicester City",
+        "Liverpool",
+        "Manchester City"
+      ],
+      "correcta": "Manchester City",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_premier_2023-24_426",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Premier League 2023-24?",
+      "opciones": [
+        "Manchester City",
+        "Arsenal",
+        "Chelsea",
+        "Manchester United"
+      ],
+      "correcta": "Manchester City",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_premier_2024-25_427",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Premier League 2024-25?",
+      "opciones": [
+        "Chelsea",
+        "Leicester City",
+        "Manchester City",
+        "Liverpool"
+      ],
+      "correcta": "Liverpool",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_premier_2025-26_428",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Premier League 2025-26?",
+      "opciones": [
+        "Arsenal",
+        "Manchester City",
+        "Liverpool",
+        "Chelsea"
+      ],
+      "correcta": "Arsenal",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_recopa_2007_429",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Recopa Sudamericana 2007?",
+      "opciones": [
+        "Racing",
+        "Internacional",
+        "Independiente del Valle",
+        "Grêmio"
+      ],
+      "correcta": "Internacional",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_recopa_2008_430",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Recopa Sudamericana 2008?",
+      "opciones": [
+        "Grêmio",
+        "Santos",
+        "Boca Juniors",
+        "Fluminense"
+      ],
+      "correcta": "Boca Juniors",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_recopa_2009_431",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Recopa Sudamericana 2009?",
+      "opciones": [
+        "Corinthians",
+        "Atlético Mineiro",
+        "Fluminense",
+        "LDU Quito"
+      ],
+      "correcta": "LDU Quito",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_recopa_2010_432",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Recopa Sudamericana 2010?",
+      "opciones": [
+        "LDU Quito",
+        "Atlético Mineiro",
+        "Santos",
+        "Corinthians"
+      ],
+      "correcta": "LDU Quito",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_recopa_2011_433",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Recopa Sudamericana 2011?",
+      "opciones": [
+        "Fluminense",
+        "Internacional",
+        "Atlético Nacional",
+        "LDU Quito"
+      ],
+      "correcta": "Internacional",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_recopa_2012_434",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Recopa Sudamericana 2012?",
+      "opciones": [
+        "Internacional",
+        "Palmeiras",
+        "Santos",
+        "Fluminense"
+      ],
+      "correcta": "Santos",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_recopa_2013_435",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Recopa Sudamericana 2013?",
+      "opciones": [
+        "Internacional",
+        "Grêmio",
+        "Fluminense",
+        "Corinthians"
+      ],
+      "correcta": "Corinthians",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_recopa_2014_436",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Recopa Sudamericana 2014?",
+      "opciones": [
+        "Fluminense",
+        "Lanús",
+        "Atlético Mineiro",
+        "Independiente del Valle"
+      ],
+      "correcta": "Atlético Mineiro",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_recopa_2015_437",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Recopa Sudamericana 2015?",
+      "opciones": [
+        "River Plate",
+        "Fluminense",
+        "Grêmio",
+        "Boca Juniors"
+      ],
+      "correcta": "River Plate",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_recopa_2016_438",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Recopa Sudamericana 2016?",
+      "opciones": [
+        "River Plate",
+        "Corinthians",
+        "Atlético Mineiro",
+        "Lanús"
+      ],
+      "correcta": "River Plate",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_recopa_2017_439",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Recopa Sudamericana 2017?",
+      "opciones": [
+        "Independiente del Valle",
+        "River Plate",
+        "Atlético Nacional",
+        "Corinthians"
+      ],
+      "correcta": "Atlético Nacional",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_recopa_2018_440",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Recopa Sudamericana 2018?",
+      "opciones": [
+        "Flamengo",
+        "Grêmio",
+        "Independiente del Valle",
+        "Palmeiras"
+      ],
+      "correcta": "Grêmio",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_recopa_2019_441",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Recopa Sudamericana 2019?",
+      "opciones": [
+        "River Plate",
+        "Independiente del Valle",
+        "Santos",
+        "Palmeiras"
+      ],
+      "correcta": "River Plate",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_recopa_2020_442",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Recopa Sudamericana 2020?",
+      "opciones": [
+        "Flamengo",
+        "Palmeiras",
+        "Lanús",
+        "Fluminense"
+      ],
+      "correcta": "Flamengo",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_recopa_2021_443",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Recopa Sudamericana 2021?",
+      "opciones": [
+        "Santos",
+        "Lanús",
+        "Defensa y Justicia",
+        "Boca Juniors"
+      ],
+      "correcta": "Defensa y Justicia",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_recopa_2022_444",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Recopa Sudamericana 2022?",
+      "opciones": [
+        "Atlético Mineiro",
+        "Lanús",
+        "Palmeiras",
+        "River Plate"
+      ],
+      "correcta": "Palmeiras",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_recopa_2023_445",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Recopa Sudamericana 2023?",
+      "opciones": [
+        "Defensa y Justicia",
+        "LDU Quito",
+        "Independiente del Valle",
+        "Lanús"
+      ],
+      "correcta": "Independiente del Valle",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_recopa_2024_446",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Recopa Sudamericana 2024?",
+      "opciones": [
+        "River Plate",
+        "Grêmio",
+        "Corinthians",
+        "Fluminense"
+      ],
+      "correcta": "Fluminense",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_recopa_2025_447",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Recopa Sudamericana 2025?",
+      "opciones": [
+        "Corinthians",
+        "Fluminense",
+        "Atlético Mineiro",
+        "Racing"
+      ],
+      "correcta": "Racing",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_recopa_2026_448",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Recopa Sudamericana 2026?",
+      "opciones": [
+        "Grêmio",
+        "Atlético Mineiro",
+        "River Plate",
+        "Lanús"
+      ],
+      "correcta": "Lanús",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_eurocopa_1960_449",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Eurocopa 1960?",
+      "opciones": [
+        "Checoslovaquia",
+        "Unión Soviética",
+        "Italia",
+        "Países Bajos"
+      ],
+      "correcta": "Unión Soviética",
       "media_url": "/questions/futbol/trofeos/eurocopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_eurocopa_1964_450",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Eurocopa 1964?",
+      "opciones": [
+        "Unión Soviética",
+        "Portugal",
+        "España",
+        "Dinamarca"
+      ],
+      "correcta": "España",
+      "media_url": "/questions/futbol/trofeos/eurocopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_eurocopa_1968_451",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Eurocopa 1968?",
+      "opciones": [
+        "Checoslovaquia",
+        "Alemania",
+        "Italia",
+        "Países Bajos"
+      ],
+      "correcta": "Italia",
+      "media_url": "/questions/futbol/trofeos/eurocopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_eurocopa_1972_452",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Eurocopa 1972?",
+      "opciones": [
+        "Países Bajos",
+        "Alemania Federal",
+        "Checoslovaquia",
+        "Dinamarca"
+      ],
+      "correcta": "Alemania Federal",
+      "media_url": "/questions/futbol/trofeos/eurocopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_eurocopa_1976_453",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Eurocopa 1976?",
+      "opciones": [
+        "Italia",
+        "Francia",
+        "Checoslovaquia",
+        "España"
+      ],
+      "correcta": "Checoslovaquia",
+      "media_url": "/questions/futbol/trofeos/eurocopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_eurocopa_1980_454",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Eurocopa 1980?",
+      "opciones": [
+        "España",
+        "Alemania",
+        "Portugal",
+        "Alemania Federal"
+      ],
+      "correcta": "Alemania Federal",
+      "media_url": "/questions/futbol/trofeos/eurocopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_eurocopa_1984_455",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Eurocopa 1984?",
+      "opciones": [
+        "Alemania",
+        "Francia",
+        "Checoslovaquia",
+        "Italia"
+      ],
+      "correcta": "Francia",
+      "media_url": "/questions/futbol/trofeos/eurocopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_eurocopa_1988_456",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Eurocopa 1988?",
+      "opciones": [
+        "Países Bajos",
+        "Portugal",
+        "Italia",
+        "Grecia"
+      ],
+      "correcta": "Países Bajos",
+      "media_url": "/questions/futbol/trofeos/eurocopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_eurocopa_1992_457",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Eurocopa 1992?",
+      "opciones": [
+        "Italia",
+        "Dinamarca",
+        "Checoslovaquia",
+        "Alemania"
+      ],
+      "correcta": "Dinamarca",
+      "media_url": "/questions/futbol/trofeos/eurocopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_eurocopa_1996_458",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Eurocopa 1996?",
+      "opciones": [
+        "Checoslovaquia",
+        "Alemania Federal",
+        "Italia",
+        "Alemania"
+      ],
+      "correcta": "Alemania",
+      "media_url": "/questions/futbol/trofeos/eurocopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_eurocopa_2000_459",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Eurocopa 2000?",
+      "opciones": [
+        "Grecia",
+        "España",
+        "Portugal",
+        "Francia"
+      ],
+      "correcta": "Francia",
+      "media_url": "/questions/futbol/trofeos/eurocopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_eurocopa_2004_460",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Eurocopa 2004?",
+      "opciones": [
+        "Grecia",
+        "Dinamarca",
+        "Italia",
+        "Francia"
+      ],
+      "correcta": "Grecia",
+      "media_url": "/questions/futbol/trofeos/eurocopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_eurocopa_2008_461",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Eurocopa 2008?",
+      "opciones": [
+        "Francia",
+        "Portugal",
+        "Checoslovaquia",
+        "España"
+      ],
+      "correcta": "España",
+      "media_url": "/questions/futbol/trofeos/eurocopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_eurocopa_2012_462",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Eurocopa 2012?",
+      "opciones": [
+        "Alemania Federal",
+        "Grecia",
+        "Dinamarca",
+        "España"
+      ],
+      "correcta": "España",
+      "media_url": "/questions/futbol/trofeos/eurocopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_eurocopa_2016_463",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Eurocopa 2016?",
+      "opciones": [
+        "Portugal",
+        "Dinamarca",
+        "Grecia",
+        "Unión Soviética"
+      ],
+      "correcta": "Portugal",
+      "media_url": "/questions/futbol/trofeos/eurocopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_eurocopa_2020_464",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Eurocopa 2020?",
+      "opciones": [
+        "España",
+        "Portugal",
+        "Italia",
+        "Alemania Federal"
+      ],
+      "correcta": "Italia",
+      "media_url": "/questions/futbol/trofeos/eurocopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_eurocopa_2024_465",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Eurocopa 2024?",
+      "opciones": [
+        "España",
+        "Dinamarca",
+        "Alemania Federal",
+        "Portugal"
+      ],
+      "correcta": "España",
+      "media_url": "/questions/futbol/trofeos/eurocopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_copa-america_1967_466",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa América 1967?",
+      "opciones": [
+        "Brasil",
+        "Chile",
+        "Colombia",
+        "Uruguay"
+      ],
+      "correcta": "Uruguay",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_copa-america_1975_467",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa América 1975?",
+      "opciones": [
+        "Perú",
+        "Paraguay",
+        "Argentina",
+        "Brasil"
+      ],
+      "correcta": "Perú",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_copa-america_1979_468",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa América 1979?",
+      "opciones": [
+        "Paraguay",
+        "Colombia",
+        "Brasil",
+        "Perú"
+      ],
+      "correcta": "Paraguay",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_copa-america_1983_469",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa América 1983?",
+      "opciones": [
+        "Paraguay",
+        "Uruguay",
+        "Colombia",
+        "Chile"
+      ],
+      "correcta": "Uruguay",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_copa-america_1987_470",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa América 1987?",
+      "opciones": [
+        "Colombia",
+        "Chile",
+        "Argentina",
+        "Uruguay"
+      ],
+      "correcta": "Uruguay",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_copa-america_1989_471",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa América 1989?",
+      "opciones": [
+        "Brasil",
+        "Argentina",
+        "Paraguay",
+        "Colombia"
+      ],
+      "correcta": "Brasil",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_copa-america_1991_472",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa América 1991?",
+      "opciones": [
+        "Uruguay",
+        "Brasil",
+        "Argentina",
+        "Paraguay"
+      ],
+      "correcta": "Argentina",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_copa-america_1993_473",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa América 1993?",
+      "opciones": [
+        "Perú",
+        "Argentina",
+        "Chile",
+        "Uruguay"
+      ],
+      "correcta": "Argentina",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_copa-america_1995_474",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa América 1995?",
+      "opciones": [
+        "Uruguay",
+        "Paraguay",
+        "Colombia",
+        "Brasil"
+      ],
+      "correcta": "Uruguay",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_copa-america_1997_475",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa América 1997?",
+      "opciones": [
+        "Brasil",
+        "Uruguay",
+        "Paraguay",
+        "Argentina"
+      ],
+      "correcta": "Brasil",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_copa-america_1999_476",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa América 1999?",
+      "opciones": [
+        "Perú",
+        "Uruguay",
+        "Brasil",
+        "Colombia"
+      ],
+      "correcta": "Brasil",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_copa-america_2001_477",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa América 2001?",
+      "opciones": [
+        "Brasil",
+        "Uruguay",
+        "Colombia",
+        "Perú"
+      ],
+      "correcta": "Colombia",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_copa-america_2004_478",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa América 2004?",
+      "opciones": [
+        "Paraguay",
+        "Colombia",
+        "Brasil",
+        "Uruguay"
+      ],
+      "correcta": "Brasil",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_copa-america_2007_479",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa América 2007?",
+      "opciones": [
+        "Chile",
+        "Uruguay",
+        "Brasil",
+        "Perú"
+      ],
+      "correcta": "Brasil",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_copa-america_2011_480",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa América 2011?",
+      "opciones": [
+        "Perú",
+        "Paraguay",
+        "Brasil",
+        "Uruguay"
+      ],
+      "correcta": "Uruguay",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_copa-america_2015_481",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa América 2015?",
+      "opciones": [
+        "Paraguay",
+        "Uruguay",
+        "Chile",
+        "Argentina"
+      ],
+      "correcta": "Chile",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_copa-america_2016_482",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa América 2016?",
+      "opciones": [
+        "Perú",
+        "Argentina",
+        "Brasil",
+        "Chile"
+      ],
+      "correcta": "Chile",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_copa-america_2019_483",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa América 2019?",
+      "opciones": [
+        "Brasil",
+        "Argentina",
+        "Perú",
+        "Colombia"
+      ],
+      "correcta": "Brasil",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_copa-america_2021_484",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa América 2021?",
+      "opciones": [
+        "Chile",
+        "Argentina",
+        "Perú",
+        "Paraguay"
+      ],
+      "correcta": "Argentina",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_titulos_copa-america_2024_485",
+      "tematica": "Fútbol",
+      "subtematica": "Títulos",
+      "tipo": "Títulos",
+      "enunciado": "¿Quién ganó la Copa América 2024?",
+      "opciones": [
+        "Argentina",
+        "Uruguay",
+        "Brasil",
+        "Colombia"
+      ],
+      "correcta": "Argentina",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_datos_max_goleador_mundiales_486",
+      "tematica": "Fútbol",
+      "subtematica": "Datos",
+      "tipo": "Datos",
+      "enunciado": "¿Quién es el máximo goleador histórico de los Mundiales?",
+      "opciones": [
+        "Pelé",
+        "Gerd Müller",
+        "Miroslav Klose",
+        "Ronaldo Nazário"
+      ],
+      "correcta": "Miroslav Klose",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_datos_mas_mundiales_487",
+      "tematica": "Fútbol",
+      "subtematica": "Datos",
+      "tipo": "Datos",
+      "enunciado": "¿Qué selección ganó más Copas del Mundo?",
+      "opciones": [
+        "Italia",
+        "Argentina",
+        "Brasil",
+        "Alemania"
+      ],
+      "correcta": "Brasil",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_datos_mas_champions_club_488",
+      "tematica": "Fútbol",
+      "subtematica": "Datos",
+      "tipo": "Datos",
+      "enunciado": "¿Qué club ganó más veces la Champions League?",
+      "opciones": [
+        "Liverpool",
+        "Real Madrid",
+        "Bayern Munich",
+        "Milan"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_datos_mas_libertadores_489",
+      "tematica": "Fútbol",
+      "subtematica": "Datos",
+      "tipo": "Datos",
+      "enunciado": "¿Qué club ganó más veces la Copa Libertadores?",
+      "opciones": [
+        "Independiente",
+        "Nacional",
+        "Peñarol",
+        "Boca Juniors"
+      ],
+      "correcta": "Independiente",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_datos_mas_copa_america_490",
+      "tematica": "Fútbol",
+      "subtematica": "Datos",
+      "tipo": "Datos",
+      "enunciado": "¿Qué selección ganó más veces la Copa América?",
+      "opciones": [
+        "Uruguay",
+        "Brasil",
+        "Argentina",
+        "Chile"
+      ],
+      "correcta": "Argentina",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_datos_mas_eurocopas_491",
+      "tematica": "Fútbol",
+      "subtematica": "Datos",
+      "tipo": "Datos",
+      "enunciado": "¿Qué selección ganó más veces la Eurocopa?",
+      "opciones": [
+        "España",
+        "Alemania",
+        "Francia",
+        "Italia"
+      ],
+      "correcta": "España",
+      "media_url": "/questions/futbol/trofeos/eurocopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_datos_mas_premier_492",
+      "tematica": "Fútbol",
+      "subtematica": "Datos",
+      "tipo": "Datos",
+      "enunciado": "¿Qué club ganó más veces la Premier League?",
+      "opciones": [
+        "Manchester City",
+        "Liverpool",
+        "Manchester United",
+        "Chelsea"
+      ],
+      "correcta": "Manchester United",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_datos_mas_laliga_493",
+      "tematica": "Fútbol",
+      "subtematica": "Datos",
+      "tipo": "Datos",
+      "enunciado": "¿Qué club ganó más veces La Liga?",
+      "opciones": [
+        "Atlético Madrid",
+        "Valencia",
+        "Barcelona",
+        "Real Madrid"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_datos_max_goleador_champions_494",
+      "tematica": "Fútbol",
+      "subtematica": "Datos",
+      "tipo": "Datos",
+      "enunciado": "¿Quién es el máximo goleador histórico de la Champions League?",
+      "opciones": [
+        "Robert Lewandowski",
+        "Cristiano Ronaldo",
+        "Lionel Messi",
+        "Karim Benzema"
+      ],
+      "correcta": "Cristiano Ronaldo",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_datos_max_goleador_libertadores_495",
+      "tematica": "Fútbol",
+      "subtematica": "Datos",
+      "tipo": "Datos",
+      "enunciado": "¿Quién es el máximo goleador histórico de la Copa Libertadores?",
+      "opciones": [
+        "Pelé",
+        "Zico",
+        "Roberto Dinamite",
+        "Alberto Spencer"
+      ],
+      "correcta": "Alberto Spencer",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_datos_mas_mundial_clubes_496",
+      "tematica": "Fútbol",
+      "subtematica": "Datos",
+      "tipo": "Datos",
+      "enunciado": "¿Qué club ganó más veces el Mundial de Clubes?",
+      "opciones": [
+        "Real Madrid",
+        "Corinthians",
+        "Bayern Munich",
+        "Barcelona"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_datos_jugador_espanol_mas_champions_497",
+      "tematica": "Fútbol",
+      "subtematica": "Datos",
+      "tipo": "Datos",
+      "enunciado": "¿Qué jugador español ganó más veces la Champions League?",
+      "opciones": [
+        "Xavi Hernández",
+        "Iker Casillas",
+        "Andrés Iniesta",
+        "Francisco Gento"
+      ],
+      "correcta": "Francisco Gento",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_datos_mas_recopas_498",
+      "tematica": "Fútbol",
+      "subtematica": "Datos",
+      "tipo": "Datos",
+      "enunciado": "¿Qué club ganó más veces la Recopa Sudamericana?",
+      "opciones": [
+        "Palmeiras",
+        "Boca Juniors",
+        "River Plate",
+        "Flamengo"
+      ],
+      "correcta": "Boca Juniors",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_datos_mas_sub20_499",
+      "tematica": "Fútbol",
+      "subtematica": "Datos",
+      "tipo": "Datos",
+      "enunciado": "¿Qué selección ganó más veces el Mundial Sub-20?",
+      "opciones": [
+        "España",
+        "Brasil",
+        "Argentina",
+        "Portugal"
+      ],
+      "correcta": "Argentina",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_datos_bicampeon_mundial_500",
+      "tematica": "Fútbol",
+      "subtematica": "Datos",
+      "tipo": "Datos",
+      "enunciado": "¿Qué selección ganó dos Copas del Mundo consecutivas?",
+      "opciones": [
+        "Italia",
+        "Argentina",
+        "Brasil",
+        "Uruguay"
+      ],
+      "correcta": "Brasil",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
       "media_type": "image"
     }
   ]
