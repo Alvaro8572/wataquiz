@@ -3,6 +3,13 @@
 Todos los cambios notables de WATAQUIZ se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el versionado sigue [SemVer](https://semver.org/lang/es/) (`MAJOR.MINOR.PATCH`).
 
+## [0.9.0] - 2026-12-19
+
+### Commits
+
+- feat(client): add Papa Caliente circular carousel UI
+- feat(server): implement Papa Caliente minigame flow
+
 ## [0.8.0] - 2026-12-19
 
 ### Commits
