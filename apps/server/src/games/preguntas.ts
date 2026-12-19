@@ -123,7 +123,12 @@ function normalizeQuestion(raw: unknown): Question | null {
     return null;
   }
   if (!r.opciones.includes(r.correcta)) return null;
-  if (typeof r.media_url !== "string" || r.media_url.trim().length === 0) {
+  const mediaType = typeof r.media_type === "string" ? r.media_type.trim() : "";
+  const rawMediaUrl =
+    typeof r.media_url === "string" ? r.media_url.trim() : "";
+  // Text-only questions declare media_type "text"; every other question
+  // must still provide a media asset.
+  if (rawMediaUrl.length === 0 && mediaType !== "text") {
     return null;
   }
 
@@ -135,8 +140,8 @@ function normalizeQuestion(raw: unknown): Question | null {
     enunciado: r.enunciado,
     opciones: [...r.opciones],
     correcta: r.correcta,
-    media_url: normalizeMediaUrl(r.media_url),
-    media_type: typeof r.media_type === "string" ? r.media_type : "",
+    media_url: rawMediaUrl.length > 0 ? normalizeMediaUrl(rawMediaUrl) : "",
+    media_type: mediaType || (rawMediaUrl.length > 0 ? "" : "text"),
   };
 }
 
