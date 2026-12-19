@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "updated": "2026-12-19",
-  "totalFiles": 107,
+  "totalFiles": 117,
   "categories": {
     "audio_menu": {
       "path": "assets/audio/",
@@ -58,10 +58,10 @@
     },
     "anime": {
       "path": "assets/questions/anime/",
-      "count": 27,
+      "count": 30,
       "desglose": {
         "pokemon": 14,
-        "my-hero-academia": 4,
+        "my-hero-academia": 7,
         "jujutsu-kaisen": 9,
         "demon-slayer": 0,
         "uma-musume": 0,
@@ -75,8 +75,9 @@
     },
     "futbol": {
       "path": "assets/questions/futbol/",
-      "count": 0,
+      "count": 7,
       "desglose": {
+        "trofeos": 7,
         "jugadores": 0,
         "competiciones": 0,
         "escudos": 0
@@ -84,7 +85,7 @@
       "faltantes": [
         "Todas las imágenes de fútbol (jugadores, competiciones, escudos)"
       ],
-      "estado": "pendiente"
+      "estado": "parcial"
     },
     "memes": {
       "path": "assets/questions/memes/video-or-image/",

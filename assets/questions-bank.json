@@ -1,7 +1,7 @@
 {
   "version": "1.1.0",
   "generated": "2026-12-19",
-  "total": 78,
+  "total": 92,
   "questions": [
     {
       "id": "geografia_europa_alemania_001",
@@ -1250,6 +1250,230 @@
       "correcta": "Dark Necessities",
       "media_url": "/questions/musica/rock/dark-necessities.mp3",
       "media_type": "audio"
+    },
+    {
+      "id": "anime_mha_aizawa_100",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Hanta Sero",
+        "Kosei Tsuburaba",
+        "Ochaco Uraraka",
+        "Shota Aizawa"
+      ],
+      "correcta": "Shota Aizawa",
+      "media_url": "/questions/anime/my-hero-academia/aizawa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_mha_bakugo-katsuki_101",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Hanta Sero",
+        "Katsuki Bakugo",
+        "Izuku Midoriya",
+        "Shoto Todoroki"
+      ],
+      "correcta": "Katsuki Bakugo",
+      "media_url": "/questions/anime/my-hero-academia/bakugo-katsuki.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_mha_deku_102",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Kosei Tsuburaba",
+        "Shota Aizawa",
+        "Izuku Midoriya",
+        "Katsuki Bakugo"
+      ],
+      "correcta": "Izuku Midoriya",
+      "media_url": "/questions/anime/my-hero-academia/deku.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_mha_hanata-sero_103",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Hanta Sero",
+        "Ochaco Uraraka",
+        "Shoto Todoroki",
+        "Kosei Tsuburaba"
+      ],
+      "correcta": "Hanta Sero",
+      "media_url": "/questions/anime/my-hero-academia/hanata-sero.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_mha_kosei-tsuburaba_104",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Izuku Midoriya",
+        "Ochaco Uraraka",
+        "Kosei Tsuburaba",
+        "Shoto Todoroki"
+      ],
+      "correcta": "Kosei Tsuburaba",
+      "media_url": "/questions/anime/my-hero-academia/kosei-tsuburaba.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_mha_torodoki_105",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Izuku Midoriya",
+        "Shota Aizawa",
+        "Shoto Todoroki",
+        "Katsuki Bakugo"
+      ],
+      "correcta": "Shoto Todoroki",
+      "media_url": "/questions/anime/my-hero-academia/torodoki.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_mha_uraraka_106",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Shoto Todoroki",
+        "Kosei Tsuburaba",
+        "Shota Aizawa",
+        "Ochaco Uraraka"
+      ],
+      "correcta": "Ochaco Uraraka",
+      "media_url": "/questions/anime/my-hero-academia/uraraka.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_trofeos_champions_107",
+      "tematica": "Fútbol",
+      "subtematica": "Trofeos",
+      "tipo": "Competición",
+      "enunciado": "¿Qué trofeo es este?",
+      "opciones": [
+        "Premier League",
+        "Copa Mundial de la FIFA",
+        "Champions League",
+        "Mundial de Clubes"
+      ],
+      "correcta": "Champions League",
+      "media_url": "/questions/futbol/trofeos/champions.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_trofeos_la-liga-espanola_108",
+      "tematica": "Fútbol",
+      "subtematica": "Trofeos",
+      "tipo": "Competición",
+      "enunciado": "¿Qué trofeo es este?",
+      "opciones": [
+        "Copa Libertadores",
+        "La Liga",
+        "Recopa Sudamericana",
+        "Mundial de Clubes"
+      ],
+      "correcta": "La Liga",
+      "media_url": "/questions/futbol/trofeos/la-liga-española.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_trofeos_libertadores_109",
+      "tematica": "Fútbol",
+      "subtematica": "Trofeos",
+      "tipo": "Competición",
+      "enunciado": "¿Qué trofeo es este?",
+      "opciones": [
+        "Copa Mundial de la FIFA",
+        "Copa Libertadores",
+        "La Liga",
+        "Premier League"
+      ],
+      "correcta": "Copa Libertadores",
+      "media_url": "/questions/futbol/trofeos/libertadores.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_trofeos_mundial-de-clubes_110",
+      "tematica": "Fútbol",
+      "subtematica": "Trofeos",
+      "tipo": "Competición",
+      "enunciado": "¿Qué trofeo es este?",
+      "opciones": [
+        "Premier League",
+        "Champions League",
+        "Mundial de Clubes",
+        "Copa Libertadores"
+      ],
+      "correcta": "Mundial de Clubes",
+      "media_url": "/questions/futbol/trofeos/mundial-de-clubes.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_trofeos_mundial_111",
+      "tematica": "Fútbol",
+      "subtematica": "Trofeos",
+      "tipo": "Competición",
+      "enunciado": "¿Qué trofeo es este?",
+      "opciones": [
+        "La Liga",
+        "Copa Libertadores",
+        "Mundial de Clubes",
+        "Copa Mundial de la FIFA"
+      ],
+      "correcta": "Copa Mundial de la FIFA",
+      "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_trofeos_premier-league_112",
+      "tematica": "Fútbol",
+      "subtematica": "Trofeos",
+      "tipo": "Competición",
+      "enunciado": "¿Qué trofeo es este?",
+      "opciones": [
+        "Copa Mundial de la FIFA",
+        "Recopa Sudamericana",
+        "Premier League",
+        "Mundial de Clubes"
+      ],
+      "correcta": "Premier League",
+      "media_url": "/questions/futbol/trofeos/premier-league.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_trofeos_recopa_113",
+      "tematica": "Fútbol",
+      "subtematica": "Trofeos",
+      "tipo": "Competición",
+      "enunciado": "¿Qué trofeo es este?",
+      "opciones": [
+        "Mundial de Clubes",
+        "Premier League",
+        "Recopa Sudamericana",
+        "Copa Libertadores"
+      ],
+      "correcta": "Recopa Sudamericana",
+      "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
     }
   ]
 }
