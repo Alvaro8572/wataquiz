@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "updated": "2026-12-19",
-  "totalFiles": 104,
+  "totalFiles": 105,
   "categories": {
     "audio_menu": {
       "path": "assets/audio/",
@@ -101,13 +101,13 @@
     },
     "musica": {
       "path": "assets/questions/musica/",
-      "count": 31,
+      "count": 39,
       "desglose": {
         "musica-clasica": 7,
         "phonk": 10,
         "pop": 8,
         "reggaeton": 1,
-        "rock": 5
+        "rock": 6
       },
       "faltantes": [
         "Reggaeton: solo 1 archivo",

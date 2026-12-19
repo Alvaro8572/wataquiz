@@ -1,7 +1,7 @@
 {
   "version": "1.1.0",
   "generated": "2026-12-19",
-  "total": 77,
+  "total": 78,
   "questions": [
     {
       "id": "geografia_europa_alemania_001",
@@ -1233,6 +1233,22 @@
       ],
       "correcta": "Habanera de Carmen",
       "media_url": "/questions/musica/musica-clasica/carmen-habanera.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_rock_dark_necessities_078",
+      "tematica": "Música",
+      "subtematica": "Rock",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Otherside",
+        "Toxicity",
+        "Dark Necessities",
+        "Chop Suey!"
+      ],
+      "correcta": "Dark Necessities",
+      "media_url": "/questions/musica/rock/dark-necessities.mp3",
       "media_type": "audio"
     }
   ]
