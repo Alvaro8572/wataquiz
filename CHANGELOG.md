@@ -3,6 +3,15 @@
 Todos los cambios notables de WATAQUIZ se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el versionado sigue [SemVer](https://semver.org/lang/es/) (`MAJOR.MINOR.PATCH`).
 
+## [0.10.0] - 2026-12-19
+
+### Commits
+
+- docs: record ComboStreak design and verification
+- feat(client): add ComboStreak game screen
+- feat(server): implement ComboStreak minigame flow
+- feat(assets): add escudos and new MHA, pop, rock and reggaeton questions
+
 ## [0.9.2] - 2026-12-19
 
 ### Commits
