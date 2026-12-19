@@ -463,7 +463,12 @@ export function startGame(roomId: RoomId): GameState | null {
   const memory = rooms.get(roomId);
   if (!memory || memory.room.status !== "countdown") return null;
 
+  // Orden de turnos sorteado (Fisher-Yates) al iniciar la partida.
   const turnOrder = Array.from(memory.players.keys());
+  for (let i = turnOrder.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [turnOrder[i], turnOrder[j]] = [turnOrder[j], turnOrder[i]];
+  }
 
   const gameState: GameState = {
     room_id: roomId,

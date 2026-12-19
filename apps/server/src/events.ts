@@ -575,24 +575,28 @@ io.on("connection", (socket) => {
         return;
       }
 
-      // Countdown 3..0
+      // Countdown 3..0: el 0 se muestra y recién después arranca el minijuego.
       let seconds = 3;
       const interval = setInterval(() => {
         io.to(roomId).emit("countdown", { seconds });
-        seconds--;
-        if (seconds < 0) {
+        if (seconds === 0) {
           clearInterval(interval);
-          const gameState = startGame(roomId);
-          if (gameState) {
-            io.to(roomId).emit("game:minigameStart", {
-              minigame: gameState.current_minigame,
-              round: gameState.current_round,
-            });
-            if (gameState.current_minigame === "preguntas") {
-              startPreguntasGame(roomId);
+          setTimeout(() => {
+            const gameState = startGame(roomId);
+            if (gameState) {
+              io.to(roomId).emit("game:minigameStart", {
+                minigame: gameState.current_minigame,
+                round: gameState.current_round,
+                turnOrder: gameState.turn_order,
+              });
+              if (gameState.current_minigame === "preguntas") {
+                startPreguntasGame(roomId);
+              }
             }
-          }
+          }, 800);
+          return;
         }
+        seconds--;
       }, 1000);
 
       callback({ ok: true });

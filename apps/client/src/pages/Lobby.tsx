@@ -79,6 +79,10 @@ export function Lobby() {
       const st = useStore.getState();
       st.setCurrentMinigame(data.minigame);
       st.setCurrentRound(data.round);
+      if (Array.isArray(data.turnOrder)) {
+        st.setTurnOrder(data.turnOrder);
+        st.setCurrentTurn(data.turnOrder[0] ?? null);
+      }
       st.setPhase("minigame");
     };
 

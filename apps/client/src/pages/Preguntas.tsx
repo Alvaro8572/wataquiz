@@ -47,6 +47,7 @@ export function Preguntas() {
     currentRound,
     currentTurn,
     currentMinigame,
+    turnOrder,
     setError,
     setPhase,
     setCurrentRound,
@@ -219,6 +220,30 @@ export function Preguntas() {
   const hasTimer = Boolean(question);
   const isLow = hasTimer && timer <= 5;
 
+  const orderedPlayers = turnOrder
+    .map((id) => players.find((p) => p.session_id === id))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p));
+
+  const turnOrderStrip =
+    orderedPlayers.length > 0 ? (
+      <div className="turn-order" aria-label="Orden sorteado de turnos">
+        <span className="turn-order-label">Orden sorteado</span>
+        <div className="turn-order-list">
+          {orderedPlayers.map((p, idx) => (
+            <span
+              key={p.session_id}
+              className={`turn-order-chip${
+                p.session_id === activeTurnId ? " active" : ""
+              }${p.session_id === sessionId ? " me" : ""}`}
+            >
+              <span className="turn-order-num">{idx + 1}</span>
+              {p.nickname}
+            </span>
+          ))}
+        </div>
+      </div>
+    ) : null;
+
   const header = (
     <header className="game-top">
       <div className="game-meta">
@@ -245,6 +270,7 @@ export function Preguntas() {
     return (
       <div className="screen">
         {header}
+        {turnOrderStrip}
         <main className="page page-wide" style={{ paddingTop: 0 }}>
           <section className="roulette-stage">
             <span className="roulette-label">
@@ -270,6 +296,7 @@ export function Preguntas() {
     return (
       <div className="screen">
         {header}
+        {turnOrderStrip}
         <div className="waiting-screen">
           <div className="waiting-emoji">🤔</div>
           <h1 className="title-lg" style={{ margin: 0 }}>
@@ -302,6 +329,7 @@ export function Preguntas() {
   return (
     <div className="screen">
       {header}
+      {turnOrderStrip}
 
       <div className="timer-bar">
         <div
