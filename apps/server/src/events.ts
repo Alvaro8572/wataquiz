@@ -109,6 +109,7 @@ function processSessionLeave(sessionId: string): void {
     clearRoomTimer(result.roomId);
     clearRematchState(result.roomId);
     clearCountdown(result.roomId);
+    clearGameSyncState(result.roomId);
   }
 
   io.to(result.roomId).emit("room:playerLeft", {
@@ -211,6 +212,42 @@ function clearCountdown(roomId: string): void {
   clearInterval(state.interval);
   if (state.timeout) clearTimeout(state.timeout);
   countdownStates.delete(roomId);
+}
+
+// Transient live state used to resync a client that reconnects mid-phase
+// (so a late phone does not miss roulette/reveal/question events).
+interface RouletteSyncState {
+  event: {
+    stage: "tematica" | "subtematica";
+    options: string[];
+    selected: string;
+    duration_ms: number;
+    turn: string;
+    round: number;
+    tematica?: string;
+  };
+  startedAt: number;
+}
+const rouletteStateByRoom = new Map<string, RouletteSyncState>();
+
+interface RevealSyncState {
+  event: {
+    correcta: string;
+    explicacion: string;
+    answer: string;
+    correct: boolean;
+    points: number;
+    bonus: number;
+    answeredBy: string;
+    timedOut: boolean;
+  };
+  endsAt: number;
+}
+const revealStateByRoom = new Map<string, RevealSyncState>();
+
+function clearGameSyncState(roomId: string): void {
+  rouletteStateByRoom.delete(roomId);
+  revealStateByRoom.delete(roomId);
 }
 
 function broadcastRematchUpdate(
@@ -405,6 +442,7 @@ async function endPreguntas(roomId: string): Promise<void> {
   ctx.payload.phase = "ended";
   ctx.payload.completed = true;
   ctx.payload.timerEndsAt = undefined;
+  clearGameSyncState(roomId);
   void persistGameState(roomId);
 
   io.to(roomId).emit("game:minigameEnd", { minigame: "preguntas" });
@@ -447,6 +485,8 @@ function emitQuestion(roomId: string): void {
   payload.timerEndsAt = new Date(
     payload.questionStartedAt + QUESTION_MS
   ).toISOString();
+  rouletteStateByRoom.delete(roomId);
+  revealStateByRoom.delete(roomId);
   void persistGameState(roomId);
 
   io.to(roomId).emit("game:question", {
@@ -503,17 +543,23 @@ function startRoulette(roomId: string): void {
   payload.selectedTematica = selection.tematica;
   payload.selectedSubtematica = selection.subtematica;
   payload.currentQuestion = selection.question;
+  revealStateByRoom.delete(roomId);
   void persistGameState(roomId);
 
   const round = payload.repetition;
-  io.to(roomId).emit("game:roulette", {
-    stage: "tematica",
+  const tematicaEvent = {
+    stage: "tematica" as const,
     options: getEligibleTematicas(payload.bank),
     selected: selection.tematica,
     duration_ms: ROULETTE_TEMATICA_MS,
     turn: activePlayerId,
     round,
+  };
+  rouletteStateByRoom.set(roomId, {
+    event: tematicaEvent,
+    startedAt: Date.now(),
   });
+  io.to(roomId).emit("game:roulette", tematicaEvent);
 
   const selectedTematica = selection.tematica;
   const selectedSubtematica = selection.subtematica;
@@ -540,15 +586,20 @@ function startRoulette(roomId: string): void {
       return;
     }
 
-    io.to(roomId).emit("game:roulette", {
-      stage: "subtematica",
+    const subtematicaEvent = {
+      stage: "subtematica" as const,
       options: getSubtematicasForTematica(p.bank, selectedTematica),
       selected: selectedSubtematica,
       duration_ms: ROULETTE_SUBTEMATICA_MS,
       turn,
       round: p.repetition,
       tematica: selectedTematica,
+    };
+    rouletteStateByRoom.set(roomId, {
+      event: subtematicaEvent,
+      startedAt: Date.now(),
     });
+    io.to(roomId).emit("game:roulette", subtematicaEvent);
 
     setRoomTimer(
       roomId,
@@ -598,13 +649,16 @@ async function resolveTurn(
   payload.timerEndsAt = undefined;
 
   if (result.points > 0) {
-    await saveScore(roomId, activePlayerId, "preguntas", result.points);
+    // Memory score updates synchronously; Supabase write stays queued so
+    // gameplay never waits on network latency.
+    void saveScore(roomId, activePlayerId, "preguntas", result.points);
   }
 
   if (!getRoom(roomId)) return result;
+  rouletteStateByRoom.delete(roomId);
   void persistGameState(roomId);
 
-  io.to(roomId).emit("game:reveal", {
+  const revealEvent = {
     correcta: question.correcta,
     explicacion: "",
     answer,
@@ -613,7 +667,12 @@ async function resolveTurn(
     bonus: result.bonus,
     answeredBy: activePlayerId,
     timedOut,
+  };
+  revealStateByRoom.set(roomId, {
+    event: revealEvent,
+    endsAt: Date.now() + REVEAL_MS,
   });
+  io.to(roomId).emit("game:reveal", revealEvent);
 
   setRoomTimer(roomId, REVEAL_MS, () => {
     advanceTurn(roomId);
@@ -659,6 +718,7 @@ async function startPreguntasGame(roomId: string): Promise<void> {
   memory.gameState.payload_json = payload as any;
 
   clearRoomTimer(roomId);
+  clearGameSyncState(roomId);
 
   if (bank.groups.length === 0 || memory.gameState.turn_order.length === 0) {
     payload.phase = "ended";
@@ -669,7 +729,7 @@ async function startPreguntasGame(roomId: string): Promise<void> {
   }
 
   payload.phase = "roulette";
-  await persistGameState(roomId);
+  void persistGameState(roomId);
   setRoomTimer(roomId, FIRST_TURN_DELAY_MS, () => {
     startRoulette(roomId);
   });
@@ -688,6 +748,7 @@ async function resumeRoomAfterRestart(roomId: string): Promise<void> {
 
   clearRoomTimer(roomId);
   clearRematchState(roomId);
+  clearGameSyncState(roomId);
   const gameState = memory.gameState;
 
   if (gameState.current_minigame === "preguntas") {
@@ -725,12 +786,83 @@ async function resumeRoomAfterRestart(roomId: string): Promise<void> {
 
 function deriveReconnectPhase(
   memory: RoomMemory
-): "lobby" | "countdown" | "minigame" | "ended" {
+):
+  | "lobby"
+  | "countdown"
+  | "minigame"
+  | "leaderboard"
+  | "ended" {
   if (memory.room.status === "lobby") return "lobby";
   if (memory.room.status === "countdown") return "countdown";
   if (memory.room.status === "finished") return "ended";
-  if (memory.room.status === "playing") return "minigame";
+  if (memory.room.status === "playing") {
+    const payload: any = memory.gameState?.payload_json;
+    if (
+      memory.gameState?.current_minigame === "preguntas" &&
+      payload?.phase === "ended" &&
+      payload?.completed
+    ) {
+      return "leaderboard";
+    }
+    return "minigame";
+  }
   return "lobby";
+}
+
+/**
+ * Re-sends the current in-flight Preguntas event to a single reconnected
+ * socket so late/mobile clients do not wait for the next round to sync.
+ */
+function emitCurrentGameSync(socket: Socket, roomId: string): void {
+  if (!socket.connected) return;
+  const ctx = getPreguntasContext(roomId);
+  if (!ctx) return;
+  const { payload } = ctx;
+
+  if (payload.phase === "question") {
+    const question = payload.currentQuestion;
+    const activePlayerId = getActivePlayerId(ctx);
+    if (!question || !activePlayerId) return;
+    const now = Date.now();
+    const endsAt = payload.timerEndsAt
+      ? Date.parse(payload.timerEndsAt)
+      : (payload.questionStartedAt ?? now) + QUESTION_MS;
+    const remainingMs = Math.max(0, endsAt - now);
+    if (remainingMs <= 0) return;
+    socket.emit("game:question", {
+      id: question.id,
+      tematica: question.tematica,
+      subtematica: question.subtematica,
+      tipo: question.tipo,
+      enunciado: question.enunciado,
+      opciones: shuffleQuestionOptions(question),
+      media_url: question.media_url,
+      media_type: question.media_type,
+      timer_ms: remainingMs,
+      turn: activePlayerId,
+      round: payload.repetition,
+    });
+    return;
+  }
+
+  if (payload.phase === "roulette") {
+    const roulette = rouletteStateByRoom.get(roomId);
+    if (!roulette) return;
+    const elapsed = Date.now() - roulette.startedAt;
+    const remainingMs = Math.max(0, roulette.event.duration_ms - elapsed);
+    socket.emit("game:roulette", {
+      ...roulette.event,
+      duration_ms: remainingMs,
+    });
+    return;
+  }
+
+  if (payload.phase === "reveal") {
+    const reveal = revealStateByRoom.get(roomId);
+    if (!reveal) return;
+    if (Date.now() > reveal.endsAt + 500) return;
+    socket.emit("game:reveal", reveal.event);
+  }
 }
 
 function summarizeGameStateForClient(gameState: GameState | null) {
@@ -1153,11 +1285,14 @@ io.on("connection", (socket) => {
       };
       void persistSessionConnected(sessionId, socket.id);
 
-      const phase = deriveReconnectPhase(memory);
-      const leaderboard =
-        phase === "ended" ? await getLeaderboard(memory.room.id) : undefined;
       const resume = Boolean(memory.needsResume);
       if (resume) memory.needsResume = false;
+      const phase = resume ? "minigame" : deriveReconnectPhase(memory);
+      const leaderboard =
+        phase === "ended" || phase === "leaderboard"
+          ? await getLeaderboard(memory.room.id)
+          : undefined;
+      const targetRoomId = memory.room.id;
 
       callback({
         ok: true,
@@ -1171,7 +1306,7 @@ io.on("connection", (socket) => {
         leaderboard,
       });
 
-      io.to(memory.room.id).emit("player:reconnected", {
+      io.to(targetRoomId).emit("player:reconnected", {
         session,
         player,
         players: Array.from(memory.players.values()),
@@ -1182,8 +1317,14 @@ io.on("connection", (socket) => {
       if (resume) {
         // Give the client a tick to apply the ack state before game events.
         setTimeout(() => {
-          void resumeRoomAfterRestart(memory!.room.id);
+          void resumeRoomAfterRestart(targetRoomId);
         }, 50);
+      } else if (phase === "minigame") {
+        // A late reconnecting client may have missed roulette/question/reveal:
+        // resend the current in-flight event once the UI is mounted.
+        setTimeout(() => {
+          emitCurrentGameSync(socket, targetRoomId);
+        }, 150);
       }
     } catch (err: any) {
       callback({ error: err.message });
