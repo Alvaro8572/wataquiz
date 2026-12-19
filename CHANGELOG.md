@@ -3,6 +3,13 @@
 Todos los cambios notables de WATAQUIZ se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el versionado sigue [SemVer](https://semver.org/lang/es/) (`MAJOR.MINOR.PATCH`).
 
+## [0.7.0] - 2026-12-19
+
+### Commits
+
+- feat(client): auto-reconnect players to their room after server restart
+- feat(server): persist room state in Supabase and recover rooms on reconnect
+
 ## [0.6.1] - 2026-12-19
 
 ### Commits
