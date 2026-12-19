@@ -1,7 +1,7 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "generated": "2026-12-19",
-  "total": 306,
+  "total": 328,
   "questions": [
     {
       "id": "geografia_europa_alemania_001",
@@ -4898,6 +4898,358 @@
       "correcta": "Ronaldo Nazário",
       "media_url": "/questions/futbol/jugadores/ronaldo-nazario.jpg",
       "media_type": "image"
+    },
+    {
+      "id": "futbol_escudos_aek-athens_601",
+      "tematica": "Fútbol",
+      "subtematica": "Escudos",
+      "tipo": "Escudos",
+      "enunciado": "¿Qué escudo es este?",
+      "opciones": [
+        "Bayern Múnich",
+        "AEK Atenas",
+        "Juventus",
+        "Real Madrid"
+      ],
+      "correcta": "AEK Atenas",
+      "media_url": "/questions/futbol/escudos/aek-athens.png",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_escudos_alianza-lima_602",
+      "tematica": "Fútbol",
+      "subtematica": "Escudos",
+      "tipo": "Escudos",
+      "enunciado": "¿Qué escudo es este?",
+      "opciones": [
+        "Boca Juniors",
+        "Alianza Lima",
+        "Los Angeles FC",
+        "River Plate"
+      ],
+      "correcta": "Alianza Lima",
+      "media_url": "/questions/futbol/escudos/alianza-lima.png",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_escudos_arsenal_603",
+      "tematica": "Fútbol",
+      "subtematica": "Escudos",
+      "tipo": "Escudos",
+      "enunciado": "¿Qué escudo es este?",
+      "opciones": [
+        "FC Barcelona",
+        "Arsenal",
+        "Manchester City",
+        "Universidad Católica"
+      ],
+      "correcta": "Arsenal",
+      "media_url": "/questions/futbol/escudos/arsenal.png",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_escudos_bayern-munich_604",
+      "tematica": "Fútbol",
+      "subtematica": "Escudos",
+      "tipo": "Escudos",
+      "enunciado": "¿Qué escudo es este?",
+      "opciones": [
+        "Houston Dynamo",
+        "Bayern Múnich",
+        "Deportivo de La Coruña",
+        "Werder Bremen"
+      ],
+      "correcta": "Bayern Múnich",
+      "media_url": "/questions/futbol/escudos/bayern-munich.png",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_escudos_boca-juniors_605",
+      "tematica": "Fútbol",
+      "subtematica": "Escudos",
+      "tipo": "Escudos",
+      "enunciado": "¿Qué escudo es este?",
+      "opciones": [
+        "Juventus",
+        "Boca Juniors",
+        "Real Madrid",
+        "AEK Atenas"
+      ],
+      "correcta": "Boca Juniors",
+      "media_url": "/questions/futbol/escudos/boca-juniors.png",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_escudos_fc-barcelona_606",
+      "tematica": "Fútbol",
+      "subtematica": "Escudos",
+      "tipo": "Escudos",
+      "enunciado": "¿Qué escudo es este?",
+      "opciones": [
+        "Los Angeles FC",
+        "FC Barcelona",
+        "River Plate",
+        "Alianza Lima"
+      ],
+      "correcta": "FC Barcelona",
+      "media_url": "/questions/futbol/escudos/fc-barcelona.png",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_escudos_houston-dynamo_607",
+      "tematica": "Fútbol",
+      "subtematica": "Escudos",
+      "tipo": "Escudos",
+      "enunciado": "¿Qué escudo es este?",
+      "opciones": [
+        "Manchester City",
+        "Houston Dynamo",
+        "Universidad Católica",
+        "Arsenal"
+      ],
+      "correcta": "Houston Dynamo",
+      "media_url": "/questions/futbol/escudos/houston-dynamo.png",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_escudos_juventus_608",
+      "tematica": "Fútbol",
+      "subtematica": "Escudos",
+      "tipo": "Escudos",
+      "enunciado": "¿Qué escudo es este?",
+      "opciones": [
+        "Deportivo de La Coruña",
+        "Juventus",
+        "Werder Bremen",
+        "Bayern Múnich"
+      ],
+      "correcta": "Juventus",
+      "media_url": "/questions/futbol/escudos/juventus.png",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_escudos_los-angeles-fc_609",
+      "tematica": "Fútbol",
+      "subtematica": "Escudos",
+      "tipo": "Escudos",
+      "enunciado": "¿Qué escudo es este?",
+      "opciones": [
+        "Real Madrid",
+        "Los Angeles FC",
+        "AEK Atenas",
+        "Boca Juniors"
+      ],
+      "correcta": "Los Angeles FC",
+      "media_url": "/questions/futbol/escudos/los-angeles-fc.png",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_escudos_manchester-city_610",
+      "tematica": "Fútbol",
+      "subtematica": "Escudos",
+      "tipo": "Escudos",
+      "enunciado": "¿Qué escudo es este?",
+      "opciones": [
+        "River Plate",
+        "Manchester City",
+        "Alianza Lima",
+        "FC Barcelona"
+      ],
+      "correcta": "Manchester City",
+      "media_url": "/questions/futbol/escudos/manchester-city.png",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_escudos_real-deportivo-la-coruna_611",
+      "tematica": "Fútbol",
+      "subtematica": "Escudos",
+      "tipo": "Escudos",
+      "enunciado": "¿Qué escudo es este?",
+      "opciones": [
+        "Universidad Católica",
+        "Deportivo de La Coruña",
+        "Arsenal",
+        "Houston Dynamo"
+      ],
+      "correcta": "Deportivo de La Coruña",
+      "media_url": "/questions/futbol/escudos/real-deportivo-la-coruna.png",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_escudos_real-madrid_612",
+      "tematica": "Fútbol",
+      "subtematica": "Escudos",
+      "tipo": "Escudos",
+      "enunciado": "¿Qué escudo es este?",
+      "opciones": [
+        "Werder Bremen",
+        "Real Madrid",
+        "Bayern Múnich",
+        "Juventus"
+      ],
+      "correcta": "Real Madrid",
+      "media_url": "/questions/futbol/escudos/real-madrid.png",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_escudos_river-plate_613",
+      "tematica": "Fútbol",
+      "subtematica": "Escudos",
+      "tipo": "Escudos",
+      "enunciado": "¿Qué escudo es este?",
+      "opciones": [
+        "AEK Atenas",
+        "River Plate",
+        "Boca Juniors",
+        "Los Angeles FC"
+      ],
+      "correcta": "River Plate",
+      "media_url": "/questions/futbol/escudos/river-plate.png",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_escudos_universidad-catolica_614",
+      "tematica": "Fútbol",
+      "subtematica": "Escudos",
+      "tipo": "Escudos",
+      "enunciado": "¿Qué escudo es este?",
+      "opciones": [
+        "Alianza Lima",
+        "Universidad Católica",
+        "FC Barcelona",
+        "Manchester City"
+      ],
+      "correcta": "Universidad Católica",
+      "media_url": "/questions/futbol/escudos/universidad-catolica.png",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_escudos_werder-bremen_615",
+      "tematica": "Fútbol",
+      "subtematica": "Escudos",
+      "tipo": "Escudos",
+      "enunciado": "¿Qué escudo es este?",
+      "opciones": [
+        "Arsenal",
+        "Werder Bremen",
+        "Houston Dynamo",
+        "Deportivo de La Coruña"
+      ],
+      "correcta": "Werder Bremen",
+      "media_url": "/questions/futbol/escudos/werder-bremen.png",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_mha_shinso_107",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Shota Aizawa",
+        "Hitoshi Shinso",
+        "Hanta Sero",
+        "Kosei Tsuburaba"
+      ],
+      "correcta": "Hitoshi Shinso",
+      "media_url": "/questions/anime/my-hero-academia/shinso.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_mha_mei-hatsume_108",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Mei Hatsume",
+        "Ochaco Uraraka",
+        "Shota Aizawa",
+        "Katsuki Bakugo"
+      ],
+      "correcta": "Mei Hatsume",
+      "media_url": "/questions/anime/my-hero-academia/mei-hatsume.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "musica_rock_summer_079",
+      "tematica": "Música",
+      "subtematica": "Rock",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Summer",
+        "Chop Suey!",
+        "Otherside",
+        "Toxicity"
+      ],
+      "correcta": "Summer",
+      "media_url": "/questions/musica/rock/summer.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_pop_stay_with_me_080",
+      "tematica": "Música",
+      "subtematica": "Pop",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Stay With Me",
+        "Backlight",
+        "Shape of You",
+        "Usseewa"
+      ],
+      "correcta": "Stay With Me",
+      "media_url": "/questions/musica/pop/stay-with-me.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_reggaeton_felices_los_4_081",
+      "tematica": "Música",
+      "subtematica": "Reggaeton",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Felices los 4",
+        "Hawái",
+        "DTMF",
+        "Shape of You"
+      ],
+      "correcta": "Felices los 4",
+      "media_url": "/questions/musica/reggaeton/felices-los-4.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_reggaeton_hawai_082",
+      "tematica": "Música",
+      "subtematica": "Reggaeton",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "DTMF",
+        "Hawái",
+        "Felices los 4",
+        "Otherside"
+      ],
+      "correcta": "Hawái",
+      "media_url": "/questions/musica/reggaeton/hawai.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_reggaeton_dtmf_083",
+      "tematica": "Música",
+      "subtematica": "Reggaeton",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Hawái",
+        "Felices los 4",
+        "DTMF",
+        "Toxicity"
+      ],
+      "correcta": "DTMF",
+      "media_url": "/questions/musica/reggaeton/dtmf.mp3",
+      "media_type": "audio"
     }
   ]
 }

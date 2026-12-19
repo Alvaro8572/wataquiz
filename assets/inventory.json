@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "updated": "2026-12-19",
-  "totalFiles": 139,
+  "totalFiles": 158,
   "categories": {
     "audio_menu": {
       "path": "assets/audio/",
@@ -58,10 +58,10 @@
     },
     "anime": {
       "path": "assets/questions/anime/",
-      "count": 30,
+      "count": 32,
       "desglose": {
         "pokemon": 14,
-        "my-hero-academia": 7,
+        "my-hero-academia": 9,
         "jujutsu-kaisen": 9,
         "demon-slayer": 0,
         "uma-musume": 0,
@@ -75,15 +75,15 @@
     },
     "futbol": {
       "path": "assets/questions/futbol/",
-      "count": 29,
+      "count": 44,
       "desglose": {
         "trofeos": 9,
         "jugadores": 20,
         "competiciones": 0,
-        "escudos": 0
+        "escudos": 15
       },
       "faltantes": [
-        "Faltan imágenes de competiciones y escudos"
+        "Faltan imágenes de competiciones"
       ],
       "estado": "parcial"
     },
@@ -102,16 +102,16 @@
     },
     "musica": {
       "path": "assets/questions/musica/",
-      "count": 32,
+      "count": 36,
       "desglose": {
         "musica-clasica": 7,
         "phonk": 10,
-        "pop": 8,
-        "reggaeton": 1,
-        "rock": 6
+        "pop": 9,
+        "reggaeton": 3,
+        "rock": 7
       },
       "faltantes": [
-        "Reggaeton: solo 1 archivo",
+        "Reggaeton: 3 archivos (mínimo 5 para entrar al pool)",
         "Más audios de 5s para todas las subcategorías"
       ],
       "estado": "pendiente"
