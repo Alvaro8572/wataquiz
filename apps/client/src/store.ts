@@ -1,0 +1,136 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+export type UserSession = {
+  id: string;
+  nickname: string;
+  avatar_id: string;
+  room_id: string | null;
+  connected: boolean;
+  score: number;
+};
+
+export type RoomPlayer = {
+  room_id: string;
+  session_id: string;
+  nickname: string;
+  avatar_id: string;
+  is_host: boolean;
+  joined_at: string;
+};
+
+export type Room = {
+  id: string;
+  code: string;
+  host_id: string;
+  is_private: boolean;
+  max_players: number;
+  config: any;
+  status: string;
+  created_at: string;
+};
+
+export type GamePhase =
+  | "menu"
+  | "creating"
+  | "joining"
+  | "lobby"
+  | "countdown"
+  | "minigame"
+  | "round"
+  | "voting"
+  | "reveal"
+  | "leaderboard"
+  | "tiebreak"
+  | "ended";
+
+interface AppState {
+  // Sesión
+  session: UserSession | null;
+  setSession: (session: UserSession) => void;
+  clearSession: () => void;
+
+  // Sala
+  room: Room | null;
+  players: RoomPlayer[];
+  setRoom: (room: Room | null) => void;
+  setPlayers: (players: RoomPlayer[]) => void;
+  addPlayer: (player: RoomPlayer) => void;
+  removePlayer: (sessionId: string) => void;
+
+  // Juego
+  phase: GamePhase;
+  setPhase: (phase: GamePhase) => void;
+  currentMinigame: string | null;
+  setCurrentMinigame: (minigame: string | null) => void;
+  currentRound: number;
+  setCurrentRound: (round: number) => void;
+  turnOrder: string[];
+  setTurnOrder: (order: string[]) => void;
+  currentTurn: string | null;
+  setCurrentTurn: (turn: string | null) => void;
+
+  // Leaderboard
+  leaderboard: Array<{
+    nickname: string;
+    avatar_id: string;
+    score: number;
+    rank: number;
+  }>;
+  setLeaderboard: (lb: Array<{ nickname: string; avatar_id: string; score: number; rank: number }>) => void;
+
+  // UI
+  error: string | null;
+  setError: (error: string | null) => void;
+}
+
+export const useStore = create<AppState>()(
+  persist(
+    (set) => ({
+      // Sesión
+      session: null,
+      setSession: (session) => set({ session }),
+      clearSession: () => set({ session: null }),
+
+      // Sala
+      room: null,
+      players: [],
+      setRoom: (room) => set({ room }),
+      setPlayers: (players) => set({ players }),
+      addPlayer: (player) =>
+        set((state) =>
+          state.players.some((p) => p.session_id === player.session_id)
+            ? state
+            : { players: [...state.players, player] }
+        ),
+      removePlayer: (sessionId) =>
+        set((state) => ({
+          players: state.players.filter((p) => p.session_id !== sessionId),
+        })),
+
+      // Juego
+      phase: "menu",
+      setPhase: (phase) => set({ phase }),
+      currentMinigame: null,
+      setCurrentMinigame: (minigame) => set({ currentMinigame: minigame }),
+      currentRound: 1,
+      setCurrentRound: (round) => set({ currentRound: round }),
+      turnOrder: [],
+      setTurnOrder: (order) => set({ turnOrder: order }),
+      currentTurn: null,
+      setCurrentTurn: (turn) => set({ currentTurn: turn }),
+
+      // Leaderboard
+      leaderboard: [],
+      setLeaderboard: (leaderboard) => set({ leaderboard }),
+
+      // UI
+      error: null,
+      setError: (error) => set({ error }),
+    }),
+    {
+      name: "wataquiz-session",
+      partialize: (state) => ({ session: state.session }),
+    }
+  )
+);

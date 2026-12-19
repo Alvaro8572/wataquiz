@@ -1,0 +1,124 @@
+{
+  "version": "1.0.0",
+  "updated": "2026-12-18",
+  "totalFiles": 145,
+  "categories": {
+    "audio_menu": {
+      "path": "assets/audio/",
+      "count": 7,
+      "description": "Música de fondo del menú",
+      "files": [
+        "Café-Breakbeat.mp3",
+        "Café-Lo-Fi.mp3",
+        "Café-Morning.mp3",
+        "Coffee-Break.mp3",
+        "Late-Indie-Café.mp3",
+        "Warm-Fiano-if.mp3",
+        "Warm-Fiano-Motif.mp3"
+      ],
+      "estado": "ok"
+    },
+    "profile_photos": {
+      "path": "assets/profile-photos/",
+      "count": 8,
+      "description": "Fotos de perfil disponibles (8 actuales, ampliables)",
+      "files": [
+        "brocoli-enfadado.jpg",
+        "capibara-rey.png",
+        "criminal-cat.jpg",
+        "llama-fachera.jpeg",
+        "mapache-sospechoso.png",
+        "pinguino-empresario.jpg",
+        "rana-dj.png",
+        "tburon-gamer.jpg"
+      ],
+      "estado": "ok"
+    },
+    "geografia": {
+      "path": "assets/questions/geografia/",
+      "count": 24,
+      "desglose": {
+        "europa": 9,
+        "africa": 5,
+        "asia": 5,
+        "oceania": 4,
+        "america": 1
+      },
+      "faltantes": [
+        "México", "Estados Unidos", "Canadá", "Brasil", "Chile", "Colombia",
+        "Perú", "Egipto", "Kenia", "Nigeria", "Australia", "Fiyi"
+      ],
+      "estado": "pendiente"
+    },
+    "anime": {
+      "path": "assets/questions/anime/",
+      "count": 2,
+      "desglose": {
+        "my-hero-academia": 2,
+        "jujutsu-kaisen": 0,
+        "demon-slayer": 0,
+        "uma-musume": 0,
+        "blue-lock": 0
+      },
+      "faltantes": [
+        "Imágenes de personajes: JJK, Demon Slayer, Uma Musume, Blue Lock",
+        "Audios de openings: Anime (5s, repetir 1 vez)"
+      ],
+      "estado": "pendiente"
+    },
+    "futbol": {
+      "path": "assets/questions/futbol/",
+      "count": 0,
+      "desglose": {
+        "jugadores": 0,
+        "competiciones": 0,
+        "escudos": 0
+      },
+      "faltantes": [
+        "Todas las imágenes de fútbol (jugadores, competiciones, escudos)"
+      ],
+      "estado": "pendiente"
+    },
+    "memes": {
+      "path": "assets/questions/memes/video-or-image/",
+      "count": 3,
+      "files": ["coffin-dance.gif", "doge.png", "vine-boom.gif"],
+      "faltantes": [
+        "Más memes video/audio (5s, repetir 1 vez)"
+      ],
+      "estado": "pendiente"
+    },
+    "musica": {
+      "path": "assets/questions/musica/",
+      "count": 23,
+      "desglose": {
+        "musica-clasica": 4,
+        "phonk": 10,
+        "pop": 8,
+        "reggaeton": 1,
+        "rock": 0
+      },
+      "faltantes": [
+        "Rock: 0 archivos",
+        "Reggaeton: solo 1 archivo",
+        "Más audios de 5s para todas las subcategorías"
+      ],
+      "estado": "pendiente"
+    }
+  },
+  "placeholders": {
+    "image": "assets/questions/placeholders/placeholder-image.png",
+    "audio": "assets/questions/placeholders/placeholder-audio.mp3",
+    "video": "assets/questions/placeholders/placeholder-video.mp4"
+  },
+  "reglas": {
+    "minimo_por_subtematica": 10,
+    "duracion_audio_video": "5 segundos, repetir 1 vez",
+    "nombres_archivos": "minúsculas, sin espacios, sin tildes ni ñ, usar guiones",
+    "formatos_aceptados": {
+      "imagen": ["jpg", "png", "webp"],
+      "audio": ["mp3"],
+      "video": ["mp4", "gif"]
+    }
+  }
+}

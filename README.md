@@ -1,0 +1,44 @@
+# WATAQUIZ
+
+Juego multijugador online (3–10 jugadores) de minijuegos de preguntas, competitivo pero no tóxico, mobile-first, en español.
+
+## Alcance actual (F0 + F1)
+- Infra: Render + Supabase + CI básico + ping anti-sueño.
+- Salas + Lobby (código 6 alfanuméricos, toggle público/privado, 3–10 jugadores, nickname sin espacios 12 chars case-insensitive, avatar de 8 fotos).
+- Preguntas (contrarreloj, 15s, ruleta temática→subtemática, 4 opciones, bonus velocidad).
+- Papa caliente (último en pie +5, agotamiento 60s → eliminado el de la papa, nueva papa si quedan ≥2).
+- Leaderboard acumulado tras cada minigame.
+- Muerte súbita (solo empate final, eliminación uno a uno).
+
+## Stack
+- Frontend: React + Vite + Socket.IO client + Zustand + Supabase JS.
+- Backend: Node.js + Socket.IO + Supabase service role.
+- Contratos tipados: Zod en `packages/shared`.
+
+## Estructura
+```
+apps/client   → frontend (Vite + React)
+apps/server   → backend (Socket.IO)
+packages/shared → contratos de eventos y schemas (Zod)
+```
+
+## Reglas de negocio (F1)
+Ver `mvp.txt` + decisiones tomadas (guardadas en memoria del proyecto).
+
+## Ambiente
+- `apps/client/.env.local` → `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+- `apps/server/.env` → `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PORT`, `CORS_ORIGIN`
+
+## Comandos
+- `pnpm install`
+- `pnpm dev`
+- `pnpm typecheck`
+- `pnpm build`
+- `pnpm release patch|minor|major` — bump de versión + CHANGELOG + commit + tag
+
+## Versionado
+- SemVer (`MAJOR.MINOR.PATCH`), versión única para todo el monorepo.
+- Commits en formato [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:`…).
+- Releases: `pnpm release patch` (etc.) → actualiza `package.json`, `CHANGELOG.md` y crea el tag `vX.Y.Z`.
+- CI: GitHub Actions corre typecheck (shared + server + client) y build del cliente en cada push/PR a `main`.
+- Tags publicados: `git push && git push --tags`.

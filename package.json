@@ -1,0 +1,24 @@
+{
+  "name": "wataquiz",
+  "private": true,
+  "version": "0.1.0",
+  "description": "WATAQUIZ - juego multijugador de minijuegos de preguntas",
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter @wataquiz/client --filter @wataquiz/server run dev",
+    "build": "pnpm --filter @wataquiz/client run build",
+    "lint": "pnpm -r --filter @wataquiz/shared --filter @wataquiz/server --filter @wataquiz/client run lint",
+    "typecheck": "pnpm -r --filter @wataquiz/shared --filter @wataquiz/server --filter @wataquiz/client run typecheck",
+    "release": "node scripts/release.mjs"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "devDependencies": {
+    "typescript": "^5.4.5"
+  },
+  "engines": {
+    "node": ">=18",
+    "pnpm": ">=8"
+  }
+}

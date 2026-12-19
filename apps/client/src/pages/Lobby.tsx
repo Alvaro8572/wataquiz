@@ -1,0 +1,428 @@
+import { useEffect, useState } from "react";
+import { useStore } from "../store";
+import { getSocket } from "../lib/socket";
+import { avatarUrl } from "../lib/avatars";
+import { CopyIcon, CheckIcon, CloseIcon, CrownIcon } from "../components/Icons";
+
+type MinigameKey =
+  | "preguntas"
+  | "impostor"
+  | "respuestas_locas"
+  | "combostreak"
+  | "papa_caliente";
+
+const MINIGAMES: Array<{
+  key: MinigameKey;
+  label: string;
+  icon: string;
+  min: number;
+}> = [
+  { key: "preguntas", label: "Preguntas", icon: "🤔", min: 1 },
+  { key: "impostor", label: "Impostor", icon: "🎭", min: 0 },
+  { key: "respuestas_locas", label: "Respuestas locas", icon: "😂", min: 0 },
+  { key: "combostreak", label: "ComboStreak", icon: "🔥", min: 0 },
+  { key: "papa_caliente", label: "Papa caliente", icon: "🥔", min: 1 },
+];
+
+const MINIGAME_LABEL: Record<string, string> = Object.fromEntries(
+  MINIGAMES.map((m) => [m.key, m.label])
+);
+
+export function Lobby() {
+  const {
+    room,
+    players,
+    session,
+    setRoom,
+    setPlayers,
+    setError,
+    setPhase,
+    error,
+  } = useStore();
+
+  const socket = getSocket();
+  const [copied, setCopied] = useState(false);
+  const [countdown, setCountdown] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!socket) return;
+
+    const onPlayerJoined = (data: any) => {
+      useStore.getState().addPlayer(data.player);
+    };
+
+    const onPlayerLeft = (data: any) => {
+      useStore.getState().removePlayer(data.session_id);
+    };
+
+    const onConfigUpdated = (data: any) => {
+      const st = useStore.getState();
+      if (st.room) st.setRoom({ ...st.room, config: data.config });
+    };
+
+    const onCountdown = (data: any) => {
+      setCountdown(data.seconds);
+      useStore.getState().setPhase("countdown");
+    };
+
+    const onMinigameStart = (data: any) => {
+      setCountdown(null);
+      const st = useStore.getState();
+      st.setCurrentMinigame(data.minigame);
+      st.setCurrentRound(data.round);
+      st.setPhase("minigame");
+    };
+
+    const onRoundStart = (data: any) => {
+      const st = useStore.getState();
+      st.setCurrentTurn(data.turn);
+      st.setCurrentRound(data.round);
+    };
+
+    const onLeaderboard = (data: any) => {
+      const st = useStore.getState();
+      st.setLeaderboard(data.players ?? []);
+      st.setPhase("leaderboard");
+    };
+
+    const onDisconnect = () => {
+      setError("Se cortó la conexión con el servidor");
+    };
+
+    socket.on("room:playerJoined", onPlayerJoined);
+    socket.on("room:playerLeft", onPlayerLeft);
+    socket.on("room:configUpdated", onConfigUpdated);
+    socket.on("countdown", onCountdown);
+    socket.on("game:minigameStart", onMinigameStart);
+    socket.on("game:roundStart", onRoundStart);
+    socket.on("game:leaderboard", onLeaderboard);
+    socket.on("disconnect", onDisconnect);
+
+    return () => {
+      socket.off("room:playerJoined", onPlayerJoined);
+      socket.off("room:playerLeft", onPlayerLeft);
+      socket.off("room:configUpdated", onConfigUpdated);
+      socket.off("countdown", onCountdown);
+      socket.off("game:minigameStart", onMinigameStart);
+      socket.off("game:roundStart", onRoundStart);
+      socket.off("game:leaderboard", onLeaderboard);
+      socket.off("disconnect", onDisconnect);
+    };
+  }, [socket, setError]);
+
+  if (!room) return null;
+
+  const isHost = !!session && session.id === room.host_id;
+  const config = room.config || {};
+  const repeticiones = config.repeticiones || {};
+  const orden: string[] = config.orden || ["preguntas", "papa_caliente"];
+  const missing = Math.max(0, 3 - players.length);
+
+  const emitConfig = (nextConfig: any) => {
+    // Optimista: actualizamos el store y avisamos al server
+    setRoom({ ...room, config: nextConfig });
+    socket.emit(
+      "room:updateConfig",
+      { code: room.code, config: nextConfig } as any,
+      (res: any) => {
+        if (res?.error) setError(res.error);
+      }
+    );
+  };
+
+  /** Recalcula el orden: solo minijuegos activos (rep > 0), Papa caliente siempre último. */
+  const normalizeOrden = (
+    nextReps: Record<string, number>,
+    currentOrden: string[]
+  ): string[] => {
+    const list = currentOrden.filter((m) => m !== "papa_caliente");
+    const enabled = list.filter((m) => (nextReps[m] ?? 0) > 0);
+    for (const m of MINIGAMES) {
+      if (m.key === "papa_caliente") continue;
+      if ((nextReps[m.key] ?? 0) > 0 && !enabled.includes(m.key)) {
+        enabled.push(m.key);
+      }
+    }
+    return [...enabled, "papa_caliente"];
+  };
+
+  const updateRep = (key: MinigameKey, delta: number) => {
+    if (!isHost) return;
+    const meta = MINIGAMES.find((m) => m.key === key)!;
+    const current = Number(repeticiones[key] ?? meta.min);
+    const next = Math.min(5, Math.max(meta.min, current + delta));
+    if (next === current) return;
+    const nextReps = { ...repeticiones, [key]: next };
+    emitConfig({
+      ...config,
+      repeticiones: nextReps,
+      orden: normalizeOrden(nextReps, orden),
+    });
+  };
+
+  const moveGame = (key: string, dir: -1 | 1) => {
+    if (!isHost || key === "papa_caliente") return;
+    const movable = orden.filter((m) => m !== "papa_caliente");
+    const idx = movable.indexOf(key);
+    const target = idx + dir;
+    if (idx === -1 || target < 0 || target >= movable.length) return;
+    const nextMovable = [...movable];
+    [nextMovable[idx], nextMovable[target]] = [
+      nextMovable[target],
+      nextMovable[idx],
+    ];
+    emitConfig({ ...config, orden: [...nextMovable, "papa_caliente"] });
+  };
+
+  const handleCopyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(room.code);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setError("No se pudo copiar el código");
+    }
+  };
+
+  const handleStartGame = () => {
+    if (!isHost) return;
+    socket.emit("room:start", {} as any, (response: any) => {
+      if (response?.error) setError(response.error);
+    });
+  };
+
+  const handleLeaveRoom = () => {
+    socket.emit("room:leave", {} as any, () => {
+      setPhase("menu");
+      setRoom(null);
+      setPlayers([]);
+      setCountdown(null);
+    });
+  };
+
+  return (
+    <div className="screen">
+      <header className="topbar">
+        <div className="topbar-right">
+          <button
+            className="btn btn-ghost btn-sm"
+            onClick={handleLeaveRoom}
+            aria-label="Salir de la sala"
+          >
+            <CloseIcon size={15} /> Salir
+          </button>
+        </div>
+
+        <div className="lobby-code" style={{ marginRight: "auto", marginLeft: 8 }}>
+          <span className="lobby-code-label">Sala</span>
+          <span className="lobby-code-value">{room.code}</span>
+          <button
+            className="copy-btn"
+            onClick={handleCopyCode}
+            aria-label="Copiar código de sala"
+            title="Copiar código"
+          >
+            {copied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+          </button>
+        </div>
+
+        <span className="chip">{players.length}/{room.max_players}</span>
+        {room.is_private && <span className="badge badge-red">Privada</span>}
+      </header>
+
+      <main className="page page-wide">
+        <section className="card anim-in" style={{ marginBottom: 16 }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: 14,
+            }}
+          >
+            <h2 className="panel-title" style={{ margin: 0 }}>
+              Jugadores
+            </h2>
+            <span className="small muted">
+              {players.length >= 3
+                ? "Listos para arrancar"
+                : `Faltan ${missing} para el mínimo (3)`}
+            </span>
+          </div>
+
+          <div className="players-grid">
+            {players.map((p) => (
+              <div
+                key={p.session_id}
+                className={`player-card${p.is_host ? " host" : ""}`}
+              >
+                <img
+                  src={avatarUrl(p.avatar_id)}
+                  alt={p.nickname}
+                  className="player-avatar"
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).style.visibility = "hidden";
+                  }}
+                />
+                <div style={{ minWidth: 0 }}>
+                  <div className="player-name">
+                    {p.nickname}
+                    {p.session_id === session?.id ? " (vos)" : ""}
+                  </div>
+                  {p.is_host && (
+                    <div className="player-tag">
+                      <CrownIcon size={11} /> Anfitrión
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+
+            {Array.from({ length: Math.min(missing, 3) }).map((_, i) => (
+              <div key={`slot-${i}`} className="player-slot">
+                <span className="dots">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                Esperando…
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="card anim-in delay-1">
+          <h2 className="panel-title">Configuración de la partida</h2>
+
+          {MINIGAMES.map((m) => {
+            const value = Number(repeticiones[m.key] ?? m.min);
+            const off = m.min === 0 && value === 0;
+            return (
+              <div className="config-row" key={m.key}>
+                <span className="config-name">
+                  <span style={{ marginRight: 8 }}>{m.icon}</span>
+                  {m.label}
+                  {off && (
+                    <span className="badge badge-red" style={{ marginLeft: 8 }}>
+                      apagado
+                    </span>
+                  )}
+                </span>
+                {isHost ? (
+                  <div className="stepper">
+                    <button
+                      className="stepper-btn"
+                      onClick={() => updateRep(m.key, -1)}
+                      disabled={value <= m.min}
+                      aria-label={`Restar una repetición de ${m.label}`}
+                    >
+                      −
+                    </button>
+                    <span className="stepper-value">{value}</span>
+                    <button
+                      className="stepper-btn"
+                      onClick={() => updateRep(m.key, 1)}
+                      disabled={value >= 5}
+                      aria-label={`Sumar una repetición de ${m.label}`}
+                    >
+                      +
+                    </button>
+                  </div>
+                ) : (
+                  <span className="config-value">{value}</span>
+                )}
+              </div>
+            );
+          })}
+
+          <div className="config-row" style={{ alignItems: "flex-start" }}>
+            <span className="config-name">Orden de minijuegos</span>
+            <div className="orden-list">
+              {orden.map((m, i) => {
+                const movableCount = orden.filter((x) => x !== "papa_caliente").length;
+                return (
+                  <div className="orden-item" key={m}>
+                    <span className="orden-num">{i + 1}</span>
+                    <span className="chip">{MINIGAME_LABEL[m] ?? m}</span>
+                    {isHost && m !== "papa_caliente" && (
+                      <span className="orden-moves">
+                        <button
+                          className="orden-move-btn"
+                          onClick={() => moveGame(m, -1)}
+                          disabled={i === 0}
+                          aria-label={`Subir ${MINIGAME_LABEL[m] ?? m}`}
+                        >
+                          ↑
+                        </button>
+                        <button
+                          className="orden-move-btn"
+                          onClick={() => moveGame(m, 1)}
+                          disabled={i === movableCount - 1}
+                          aria-label={`Bajar ${MINIGAME_LABEL[m] ?? m}`}
+                        >
+                          ↓
+                        </button>
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <p className="config-note">
+            {isHost
+              ? "Preguntas y Papa caliente son obligatorios (mín. 1, máx. 5). Los demás arrancan apagados: subilos para sumarlos a la partida. Papa caliente siempre va último."
+              : "El anfitrión es quien configura los minijuegos y las rondas."}
+          </p>
+
+          <div style={{ marginTop: 18 }}>
+            {isHost ? (
+              <>
+                <button
+                  className="btn btn-primary btn-lg btn-block"
+                  onClick={handleStartGame}
+                  disabled={players.length < 3}
+                >
+                  {players.length >= 3
+                    ? "Iniciar partida"
+                    : `Faltan ${missing} jugador${missing === 1 ? "" : "es"}…`}
+                </button>
+              </>
+            ) : (
+              <div className="host-hint">
+                <span className="dots">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                Esperando que el anfitrión inicie la partida…
+              </div>
+            )}
+          </div>
+        </section>
+      </main>
+
+      {countdown !== null && (
+        <div className="countdown-overlay">
+          <div className="countdown-number" key={countdown}>
+            {countdown > 0 ? countdown : "¡Ya!"}
+          </div>
+        </div>
+      )}
+
+      {error && (
+        <div className="toast toast-danger" role="alert">
+          <span>{error}</span>
+          <button
+            className="toast-close"
+            onClick={() => setError(null)}
+            aria-label="Cerrar aviso"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

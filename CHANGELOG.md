@@ -1,0 +1,16 @@
+# Changelog
+
+Todos los cambios notables de WATAQUIZ se documentan en este archivo.
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el versionado sigue [SemVer](https://semver.org/lang/es/) (`MAJOR.MINOR.PATCH`).
+
+## [0.1.0] - 2026-12-18
+
+### Added
+- Monorepo pnpm con TypeScript: `apps/client` (Vite + React + Zustand), `apps/server` (Node + Socket.IO) y `packages/shared` (contratos Zod).
+- Salas multijugador: crear/unirse por código, lobby con jugadores, configuración de los 5 minijuegos con repeticiones y orden editable.
+- Minijuego Preguntas y Papa caliente (UI + lógica base), leaderboard y contratos de eventos Socket.IO.
+- Sistema de diseño: CSS global con animaciones, fuentes Outfit/Inter/Instrument Serif, selector de avatares con las fotos reales, modales de configuración y salida, "Cómo jugar" con reglas de cada minijuego.
+- Endpoint `/health` para ping anti-sueño.
+- Migración SQL inicial de Supabase (`apps/server/migrations/0001_initial.sql`).
+- CI con GitHub Actions (typecheck + build del cliente) y script de release SemVer (`pnpm release`).
+- Configuración de despliegue en Render (`render.yaml`).

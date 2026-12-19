@@ -1,0 +1,297 @@
+{
+  "version": "1.0.0",
+  "generated": "2026-12-18",
+  "total": 52,
+  "questions": [
+    /* ==================== GEOGRAFÍA - CAPITAL ==================== */
+    {
+      "id": "geo_eur_alemania_capital_001",
+      "tematica": "Geografía",
+      "subtematica": "Europa",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Alemania?",
+      "opciones": ["Berlín", "Múnich", "Hamburgo", "Fráncfort"],
+      "correcta": "Berlín",
+      "media_url": "/assets/questions/geografia/europa/alemania.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geo_eur_españa_capital_002",
+      "tematica": "Geografía",
+      "subtematica": "Europa",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de España?",
+      "opciones": ["Madrid", "Barcelona", "Valencia", "Sevilla"],
+      "correcta": "Madrid",
+      "media_url": "/assets/questions/geografia/europa/españa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geo_eur_francia_capital_003",
+      "tematica": "Geografía",
+      "subtematica": "Europa",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Francia?",
+      "opciones": ["París", "Marsella", "Lyon", "Burdeos"],
+      "correcta": "París",
+      "media_url": "/assets/questions/geografia/europa/francia.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geo_eur_italia_capital_004",
+      "tematica": "Geografía",
+      "subtematica": "Europa",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Italia?",
+      "opciones": ["Roma", "Milán", "Nápoles", "Turín"],
+      "correcta": "Roma",
+      "media_url": "/assets/questions/geografia/europa/italia.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geo_africa_sudafrica_capital_005",
+      "tematica": "Geografía",
+      "subtematica": "África",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es una de las capitales de Sudáfrica?",
+      "opciones": ["Pretoria", "Lagos", "Nairobi", "Acra"],
+      "correcta": "Pretoria",
+      "media_url": null,
+      "media_type": null
+    },
+    {
+      "id": "geo_asia_japon_capital_006",
+      "tematica": "Geografía",
+      "subtematica": "Asia",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Japón?",
+      "opciones": ["Tokio", "Osaka", "Kioto", "Yokohama"],
+      "correcta": "Tokio",
+      "media_url": "/assets/questions/geografia/asia/japan.png",
+      "media_type": "image"
+    },
+    {
+      "id": "geo_asia_china_capital_007",
+      "tematica": "Geografía",
+      "subtematica": "Asia",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de China?",
+      "opciones": ["Pekín", "Shanghái", "Cantón", "Shenzhen"],
+      "correcta": "Pekín",
+      "media_url": "/assets/questions/geografia/asia/china.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geo_oceania_nz_capital_008",
+      "tematica": "Geografía",
+      "subtematica": "Oceanía",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Nueva Zelanda?",
+      "opciones": ["Wellington", "Auckland", "Christchurch", "Sídney"],
+      "correcta": "Wellington",
+      "media_url": "/assets/questions/geografia/oceania/nueva-zelanda.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geo_america_argentina_capital_009",
+      "tematica": "Geografía",
+      "subtematica": "América",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Argentina?",
+      "opciones": ["Buenos Aires", "Córdoba", "Rosario", "Mendoza"],
+      "correcta": "Buenos Aires",
+      "media_url": "/assets/questions/geografia/america/argentina.png",
+      "media_type": "image"
+    },
+
+    /* ==================== ANIME - PERSONAJE ==================== */
+    {
+      "id": "anime_mha_torodoki_001",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": ["Shoto Todoroki", "Katsuki Bakugo", "Izuku Midoriya", "Tenya Iida"],
+      "correcta": "Shoto Todoroki",
+      "media_url": "/assets/questions/anime/my-hero-academia/torodoki.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_mha_uraraka_002",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": ["Ochaco Uraraka", "Tsuyu Asui", "Mina Ashido", "Momo Yaoyorozu"],
+      "correcta": "Ochaco Uraraka",
+      "media_url": "/assets/questions/anime/my-hero-academia/uraraka.jpg",
+      "media_type": "image"
+    },
+
+    /* ==================== MÚSICA - CLÁSICA ==================== */
+    {
+      "id": "musica_clasica_primavera_001",
+      "tematica": "Música",
+      "subtematica": "Clásica",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Cuál es el nombre de esta pieza clásica?",
+      "opciones": ["La primavera", "Las cuatro estaciones", "Oda a la alegría", "Für Elise"],
+      "correcta": "La primavera",
+      "media_url": "/assets/questions/musica/musica-clasica/4-seasons-spring.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_clasica_beethoven_002",
+      "tematica": "Música",
+      "subtematica": "Clásica",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Quién compuso esta pieza?",
+      "opciones": ["Ludwig van Beethoven", "Wolfgang Amadeus Mozart", "Johann Sebastian Bach", "Frédéric Chopin"],
+      "correcta": "Ludwig van Beethoven",
+      "media_url": "/assets/questions/musica/musica-clasica/5ta-sinfonía-de-beethoven.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_clasica_fur_elise_003",
+      "tematica": "Música",
+      "subtematica": "Clásica",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Cómo se llama esta pieza de piano?",
+      "opciones": ["Für Elise", "Claro de luna", "Turca muda", "Rondo a capriccio"],
+      "correcta": "Für Elise",
+      "media_url": "/assets/questions/musica/musica-clasica/fur-elise.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_clasica_danubio_004",
+      "tematica": "Música",
+      "subtematica": "Clásica",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Quién compuso 'El Danubio Azul'?",
+      "opciones": ["Johann Strauss II", "Pyotr Ilyich Tchaikovsky", "Johannes Brahms", "Antonín Dvořák"],
+      "correcta": "Johann Strauss II",
+      "media_url": "/assets/questions/musica/musica-clasica/the-blue-danube.mp3",
+      "media_type": "audio"
+    },
+
+    /* ==================== MÚSICA - PHONK ==================== */
+    {
+      "id": "musica_phonk_acelerada_001",
+      "tematica": "Música",
+      "subtematica": "Phonk",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué género musical se caracteriza por samples de rap de los 90 y bajo distorsionado?",
+      "opciones": ["Phonk", "Reggaeton", "Pop", "Rock"],
+      "correcta": "Phonk",
+      "media_url": "/assets/questions/musica/phonk/acelerada.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_phonk_dia_delicia_002",
+      "tematica": "Música",
+      "subtematica": "Phonk",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "Identificá este tema de phonk",
+      "opciones": ["Día delicia", "Luna bala", "Montagem ladrão", "Passo bem solto"],
+      "correcta": "Día delicia",
+      "media_url": "/assets/questions/musica/phonk/dia-delicia.mp3",
+      "media_type": "audio"
+    },
+
+    /* ==================== MÚSICA - POP ==================== */
+    {
+      "id": "musica_pop_shape_001",
+      "tematica": "Música",
+      "subtematica": "Pop",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Quién canta 'Shape of You'?",
+      "opciones": ["Ed Sheeran", "Justin Bieber", "Shawn Mendes", "Charlie Puth"],
+      "correcta": "Ed Sheeran",
+      "media_url": "/assets/questions/musica/pop/shape-of-you.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_pop_billie_002",
+      "tematica": "Música",
+      "subtematica": "Pop",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Quién canta 'Billie Jean'?",
+      "opciones": ["Michael Jackson", "Prince", "Stevie Wonder", "Lionel Richie"],
+      "correcta": "Michael Jackson",
+      "media_url": "/assets/questions/musica/pop/billie-jean.mp3",
+      "media_type": "audio"
+    },
+
+    /* ==================== MÚSICA - REGGAETON ==================== */
+    {
+      "id": "musica_reggaeton_felices_001",
+      "tematica": "Música",
+      "subtematica": "Reggaeton",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Quién canta 'Felices los 4'?",
+      "opciones": ["Maluma", "J Balvin", "Daddy Yankee", "Bad Bunny"],
+      "correcta": "Maluma",
+      "media_url": "/assets/questions/musica/reggaeton/felices-los-4.mp3",
+      "media_type": "audio"
+    },
+
+    /* ==================== FÚTBOL - TEXTO ==================== */
+    {
+      "id": "futbol_jugador_messi_001",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugador",
+      "enunciado": "¿Qué apodo tiene Lionel Messi?",
+      "opciones": ["La Pulga", "El Bicho", "El Matador", "El Rey"],
+      "correcta": "La Pulga",
+      "media_url": null,
+      "media_type": null
+    },
+    {
+      "id": "futbol_competicion_mundial_001",
+      "tematica": "Fútbol",
+      "subtematica": "Competiciones",
+      "tipo": "Competición",
+      "enunciado": "¿Con qué frecuencia se juega la Copa Mundial de la FIFA?",
+      "opciones": ["Cada 4 años", "Cada 2 años", "Cada año", "Cada 6 años"],
+      "correcta": "Cada 4 años",
+      "media_url": null,
+      "media_type": null
+    },
+
+    /* ==================== MEMES ==================== */
+    {
+      "id": "meme_coffin_001",
+      "tematica": "Memes",
+      "subtematica": "",
+      "tipo": "Video o audio",
+      "enunciado": "¿Qué meme es este?",
+      "opciones": ["Coffin Dance", "Doge", "Vine Boom", "Nyan Cat"],
+      "correcta": "Coffin Dance",
+      "media_url": "/assets/questions/memes/video-or-image/coffin-dance.gif",
+      "media_type": "video"
+    },
+    {
+      "id": "meme_doge_002",
+      "tematica": "Memes",
+      "subtematica": "",
+      "tipo": "Video o audio",
+      "enunciado": "¿Qué perro es este?",
+      "opciones": ["Doge", "Cheems", "Walter", "Shiba Inu real"],
+      "correcta": "Doge",
+      "media_url": "/assets/questions/memes/video-or-image/doge.png",
+      "media_type": "image"
+    },
+    {
+      "id": "meme_vine_boom_003",
+      "tematica": "Memes",
+      "subtematica": "",
+      "tipo": "Video o audio",
+      "enunciado": "¿Qué sonido es este?",
+      "opciones": ["Vine Boom", "Bruh", "Epic Sax Guy", "Rickroll"],
+      "correcta": "Vine Boom",
+      "media_url": "/assets/questions/memes/video-or-image/vine-boom.gif",
+      "media_type": "video"
+    }
+  ]
+}

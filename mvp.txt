@@ -1,0 +1,99 @@
+1. Visión general
+
+WATAQUIZ es un juego multijugador online (3–10 jugadores) de minijuegos de preguntas, competitivo pero no tóxico, mobile-first, en español. Partidas por salas con código, sin registro (nickname + foto de perfil por sesión). 5 minijuegos: Preguntas, Impostor, Respuestas locas, ComboStreak y La papa caliente (siempre última). Puntuación acumulada global; leaderboard tras cada minijuego; empate → muerte súbita contrarreloj.
+2. Arquitectura técnica
+
+Stack:
+
+    Frontend: React + Vite + Socket.IO client. Mobile-first, CSS accesible (contraste, foco visible, navegación por teclado). Animaciones de ruleta con CSS/SVG o Framer Motion.
+
+    Backend: Node.js + Socket.IO en Render (plan gratuito, 750 h/mes, duerme tras 15 min sin tráfico). Sin disco persistente → capa sin estado; todo el estado de partida en Supabase.
+
+    Base de datos: Supabase (PostgreSQL 500 MB, Realtime 200 conexiones concurrentes, 2 M mensajes/mes; se pausa tras 1 semana sin actividad → ping periódico).
+
+    Assets: repo estático (imágenes, mapas, emojis, clips de audio/video).
+
+    Control de versiones: GitHub + sistema de versiones (SemVer) + CI básico; antes de publicar: configurar server y versiones.
+
+Regla de oro: Render no guarda estado en memoria de forma fiable (reinicios). El estado autoritativo de cada sala vive en Supabase; Render solo orquesta y emite eventos.
+3. Modelo de datos (Supabase)
+text
+
+users_session   (id, nickname, avatar_id, socket_id, room_id, connected, score)
+rooms           (id, code, host_id, is_private, max_players, config_json, status, created_at)
+room_players    (room_id, session_id, joined_at, is_host)
+game_state      (room_id, current_minigame, current_round, phase, turn_order, timer_ends_at, payload_json)
+scores          (room_id, session_id, minigame, points, updated_at)
+questions       (id, tematica, subtematica, tipo, enunciado, opciones_json, correcta, media_url, media_type)
+assets          (id, tipo, tematica, subtematica, url, formato, estado)
+
+config_json de sala: { repeticiones: {preguntas, impostor, respuestas_locas, combostreak, papa_caliente}, orden: [...] } con mínimos Papa caliente ≥1 y Preguntas ≥1, máximo 5 por minijuego, Papa caliente siempre última.
+4. Contratos de eventos Socket.IO (resumen)
+
+Lobby: room:create, room:join(code), room:leave, room:updateConfig, room:start → cuenta regresiva countdown:3..0 (no se puede unir ni salir durante ella).
+Partida: game:start, game:minigameStart, game:roundStart, game:question, game:answer, game:vote, game:timeout, game:reveal, game:leaderboard, game:minigameEnd, game:tiebreak, game:end.
+Reconexión: player:reconnect → si estaba en partida, vuelve al ranking con sus puntos y se le reintegran turnos; si no vuelve, queda con lo acumulado.
+5. Flujo de cada minijuego
+
+Preguntas (contrarreloj; solo el activo responde, los demás esperan): ciclo J1→…→Jn × 5. Ruleta temática → ruleta subtemática (animación visual; Memes sin subtemática → salta a tipo video/audio). Pregunta de opción múltiple (4). Si no responde = fallida. Puntos: 10 + bonus velocidad (hasta +5).
+
+Impostor (3 × jugadores rondas): 1 impostor aleatorio por ronda; todos votan, incluido el impostor (puede votarse a sí mismo). El impostor no ve la pregunta ni la respuesta correcta; recibe una respuesta incorrecta y la defiende. Los tripulantes responden y votan por quién creen que es el impostor según su respuesta. La pregunta no se revela; la correcta se revela al final. Puntos: tripulantes que aciertan = 10 c/u; impostor no descubierto = 10 × nº tripulantes; descubierto = 0.
+
+Respuestas locas (3 × jugadores rondas): pregunta tipo "¿Por qué no viniste ayer?"; texto libre, 45 s, respuestas cortas. No responder = vacía. Votación por ronda (no puedes votar la tuya), votos acumulados. +3 pts por voto recibido. Sin filtro de toxicidad.
+
+ComboStreak (3 × jugadores rondas): orden aleatorio, categoría cambia por ronda. Tiempo decreciente 15→12→9→6→4 s. Si se agota, conserva puntos hasta esa pregunta. Puntos: 10 × multiplicador (1x, 1.2x, 1.4x, 1.6x, 1.8x). Dificultad = menor tiempo.
+
+La papa caliente (siempre última; 1 ronda salvo configuración; si hay más, se reinicia con todos): cronómetro 60 s; orden de pase sorteado al inicio; el jugador con la papa responde; si falla, explota y queda eliminado solo de esa ronda; si acierta, pasa al siguiente del orden; si se acaban los 60 s sin responder, pierde (eliminado de la ronda). Nueva papa a jugador aleatorio si quedan ≥2. Se juega hasta 1 ganador. Puntos: ganador 5; aguantar una explosión +3; eliminados 0. Solo suma al leaderboard, no determina el ganador.
+
+Muerte súbita (desempate): preguntas contrarreloj con tiempo decreciente; el primero que falla pierde. Sin puntos.
+6. Puntuación (tabla final)
+Minijuego	Puntos
+Preguntas	10 + bonus velocidad (máx +5)
+Impostor	Tripulantes aciertan: 10 c/u · Impostor no descubierto: 10 × nº tripulantes
+Respuestas locas	+3 por voto recibido (acumulado)
+ComboStreak	10 × multiplicador (1x–1.8x)
+Papa caliente	Ganador 5 · Aguantar explosión +3
+Muerte súbita	Solo desempate, 0 pts
+
+Leaderboard tras cada minijuego mostrando acumulados hasta ese momento.
+7. Banco de preguntas y assets
+
+Regla: todas las preguntas son opción múltiple de 4. Mínimo 10 por subtemática/tipo (Geografía: 10 capital + 10 bandera por continente; etc.).
+Temática	Subtemática	Tipo	Media
+Geografía	Europa, Oceanía, África, Asia, América	Capital	Mapa estático del país (imagen)
+Geografía	idem	Bandera	Emoji
+Anime	JJK, MHA, Demon Slayer, Uma Musume, Blue Lock	Identificar personaje	Imagen
+Anime	idem	Reconocer opening	Audio 5 s, repetir 1 vez
+Fútbol	Jugadores / Competiciones / Escudos	(subtemática = tipo)	Imagen / texto / imagen
+Música	Clásica, Reggaeton, Pop, Rock, Phonk	Canción / Artista / Álbum	Audio 5 s, repetir 1 vez
+Memes	(sin subtemática)	Video o audio	Clip 5 s, repetir 1 vez
+
+Assets: personajes para reconocer; fotos de perfil = imágenes graciosas generadas con IA (8 actuales, ampliables); clips de opening/meme/música los consigues tú; lista de assets pendiente/incompleta → el documento incluye tabla con formato y estado ("pendiente de clip"). Identidad visual: 3 propuestas de paleta + tipografía en la próxima iteración (tú eliges).
+8. Menú, salas y configuración
+
+Menú: título grande; botones JUGAR y CÓMO JUGAR; equis (cierra juego/navegador) + configuraciones (volumen general, música, SFX + botón destacado Chaos Button → https://alvaro8572.github.io/chaos-button/). Solo español. Accesibilidad: contraste y navegación por teclado.
+
+Salas: código 6 alfanuméricos sin ambigüedad; toggle público/privado; 3–10 jugadores; nickname (sin espacios, 12 chars, tildes y ñ, duplicado se rechaza); foto de perfil de las 8 (ampliables); anfitrión configura repeticiones (mín. Preguntas ≥1, Papa caliente ≥1, máx. 5) y orden (Papa caliente siempre última); cuenta regresiva 3→0 (no se puede unir ni salir); no se puede salir ni entrar durante la partida (solo abandono voluntario; desconexión accidental = sigue en ranking hasta reincorporarse).
+
+Persistencia: solo durante la partida (sin leaderboard global). Sin chat; solo comentarios predeterminados.
+9. Fases y roadmap (con bug hunt obligatorio)
+
+    F0 — Infraestructura: Render + Supabase, repo GitHub, SemVer, CI básico, ping anti-sueño. → bug hunt.
+
+    F1 — MVP: Salas + Lobby + Preguntas + Papa caliente + leaderboard + muerte súbita. → bug hunt → cerrar.
+
+    F2: Impostor + Respuestas locas. → bug hunt → cerrar.
+
+    F3: ComboStreak + ruleta y animaciones pulidas. → bug hunt → cerrar.
+
+    F4: Accesibilidad, configuraciones, Chaos Button, identidad visual final, pulido. → bug hunt → publicar (server y versiones ya configurados antes de GitHub público).
+
+10. Pendientes menores (no bloquean)
+
+    Lista completa de assets de audio/video (me la irás pasando; tabla ya preparada).
+
+    3 propuestas de identidad visual (próxima iteración).
+
+    Duración exacta de clips: 5 s, repetir 1 vez (confirmado).
+
+    Memes: el tipo video/audio se muestra según la pregunta (video o audio + 4 opciones) — confirmado.
