@@ -3,6 +3,12 @@
 Todos los cambios notables de WATAQUIZ se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el versionado sigue [SemVer](https://semver.org/lang/es/) (`MAJOR.MINOR.PATCH`).
 
+## [0.5.0] - 2026-12-19
+
+### Commits
+
+- feat: split football bank into Trofeo, Titulos and Datos
+
 ## [0.4.1] - 2026-12-19
 
 ### Commits
