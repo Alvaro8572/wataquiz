@@ -87,6 +87,9 @@ export function LeaderboardScreen({ ended = false }: { ended?: boolean }) {
 
     const onRematchClosed = () => {
       const st = useStore.getState();
+      if (st.session) {
+        st.setSession({ ...st.session, room_id: null, connected: false });
+      }
       st.setPhase("menu");
       st.setRoom(null);
       st.setPlayers([]);
@@ -145,6 +148,9 @@ export function LeaderboardScreen({ ended = false }: { ended?: boolean }) {
     const socket = getSocket();
     socket.emit("room:leave", {} as any, () => {
       const st = useStore.getState();
+      if (st.session) {
+        st.setSession({ ...st.session, room_id: null, connected: false });
+      }
       st.setPhase("menu");
       st.setRoom(null);
       st.setPlayers([]);

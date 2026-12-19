@@ -48,11 +48,33 @@ export default function App() {
     const onPlayerJoined = (data: any) => {
       if (data?.player) useStore.getState().addPlayer(data.player);
     };
+    const onPlayerReconnected = (data: any) => {
+      const st = useStore.getState();
+      if (Array.isArray(data?.players)) {
+        st.setPlayers(data.players);
+      }
+      if (st.room && data?.host_id) {
+        st.setRoom({ ...st.room, host_id: data.host_id });
+      }
+    };
+    const onRematchLobby = (data: any) => {
+      const st = useStore.getState();
+      st.setRoom(data?.room ?? null);
+      st.setPlayers(data?.players ?? []);
+      st.setLeaderboard([]);
+      st.setCurrentMinigame(null);
+      st.setCurrentTurn(null);
+      st.setPhase("lobby");
+    };
     socket.on("room:playerLeft", onPlayerLeft);
     socket.on("room:playerJoined", onPlayerJoined);
+    socket.on("player:reconnected", onPlayerReconnected);
+    socket.on("game:rematchLobby", onRematchLobby);
     return () => {
       socket.off("room:playerLeft", onPlayerLeft);
       socket.off("room:playerJoined", onPlayerJoined);
+      socket.off("player:reconnected", onPlayerReconnected);
+      socket.off("game:rematchLobby", onRematchLobby);
     };
   }, []);
 

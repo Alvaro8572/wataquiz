@@ -37,6 +37,7 @@ export function Lobby() {
     setPlayers,
     setError,
     setPhase,
+    setSession,
     error,
   } = useStore();
 
@@ -206,6 +207,10 @@ export function Lobby() {
 
   const handleLeaveRoom = () => {
     socket.emit("room:leave", {} as any, () => {
+      const st = useStore.getState();
+      if (st.session) {
+        setSession({ ...st.session, room_id: null, connected: false });
+      }
       setPhase("menu");
       setRoom(null);
       setPlayers([]);
