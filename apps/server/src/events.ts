@@ -39,12 +39,14 @@ import {
   getEligibleTematicas,
   getSubtematicasForTematica,
   type PreguntasPayload,
+  type Question,
 } from "./games/preguntas";
 import {
   createPapaCalientePayload,
   passPotato,
   onExplosion,
-  onTimerExpired as papaOnTimerExpired,
+  PAPA_CALIENTE_CONFIG,
+  type PapaCalientePayload,
 } from "./games/papa-caliente";
 import { createTiebreak, processTiebreakAnswer } from "./games/leaderboard";
 
@@ -183,8 +185,13 @@ const QUESTION_MS = 15000;
 const LEADERBOARD_MS = 5000;
 const ROULETTE_RESULT_HOLD_MS = 3000;
 const REMATCH_WINDOW_MS = 15000;
+// Papa caliente timings (60s per turn, reset on each new potato)
+const PAPA_QUESTION_MS = PAPA_CALIENTE_CONFIG.timerSeconds * 1000;
+const PAPA_ROUND_START_DELAY_MS = 900;
+const PAPA_TURN_REVEAL_MS = 1800;
+const PAPA_ROUND_END_DELAY_MS = 2200;
 // Minijuegos con flujo completo en el servidor; el resto se saltea hasta implementarse.
-const IMPLEMENTED_MINIGAMES = new Set<string>(["preguntas"]);
+const IMPLEMENTED_MINIGAMES = new Set<string>(["preguntas", "papa_caliente"]);
 
 interface RematchState {
   ready: Set<string>;
@@ -245,9 +252,16 @@ interface RevealSyncState {
 }
 const revealStateByRoom = new Map<string, RevealSyncState>();
 
+interface PapaRevealSyncState {
+  event: any;
+  endsAt: number;
+}
+const papaRevealByRoom = new Map<string, PapaRevealSyncState>();
+
 function clearGameSyncState(roomId: string): void {
   rouletteStateByRoom.delete(roomId);
   revealStateByRoom.delete(roomId);
+  papaRevealByRoom.delete(roomId);
 }
 
 function broadcastRematchUpdate(
@@ -314,9 +328,7 @@ async function resolveRematchVote(roomId: string): Promise<void> {
         round: gameState.current_round,
         turnOrder: gameState.turn_order,
       });
-      if (gameState.current_minigame === "preguntas") {
-        await startPreguntasGame(roomId);
-      }
+      await startMinigameFlow(roomId);
     }
   } else {
     io.to(roomId).emit("game:rematchLobby", {
@@ -400,19 +412,20 @@ async function advanceAfterLeaderboard(roomId: string): Promise<void> {
 
   clearRematchState(roomId);
 
-  if (next === "preguntas") {
+  if (next === "preguntas" || next === "papa_caliente") {
     clearRoomTimer(roomId);
-    gameState.current_minigame = "preguntas";
+    clearGameSyncState(roomId);
+    gameState.current_minigame = next;
     gameState.current_round = 1;
     gameState.phase = "minigame";
     gameState.timer_ends_at = undefined;
     gameState.payload_json = {};
     io.to(roomId).emit("game:minigameStart", {
-      minigame: "preguntas",
+      minigame: next,
       round: 1,
       turnOrder: gameState.turn_order,
     });
-    await startPreguntasGame(roomId);
+    await startMinigameFlow(roomId);
     return;
   }
 
@@ -735,6 +748,453 @@ async function startPreguntasGame(roomId: string): Promise<void> {
   });
 }
 
+/* ------------------------------------------------------------------ */
+/*  Papa caliente: flujo completo                                     */
+/* ------------------------------------------------------------------ */
+
+let papaBankCache: ReturnType<typeof loadEligibleBank> | null = null;
+
+function getPapaBank(): ReturnType<typeof loadEligibleBank> {
+  if (!papaBankCache) papaBankCache = loadEligibleBank();
+  return papaBankCache;
+}
+
+interface PapaContext {
+  memory: RoomMemory;
+  gameState: GameState;
+  payload: PapaCalientePayload;
+}
+
+function getPapaContext(roomId: string): PapaContext | null {
+  const memory = getRoom(roomId);
+  if (!memory || !memory.gameState) return null;
+  if (memory.gameState.current_minigame !== "papa_caliente") return null;
+
+  const raw = memory.gameState.payload_json as any;
+  if (!raw || typeof raw !== "object" || !Array.isArray(raw.passOrder)) {
+    return null;
+  }
+  if (!(raw.eliminated instanceof Set)) {
+    raw.eliminated = new Set(
+      Array.isArray(raw.eliminated) ? raw.eliminated : []
+    );
+  }
+  if (!(raw.roundScores instanceof Map)) {
+    raw.roundScores = new Map(Object.entries(raw.roundScores ?? {}));
+  }
+  if (!(raw.usedQuestionIds instanceof Set)) {
+    raw.usedQuestionIds = new Set(
+      Array.isArray(raw.usedQuestionIds) ? raw.usedQuestionIds : []
+    );
+  }
+
+  return {
+    memory,
+    gameState: memory.gameState,
+    payload: raw as PapaCalientePayload,
+  };
+}
+
+function shuffleIds(ids: string[]): string[] {
+  const copy = [...ids];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function getPapaHolderId(payload: PapaCalientePayload): string | null {
+  return payload.passOrder[payload.currentHolderIndex] ?? null;
+}
+
+function getPapaAliveIds(payload: PapaCalientePayload): string[] {
+  return payload.passOrder.filter((id) => !payload.eliminated.has(id));
+}
+
+function buildPapaRoundStartEvent(
+  memory: RoomMemory,
+  payload: PapaCalientePayload
+) {
+  return {
+    minigame: "papa_caliente",
+    round: payload.round,
+    turn: getPapaHolderId(payload),
+    aliveIds: getPapaAliveIds(payload),
+    eliminatedIds: Array.from(payload.eliminated ?? []),
+    passOrder: [...payload.passOrder],
+    totalRounds: Math.max(
+      1,
+      memory.room.config.repeticiones.papa_caliente
+    ),
+  };
+}
+
+function buildPapaQuestionEvent(
+  question: Question,
+  holderId: string,
+  round: number,
+  timerMs: number
+) {
+  return {
+    id: question.id,
+    tematica: question.tematica,
+    subtematica: question.subtematica,
+    tipo: question.tipo,
+    enunciado: question.enunciado,
+    opciones: shuffleQuestionOptions(question),
+    media_url: question.media_url,
+    media_type: question.media_type,
+    timer_ms: timerMs,
+    turn: holderId,
+    round,
+    minigame: "papa_caliente",
+  };
+}
+
+function awardPapaPoints(
+  roomId: string,
+  payload: PapaCalientePayload,
+  sessionId: string,
+  points: number,
+  awarded: Map<string, number>
+): void {
+  if (points <= 0) return;
+  payload.roundScores.set(
+    sessionId,
+    (payload.roundScores.get(sessionId) ?? 0) + points
+  );
+  awarded.set(sessionId, (awarded.get(sessionId) ?? 0) + points);
+  if (getRoom(roomId)) {
+    // Memory score updates synchronously; Supabase write stays queued.
+    void saveScore(roomId, sessionId, "papa_caliente", points);
+  }
+}
+
+async function startPapaCalienteGame(roomId: string): Promise<void> {
+  const memory = getRoom(roomId);
+  if (!memory || !memory.gameState) return;
+  if (memory.gameState.current_minigame !== "papa_caliente") return;
+
+  clearRoomTimer(roomId);
+  clearGameSyncState(roomId);
+  const ids = Array.from(memory.players.keys());
+  if (ids.length === 0) {
+    await endPapaCaliente(roomId);
+    return;
+  }
+  if (getPapaBank().groups.length === 0) {
+    await endPapaCaliente(roomId);
+    return;
+  }
+
+  const payload = createPapaCalientePayload(ids, 1);
+  memory.gameState.payload_json = payload as any;
+  memory.gameState.current_round = 1;
+  memory.gameState.phase = "minigame";
+  memory.gameState.timer_ends_at = undefined;
+  void persistGameState(roomId);
+
+  await startPapaRound(roomId, 1);
+}
+
+async function startPapaRound(roomId: string, round: number): Promise<void> {
+  const ctx = getPapaContext(roomId);
+  if (!ctx) return;
+  const { memory, gameState, payload } = ctx;
+
+  clearRoomTimer(roomId);
+  clearGameSyncState(roomId);
+
+  const ids = Array.from(memory.players.keys());
+  if (ids.length === 0) {
+    await endPapaCaliente(roomId);
+    return;
+  }
+
+  payload.round = round;
+  payload.passOrder = shuffleIds(ids);
+  payload.currentHolderIndex = 0;
+  payload.eliminated = new Set();
+  payload.roundScores = new Map();
+  payload.roundOver = false;
+  payload.winner = undefined;
+  payload.phase = "waiting";
+  payload.currentQuestion = undefined;
+  payload.questionStartedAt = 0;
+  payload.timerEndsAt = undefined;
+  if (!payload.usedQuestionIds) payload.usedQuestionIds = new Set();
+
+  gameState.current_round = round;
+  gameState.phase = "minigame";
+  gameState.timer_ends_at = undefined;
+  void persistGameState(roomId);
+
+  io.to(roomId).emit(
+    "game:roundStart",
+    buildPapaRoundStartEvent(memory, payload)
+  );
+  setRoomTimer(roomId, PAPA_ROUND_START_DELAY_MS, () => {
+    askPapaQuestion(roomId);
+  });
+}
+
+function askPapaQuestion(roomId: string): void {
+  const ctx = getPapaContext(roomId);
+  if (!ctx) return;
+  const { memory, gameState, payload } = ctx;
+
+  if (payload.roundOver || payload.phase === "ended") return;
+
+  const aliveIds = getPapaAliveIds(payload);
+  if (aliveIds.length <= 1) {
+    // Not enough alive players (e.g. someone left mid-round): round ends.
+    payload.roundOver = true;
+    payload.winner = aliveIds[0];
+    payload.phase = "reveal";
+    payload.timerEndsAt = undefined;
+    gameState.timer_ends_at = undefined;
+    const awarded = new Map<string, number>();
+    if (payload.winner) {
+      awardPapaPoints(
+        roomId,
+        payload,
+        payload.winner,
+        PAPA_CALIENTE_CONFIG.winnerPoints,
+        awarded
+      );
+    }
+    void persistGameState(roomId);
+    setRoomTimer(roomId, PAPA_ROUND_END_DELAY_MS, () => {
+      void finishPapaRound(roomId);
+    });
+    return;
+  }
+
+  let holderId = getPapaHolderId(payload);
+  if (!holderId || !memory.players.has(holderId)) {
+    const fallback = aliveIds.find((id) => memory.players.has(id));
+    if (!fallback) {
+      void endPapaCaliente(roomId);
+      return;
+    }
+    payload.currentHolderIndex = payload.passOrder.indexOf(fallback);
+    holderId = fallback;
+  }
+
+  const used = payload.usedQuestionIds ?? new Set<string>();
+  payload.usedQuestionIds = used;
+  const selection = pickRouletteSelection(getPapaBank(), used);
+  if (!selection) {
+    void endPapaCaliente(roomId);
+    return;
+  }
+  const question = selection.question;
+
+  payload.phase = "question";
+  payload.currentQuestion = question;
+  payload.questionStartedAt = Date.now();
+  payload.timerEndsAt = new Date(
+    payload.questionStartedAt + PAPA_QUESTION_MS
+  ).toISOString();
+  gameState.timer_ends_at = payload.timerEndsAt;
+  void persistGameState(roomId);
+
+  io.to(roomId).emit(
+    "game:question",
+    buildPapaQuestionEvent(question, holderId, payload.round, PAPA_QUESTION_MS)
+  );
+
+  const questionId = question.id;
+  setRoomTimer(roomId, PAPA_QUESTION_MS, () => {
+    const timeoutCtx = getPapaContext(roomId);
+    if (!timeoutCtx) return;
+    const timeoutPayload = timeoutCtx.payload;
+    if (timeoutPayload.phase !== "question") return;
+    if (!timeoutPayload.currentQuestion) return;
+    if (timeoutPayload.currentQuestion.id !== questionId) return;
+    void resolvePapaAnswer(roomId, { answer: "", timedOut: true });
+  });
+}
+
+async function resolvePapaAnswer(
+  roomId: string,
+  options: { playerId?: string; answer: string; timedOut?: boolean }
+): Promise<{
+  correct: boolean;
+  points: number;
+  exploded: boolean;
+  eliminated: string | null;
+  nextHolder: string | null;
+  winner: string | null;
+  roundOver: boolean;
+} | null> {
+  clearRoomTimer(roomId);
+
+  const ctx = getPapaContext(roomId);
+  if (!ctx) return null;
+  const { gameState, payload } = ctx;
+  if (payload.phase !== "question") return null;
+
+  const question = payload.currentQuestion;
+  if (!question) return null;
+
+  const holderId = getPapaHolderId(payload);
+  if (!holderId) return null;
+  if (options.playerId && options.playerId !== holderId) return null;
+
+  const timedOut = Boolean(options.timedOut);
+  const answer = timedOut ? "" : options.answer;
+  const correct = answer.length > 0 && answer === question.correcta;
+
+  payload.phase = "reveal";
+  payload.timerEndsAt = undefined;
+  gameState.timer_ends_at = undefined;
+
+  const awarded = new Map<string, number>();
+  let exploded = false;
+  let eliminated: string | null = null;
+  let nextHolder: string | null = null;
+  let winner: string | null = null;
+  let roundOver = false;
+
+  if (correct) {
+    nextHolder = passPotato(payload);
+    roundOver = Boolean(payload.roundOver);
+    winner = payload.winner ?? null;
+    if (!roundOver && !nextHolder) {
+      roundOver = true;
+    }
+  } else {
+    exploded = true;
+    const explosion = onExplosion(payload, holderId);
+    eliminated = explosion.eliminated || holderId;
+    nextHolder = explosion.nextHolder ?? null;
+    roundOver = Boolean(payload.roundOver) || explosion.gameOver;
+    winner = payload.winner ?? null;
+  }
+
+  const aliveIds = getPapaAliveIds(payload);
+
+  // F1 rules: only the round winner scores (+5). Explosion bonus is disabled.
+  if (roundOver && winner) {
+    awardPapaPoints(
+      roomId,
+      payload,
+      winner,
+      PAPA_CALIENTE_CONFIG.winnerPoints,
+      awarded
+    );
+  }
+
+  const awardedList = Array.from(awarded.entries()).map(
+    ([session_id, points]) => ({ session_id, points })
+  );
+
+  const revealEvent = {
+    correcta: question.correcta,
+    explicacion: "",
+    answer,
+    correct,
+    points: 0,
+    bonus: 0,
+    answeredBy: holderId,
+    timedOut,
+    exploded,
+    eliminated,
+    nextHolder,
+    winner,
+    roundOver,
+    aliveIds,
+    awarded: awardedList,
+  };
+  papaRevealByRoom.set(roomId, {
+    event: revealEvent,
+    endsAt: Date.now() + PAPA_TURN_REVEAL_MS,
+  });
+  void persistGameState(roomId);
+  io.to(roomId).emit("game:reveal", revealEvent);
+
+  if (!roundOver && nextHolder) {
+    io.to(roomId).emit("game:potatoPassed", {
+      from: holderId,
+      to: nextHolder,
+      round: payload.round,
+      exploded,
+    });
+    setRoomTimer(roomId, PAPA_TURN_REVEAL_MS, () => {
+      askPapaQuestion(roomId);
+    });
+  } else {
+    setRoomTimer(roomId, PAPA_ROUND_END_DELAY_MS, () => {
+      void finishPapaRound(roomId);
+    });
+  }
+
+  return {
+    correct,
+    points: 0,
+    exploded,
+    eliminated,
+    nextHolder,
+    winner,
+    roundOver,
+  };
+}
+
+async function finishPapaRound(roomId: string): Promise<void> {
+  const ctx = getPapaContext(roomId);
+  if (!ctx) return;
+  if (!ctx.payload.roundOver) return;
+
+  const totalRounds = Math.max(
+    1,
+    ctx.memory.room.config.repeticiones.papa_caliente
+  );
+  if (ctx.payload.round < totalRounds) {
+    await startPapaRound(roomId, ctx.payload.round + 1);
+    return;
+  }
+  await endPapaCaliente(roomId);
+}
+
+async function endPapaCaliente(roomId: string): Promise<void> {
+  clearRoomTimer(roomId);
+  const ctx = getPapaContext(roomId);
+  if (!ctx) return;
+
+  ctx.payload.phase = "ended";
+  ctx.payload.roundOver = true;
+  ctx.payload.timerEndsAt = undefined;
+  ctx.gameState.timer_ends_at = undefined;
+  clearGameSyncState(roomId);
+  void persistGameState(roomId);
+
+  io.to(roomId).emit("game:minigameEnd", { minigame: "papa_caliente" });
+
+  const players = await getLeaderboard(roomId);
+  if (!getRoom(roomId)) return;
+  io.to(roomId).emit("game:leaderboard", {
+    players,
+    duration_ms: LEADERBOARD_MS,
+  });
+
+  setRoomTimer(roomId, LEADERBOARD_MS, () => {
+    void advanceAfterLeaderboard(roomId);
+  });
+}
+
+async function startMinigameFlow(roomId: string): Promise<void> {
+  const memory = getRoom(roomId);
+  if (!memory || !memory.gameState) return;
+  const minigame = memory.gameState.current_minigame;
+  if (minigame === "preguntas") {
+    await startPreguntasGame(roomId);
+  } else if (minigame === "papa_caliente") {
+    await startPapaCalienteGame(roomId);
+  }
+}
+
 /**
  * Returns a hydrated room to a safe, playable state after a server restart.
  * Scores, players, host and config are preserved; the current Preguntas
@@ -798,9 +1258,10 @@ function deriveReconnectPhase(
   if (memory.room.status === "playing") {
     const payload: any = memory.gameState?.payload_json;
     if (
-      memory.gameState?.current_minigame === "preguntas" &&
+      memory.gameState &&
       payload?.phase === "ended" &&
-      payload?.completed
+      (memory.gameState.current_minigame === "papa_caliente" ||
+        payload?.completed)
     ) {
       return "leaderboard";
     }
@@ -815,6 +1276,41 @@ function deriveReconnectPhase(
  */
 function emitCurrentGameSync(socket: Socket, roomId: string): void {
   if (!socket.connected) return;
+
+  const memory = getRoom(roomId);
+  if (memory?.gameState?.current_minigame === "papa_caliente") {
+    const pctx = getPapaContext(roomId);
+    if (!pctx) return;
+    const { payload } = pctx;
+    const holderId = getPapaHolderId(payload);
+
+    socket.emit(
+      "game:roundStart",
+      buildPapaRoundStartEvent(memory, payload)
+    );
+
+    if (payload.phase === "question") {
+      const question = payload.currentQuestion;
+      if (!question || !holderId) return;
+      const now = Date.now();
+      const endsAt = payload.timerEndsAt
+        ? Date.parse(payload.timerEndsAt)
+        : (payload.questionStartedAt ?? now) + PAPA_QUESTION_MS;
+      const remainingMs = Math.max(0, endsAt - now);
+      if (remainingMs <= 0) return;
+      socket.emit(
+        "game:question",
+        buildPapaQuestionEvent(question, holderId, payload.round, remainingMs)
+      );
+    } else if (payload.phase === "reveal") {
+      const reveal = papaRevealByRoom.get(roomId);
+      if (reveal && Date.now() <= reveal.endsAt + 500) {
+        socket.emit("game:reveal", reveal.event);
+      }
+    }
+    return;
+  }
+
   const ctx = getPreguntasContext(roomId);
   if (!ctx) return;
   const { payload } = ctx;
@@ -1058,9 +1554,7 @@ io.on("connection", (socket) => {
                   round: gameState.current_round,
                   turnOrder: gameState.turn_order,
                 });
-                if (gameState.current_minigame === "preguntas") {
-                  await startPreguntasGame(roomId);
-                }
+                await startMinigameFlow(roomId);
               }
             }, 800);
             return;
@@ -1141,6 +1635,46 @@ io.on("connection", (socket) => {
       const memory = getRoom(roomId);
       if (!memory || !memory.gameState) {
         callback({ error: "No hay partida activa" });
+        return;
+      }
+
+      if (memory.gameState.current_minigame === "papa_caliente") {
+        const pctx = getPapaContext(roomId);
+        if (!pctx) {
+          callback({ error: "No hay pregunta activa" });
+          return;
+        }
+        const { payload } = pctx;
+        const playerId = (socket.data as any).sessionId ?? socket.id;
+        const holderId = getPapaHolderId(payload);
+        if (payload.phase !== "question") {
+          callback({ error: "No hay pregunta activa" });
+          return;
+        }
+        if (!holderId || playerId !== holderId) {
+          callback({ error: "No tenés la papa" });
+          return;
+        }
+        const result = await resolvePapaAnswer(roomId, {
+          playerId,
+          answer: typeof data?.answer === "string" ? data.answer : "",
+          timedOut: false,
+        });
+        if (!result) {
+          callback({ error: "No hay pregunta activa" });
+          return;
+        }
+        callback({
+          ok: true,
+          correct: result.correct,
+          points: result.points,
+          bonus: 0,
+          exploded: result.exploded,
+          eliminated: result.eliminated,
+          nextHolder: result.nextHolder,
+          winner: result.winner,
+          roundOver: result.roundOver,
+        });
         return;
       }
 

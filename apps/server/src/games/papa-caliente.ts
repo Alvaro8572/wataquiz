@@ -1,15 +1,19 @@
+import type { Question } from "./preguntas";
+
 /* ------------------------------------------------------------------ */
 /*  Papa caliente: lógica del minijuego                               */
 /* ------------------------------------------------------------------ */
 
+export type PapaCalientePhase = "waiting" | "question" | "reveal" | "ended";
+
 export interface PapaCalientePayload {
-  // Orden de pase sorteado al inicio
+  // Orden de pase sorteado al inicio de la ronda
   passOrder: string[];
   // Índice actual en passOrder (quién tiene la papa)
   currentHolderIndex: number;
   // Jugadores eliminados de esta ronda
   eliminated: Set<string>;
-  // Cronómetro general (60s)
+  // Cronómetro del turno actual (60s, se reinicia en cada papa nueva)
   timerEndsAt?: string;
   // Ronda actual
   round: number;
@@ -19,6 +23,13 @@ export interface PapaCalientePayload {
   winner?: string;
   // Puntos acumulados por jugador en esta ronda
   roundScores: Map<string, number>;
+  // Fase en curso (para resync/reconexión)
+  phase?: PapaCalientePhase;
+  // Pregunta activa del turno
+  currentQuestion?: Question;
+  questionStartedAt?: number;
+  // Preguntas ya usadas en esta partida de Papa caliente
+  usedQuestionIds?: Set<string>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -26,19 +37,26 @@ export interface PapaCalientePayload {
 /* ------------------------------------------------------------------ */
 
 export function createPapaCalientePayload(
-  turnOrder: string[]
+  turnOrder: string[],
+  round = 1
 ): PapaCalientePayload {
-  // Sortear orden de pase aleatorio
-  const shuffled = [...turnOrder].sort(() => Math.random() - 0.5);
-  const firstHolder = shuffled[0];
+  // Fisher-Yates shuffle for the pass order
+  const shuffled = [...turnOrder];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
 
   return {
     passOrder: shuffled,
     currentHolderIndex: 0,
     eliminated: new Set(),
-    round: 1,
+    round,
     roundOver: false,
     roundScores: new Map(),
+    phase: "waiting",
+    questionStartedAt: 0,
+    usedQuestionIds: new Set(),
   };
 }
 
@@ -129,5 +147,6 @@ export function onTimerExpired(
 export const PAPA_CALIENTE_CONFIG = {
   timerSeconds: 60,
   winnerPoints: 5,
-  explosionPoints: 0, // +3 eliminado por decisión del usuario
+  // F1 rules decision: explosion bonus was removed; only the round winner scores.
+  explosionPoints: 0,
 } as const;
