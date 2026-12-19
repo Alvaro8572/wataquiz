@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 export type UserSession = {
   id: string;
@@ -130,6 +130,9 @@ export const useStore = create<AppState>()(
     }),
     {
       name: "wataquiz-session",
+      // sessionStorage: cada pestaña/ventana mantiene su propia sesión y
+      // nickname (en localStorage varias ventanas de prueba compartían todo).
+      storage: createJSONStorage(() => sessionStorage),
       partialize: (state) => ({ session: state.session }),
     }
   )

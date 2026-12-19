@@ -71,7 +71,8 @@ body::after {
   content: "";
   position: fixed;
   border-radius: 50%;
-  filter: blur(90px);
+  /* El radial-gradient ya es difuso: evitamos un blur(90px) costoso por frame
+     que vuelve lento tener varias ventanas/partidas abiertas a la vez. */
   pointer-events: none;
   z-index: 0;
   opacity: 0.55;

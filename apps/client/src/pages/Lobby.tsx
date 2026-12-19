@@ -52,7 +52,16 @@ export function Lobby() {
     };
 
     const onPlayerLeft = (data: any) => {
-      useStore.getState().removePlayer(data.session_id);
+      const st = useStore.getState();
+      if (Array.isArray(data.players)) {
+        st.setPlayers(data.players);
+      } else {
+        st.removePlayer(data.session_id);
+      }
+      // El servidor puede haber asignado un nuevo anfitrión al azar.
+      if (st.room && data.host_id) {
+        st.setRoom({ ...st.room, host_id: data.host_id });
+      }
     };
 
     const onConfigUpdated = (data: any) => {

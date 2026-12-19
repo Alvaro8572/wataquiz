@@ -64,11 +64,47 @@ function setSocketRoom(socket: Socket, roomId: string): void {
   socket.join(roomId);
 }
 
-function leaveSocketRoom(socket: Socket): void {
+function clearSocketRoom(socket: Socket): void {
   const roomId = getSocketRoom(socket);
   if (roomId) {
     socket.leave(roomId);
   }
+  delete (socket.data as any).roomId;
+  delete (socket.data as any).sessionId;
+}
+
+function markSessionOffline(sessionId: string): void {
+  void Promise.resolve(
+    supabase
+      .from("users_session")
+      .update({ connected: false, socket_id: null })
+      .eq("id", sessionId)
+  ).catch((err: any) => {
+    console.warn("Supabase no disponible (sesión offline):", err?.message ?? err);
+  });
+}
+
+/**
+ * Saca al jugador de la sala (leave explícito o cierre de navegador/desconexión),
+ * reasigna anfitrión al azar si hacía falta y avisa al resto.
+ */
+function handlePlayerExit(socket: Socket): void {
+  const roomId = getSocketRoom(socket);
+  const sessionId = (socket.data as any).sessionId as string | undefined;
+  clearSocketRoom(socket);
+  if (!roomId || !sessionId) return;
+
+  const result = leaveRoom(sessionId);
+  if (!result) return;
+
+  markSessionOffline(sessionId);
+
+  io.to(roomId).emit("room:playerLeft", {
+    session_id: sessionId,
+    players: result.remaining,
+    host_id: result.hostId,
+    new_host_id: result.newHostId,
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -94,6 +130,7 @@ io.on("connection", (socket) => {
         socket.id
       );
 
+      if (getSocketRoom(socket)) handlePlayerExit(socket);
       setSocketRoom(socket, room.id);
       (socket.data as any).sessionId = session.id;
 
@@ -126,6 +163,7 @@ io.on("connection", (socket) => {
         socket.id
       );
 
+      if (getSocketRoom(socket)) handlePlayerExit(socket);
       setSocketRoom(socket, room.id);
       (socket.data as any).sessionId = session.id;
 
@@ -150,13 +188,7 @@ io.on("connection", (socket) => {
 
   socket.on("room:leave", async (data, callback) => {
     try {
-      const roomId = getSocketRoom(socket);
-      const sessionId = (socket.data as any).sessionId as string | undefined;
-      if (roomId && sessionId) {
-        leaveRoom(sessionId);
-        socket.to(roomId).emit("room:playerLeft", { session_id: sessionId });
-      }
-      leaveSocketRoom(socket);
+      handlePlayerExit(socket);
       callback({ ok: true });
     } catch (err: any) {
       callback({ error: err.message });
@@ -328,8 +360,17 @@ io.on("connection", (socket) => {
       }
 
       const roomId = sessionData.room_id;
+      const memory = getRoom(roomId);
+      const player = memory?.players.get(data.session_id);
+
+      if (!memory || !player) {
+        callback({ error: "La sesión ya no está en la sala" });
+        return;
+      }
+
+      if (getSocketRoom(socket)) handlePlayerExit(socket);
       setSocketRoom(socket, roomId);
-      socket.join(roomId);
+      (socket.data as any).sessionId = data.session_id;
 
       // Actualizar socket_id
       await supabase
@@ -337,20 +378,15 @@ io.on("connection", (socket) => {
         .update({ socket_id: socket.id, connected: true })
         .eq("id", data.session_id);
 
-      const memory = getRoom(roomId);
-      if (memory) {
-        const player = memory.players.get(data.session_id);
-        callback({
-          ok: true,
-          session: sessionData,
-          player,
-          room: memory.room,
-        });
+      callback({
+        ok: true,
+        session: sessionData,
+        player,
+        room: memory.room,
+        players: Array.from(memory.players.values()),
+      });
 
-        io.to(roomId).emit("player:reconnected", { session: sessionData });
-      } else {
-        callback({ ok: true, session: sessionData });
-      }
+      io.to(roomId).emit("player:reconnected", { session: sessionData });
     } catch (err: any) {
       callback({ error: err.message });
     }
@@ -360,16 +396,9 @@ io.on("connection", (socket) => {
   /*  Desconexión                                                       */
   /* ------------------------------------------------------------------ */
 
-  socket.on("disconnect", async () => {
-    const roomId = getSocketRoom(socket);
-    if (roomId) {
-      leaveSocketRoom(socket);
-      // Marcar como desconectado en Supabase
-      await supabase
-        .from("users_session")
-        .update({ connected: false, socket_id: null })
-        .eq("socket_id", socket.id);
-    }
+  socket.on("disconnect", () => {
+    // Cerrar navegador / cortar conexión = abandonar la sala y liberar el lugar.
+    handlePlayerExit(socket);
   });
 
   /* ------------------------------------------------------------------ */

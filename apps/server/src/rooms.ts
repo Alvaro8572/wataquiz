@@ -297,27 +297,120 @@ export function getRoomByCode(code: string): RoomMemory | undefined {
 /*  Salir de sala                                                     */
 /* ------------------------------------------------------------------ */
 
-export function leaveRoom(sessionId: SessionId): void {
-  for (const [roomId, memory] of rooms.entries()) {
-    if (memory.players.has(sessionId)) {
-      memory.players.delete(sessionId);
-      // Si se fue el host, asignar nuevo host o cerrar
-      if (memory.room.host_id === sessionId) {
-        const remaining = Array.from(memory.players.values());
-        if (remaining.length > 0) {
-          const newHost = remaining[0];
-          memory.room.host_id = newHost.session_id;
-          // Actualizar is_host
-          memory.players.forEach((p) => {
-            p.is_host = p.session_id === newHost.session_id;
-          });
-        } else {
-          memory.room.status = "closed";
-        }
+export interface LeaveRoomResult {
+  roomId: RoomId;
+  sessionId: SessionId;
+  remaining: RoomPlayer[];
+  hostId: SessionId | null;
+  newHostId: SessionId | null;
+}
+
+/** Quita al jugador del estado de partida en curso sin romper turnos/índices. */
+function removeFromGameState(gameState: GameState, sessionId: SessionId): void {
+  const turnOrder = gameState.turn_order;
+  const removedIndex = turnOrder.indexOf(sessionId);
+  if (removedIndex !== -1) {
+    turnOrder.splice(removedIndex, 1);
+  }
+
+  const payload = gameState.payload_json as any;
+  if (!payload || typeof payload !== "object") return;
+
+  // Preguntas: índice del jugador activo dentro de turn_order
+  if (typeof payload.currentPlayerIndex === "number") {
+    if (turnOrder.length === 0) {
+      payload.currentPlayerIndex = 0;
+    } else {
+      if (removedIndex !== -1 && removedIndex <= payload.currentPlayerIndex) {
+        payload.currentPlayerIndex = Math.max(0, payload.currentPlayerIndex - 1);
       }
-      break;
+      payload.currentPlayerIndex = Math.min(
+        payload.currentPlayerIndex,
+        turnOrder.length - 1
+      );
     }
   }
+
+  // Papa caliente: orden de pase, holder actual y eliminatoria
+  if (Array.isArray(payload.passOrder) && payload.passOrder.includes(sessionId)) {
+    const passIndex = payload.passOrder.indexOf(sessionId);
+    const holderId = payload.passOrder[payload.currentHolderIndex];
+    payload.passOrder = payload.passOrder.filter(
+      (id: string) => id !== sessionId
+    );
+    if (payload.passOrder.length === 0) {
+      payload.currentHolderIndex = 0;
+    } else if (holderId === sessionId) {
+      payload.currentHolderIndex = Math.min(
+        passIndex,
+        payload.passOrder.length - 1
+      );
+    } else if (passIndex <= payload.currentHolderIndex) {
+      payload.currentHolderIndex = Math.max(0, payload.currentHolderIndex - 1);
+    }
+    payload.currentHolderIndex = Math.min(
+      payload.currentHolderIndex,
+      payload.passOrder.length - 1
+    );
+  }
+  if (payload.eliminated instanceof Set) payload.eliminated.delete(sessionId);
+  if (payload.roundScores instanceof Map) payload.roundScores.delete(sessionId);
+  if (payload.answers instanceof Map) payload.answers.delete(sessionId);
+}
+
+export function leaveRoom(sessionId: SessionId): LeaveRoomResult | null {
+  for (const [roomId, memory] of rooms.entries()) {
+    if (!memory.players.has(sessionId)) continue;
+
+    memory.players.delete(sessionId);
+    // Limpiar puntajes del jugador que se fue
+    for (const key of Array.from(memory.scores.keys())) {
+      if (key.startsWith(`${sessionId}:`)) memory.scores.delete(key);
+    }
+
+    let newHostId: SessionId | null = null;
+
+    // Si se fue el host, un jugador restante al azar pasa a ser anfitrión
+    if (memory.room.host_id === sessionId) {
+      const remaining = Array.from(memory.players.values());
+      if (remaining.length > 0) {
+        const newHost = remaining[Math.floor(Math.random() * remaining.length)];
+        memory.room.host_id = newHost.session_id;
+        newHostId = newHost.session_id;
+        memory.players.forEach((p) => {
+          p.is_host = p.session_id === newHost.session_id;
+        });
+      }
+    }
+
+    if (memory.gameState) {
+      removeFromGameState(memory.gameState, sessionId);
+    }
+
+    const remaining = Array.from(memory.players.values());
+
+    if (remaining.length === 0) {
+      memory.room.status = "closed";
+      rooms.delete(roomId);
+      return {
+        roomId,
+        sessionId,
+        remaining: [],
+        hostId: null,
+        newHostId: null,
+      };
+    }
+
+    return {
+      roomId,
+      sessionId,
+      remaining,
+      hostId: memory.room.host_id,
+      newHostId,
+    };
+  }
+
+  return null;
 }
 
 /* ------------------------------------------------------------------ */
