@@ -3,6 +3,7 @@ import { Menu } from "./pages/Menu";
 import { Lobby } from "./pages/Lobby";
 import { Preguntas } from "./pages/Preguntas";
 import { PapaCalienteGame } from "./pages/PapaCaliente";
+import { ComboStreakGame } from "./pages/ComboStreak";
 import { LeaderboardScreen } from "./pages/Leaderboard";
 import { useStore } from "./store";
 import { getSocket } from "./lib/socket";
@@ -91,6 +92,7 @@ export default function App() {
     case "reveal":
       if (currentMinigame === "preguntas") return <Preguntas />;
       if (currentMinigame === "papa_caliente") return <PapaCalienteGame />;
+      if (currentMinigame === "combostreak") return <ComboStreakGame />;
       return <ComingSoon title={currentMinigame ?? "Minijuego"} />;
     case "leaderboard":
       return <LeaderboardScreen />;
