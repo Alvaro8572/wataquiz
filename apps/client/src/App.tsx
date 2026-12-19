@@ -44,7 +44,7 @@ export default function App() {
     case "tiebreak":
       return <ComingSoon title="Muerte súbita" />;
     case "ended":
-      return <ComingSoon title="Partida terminada" />;
+      return <LeaderboardScreen ended />;
     default:
       return <Menu />;
   }

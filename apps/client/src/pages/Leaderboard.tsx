@@ -1,23 +1,60 @@
+import { useEffect } from "react";
 import { useStore } from "../store";
 import { avatarUrl } from "../lib/avatars";
+import { getSocket } from "../lib/socket";
 
-export function LeaderboardScreen() {
+export function LeaderboardScreen({ ended = false }: { ended?: boolean }) {
   const leaderboard = useStore((s) => s.leaderboard);
+
+  // El leaderboard se muestra 5s (lo maneja el server); al terminar la
+  // partida el server avisa game:end y acá pasamos a resultados finales.
+  useEffect(() => {
+    if (ended) return;
+    const socket = getSocket();
+
+    const onMinigameStart = (data: any) => {
+      const st = useStore.getState();
+      st.setCurrentMinigame(data.minigame);
+      st.setCurrentRound(data.round ?? 1);
+      if (Array.isArray(data.turnOrder)) {
+        st.setTurnOrder(data.turnOrder);
+        st.setCurrentTurn(data.turnOrder[0] ?? null);
+      }
+      st.setPhase("minigame");
+    };
+
+    const onGameEnd = (data: any) => {
+      const st = useStore.getState();
+      if (Array.isArray(data?.players)) st.setLeaderboard(data.players);
+      st.setPhase("ended");
+    };
+
+    socket.on("game:minigameStart", onMinigameStart);
+    socket.on("game:end", onGameEnd);
+    return () => {
+      socket.off("game:minigameStart", onMinigameStart);
+      socket.off("game:end", onGameEnd);
+    };
+  }, [ended]);
 
   return (
     <div className="screen">
       <header className="topbar" style={{ justifyContent: "center" }}>
         <span className="brand-text" style={{ fontSize: "1.1rem" }}>
-          🏆 LEADERBOARD
+          {ended ? "🏁 PARTIDA TERMINADA" : "🏆 LEADERBOARD"}
         </span>
       </header>
 
       <main className="page">
         <h1 className="title-lg anim-in" style={{ textAlign: "center" }}>
-          Puntajes acumulados
+          {ended ? "Resultados finales" : "Puntajes acumulados"}
         </h1>
         <p className="muted small anim-in delay-1" style={{ textAlign: "center", marginTop: 0 }}>
-          Tabla tras cada minijuego · empate al final → muerte súbita
+          {ended
+            ? leaderboard[0]
+              ? `Ganador: ${leaderboard[0].nickname} (${leaderboard[0].score} pts)`
+              : "Partida terminada"
+            : "Tabla al final de cada minijuego · empate al final → muerte súbita"}
         </p>
 
         <div className="lb-list">

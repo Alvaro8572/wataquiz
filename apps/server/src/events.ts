@@ -125,6 +125,9 @@ const ROULETTE_TEMATICA_MS = 1500;
 const ROULETTE_SUBTEMATICA_MS = 1200;
 const REVEAL_MS = 2600;
 const QUESTION_MS = 15000;
+const LEADERBOARD_MS = 5000;
+// Minijuegos con flujo completo en el servidor; el resto se saltea hasta implementarse.
+const IMPLEMENTED_MINIGAMES = new Set<string>(["preguntas"]);
 
 // Un único timer activo por sala: nunca se solapan etapas del minijuego.
 const roomTimers = new Map<string, NodeJS.Timeout>();
@@ -181,6 +184,46 @@ function getActivePlayerId(ctx: PreguntasContext): string | undefined {
   return turnOrder[ctx.payload.currentPlayerIndex];
 }
 
+async function advanceAfterLeaderboard(roomId: string): Promise<void> {
+  const memory = getRoom(roomId);
+  if (!memory || !memory.gameState) return;
+  if (memory.room.status !== "playing") return;
+  const { gameState } = memory;
+  const orden = memory.room.config.orden;
+  const currentIndex = orden.indexOf(gameState.current_minigame);
+
+  let next: string | null = null;
+  for (let i = currentIndex + 1; i < orden.length; i++) {
+    if (IMPLEMENTED_MINIGAMES.has(orden[i])) {
+      next = orden[i];
+      break;
+    }
+  }
+
+  if (next === "preguntas") {
+    clearRoomTimer(roomId);
+    gameState.current_minigame = "preguntas";
+    gameState.current_round = 1;
+    gameState.phase = "minigame";
+    gameState.timer_ends_at = undefined;
+    gameState.payload_json = {};
+    io.to(roomId).emit("game:minigameStart", {
+      minigame: "preguntas",
+      round: 1,
+      turnOrder: gameState.turn_order,
+    });
+    startPreguntasGame(roomId);
+    return;
+  }
+
+  // No quedan minijuegos implementados: termina la partida.
+  memory.room.status = "finished";
+  gameState.phase = "ended";
+  const players = await getLeaderboard(roomId);
+  if (!getRoom(roomId)) return;
+  io.to(roomId).emit("game:end", { players });
+}
+
 async function endPreguntas(roomId: string): Promise<void> {
   clearRoomTimer(roomId);
   const ctx = getPreguntasContext(roomId);
@@ -194,7 +237,14 @@ async function endPreguntas(roomId: string): Promise<void> {
 
   const players = await getLeaderboard(roomId);
   if (!getRoom(roomId)) return;
-  io.to(roomId).emit("game:leaderboard", { players });
+  io.to(roomId).emit("game:leaderboard", {
+    players,
+    duration_ms: LEADERBOARD_MS,
+  });
+
+  setRoomTimer(roomId, LEADERBOARD_MS, () => {
+    void advanceAfterLeaderboard(roomId);
+  });
 }
 
 function emitQuestion(roomId: string): void {
