@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "updated": "2026-12-19",
-  "totalFiles": 117,
+  "totalFiles": 119,
   "categories": {
     "audio_menu": {
       "path": "assets/audio/",
@@ -75,9 +75,9 @@
     },
     "futbol": {
       "path": "assets/questions/futbol/",
-      "count": 7,
+      "count": 9,
       "desglose": {
-        "trofeos": 7,
+        "trofeos": 9,
         "jugadores": 0,
         "competiciones": 0,
         "escudos": 0

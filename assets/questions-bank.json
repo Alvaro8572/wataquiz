@@ -1,7 +1,7 @@
 {
   "version": "1.1.0",
   "generated": "2026-12-19",
-  "total": 92,
+  "total": 94,
   "questions": [
     {
       "id": "geografia_europa_alemania_001",
@@ -1473,6 +1473,38 @@
       ],
       "correcta": "Recopa Sudamericana",
       "media_url": "/questions/futbol/trofeos/recopa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_trofeos_copa-america_200",
+      "tematica": "Fútbol",
+      "subtematica": "Trofeos",
+      "tipo": "Competición",
+      "enunciado": "¿Qué trofeo es este?",
+      "opciones": [
+        "Recopa Sudamericana",
+        "Copa América",
+        "La Liga",
+        "Eurocopa"
+      ],
+      "correcta": "Copa América",
+      "media_url": "/questions/futbol/trofeos/copa-america.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_trofeos_eurocopa_201",
+      "tematica": "Fútbol",
+      "subtematica": "Trofeos",
+      "tipo": "Competición",
+      "enunciado": "¿Qué trofeo es este?",
+      "opciones": [
+        "Champions League",
+        "Recopa Sudamericana",
+        "Mundial de Clubes",
+        "Eurocopa"
+      ],
+      "correcta": "Eurocopa",
+      "media_url": "/questions/futbol/trofeos/eurocopa.jpg",
       "media_type": "image"
     }
   ]
