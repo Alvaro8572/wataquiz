@@ -93,15 +93,10 @@ function markSessionOffline(sessionId: string): void {
 }
 
 /**
- * Saca al jugador de la sala (leave explícito o cierre de navegador/desconexión),
+ * Saca al jugador de la sala (leave explícito, beacon de cierre o desconexión),
  * reasigna anfitrión al azar si hacía falta y avisa al resto.
  */
-function handlePlayerExit(socket: Socket): void {
-  const roomId = getSocketRoom(socket);
-  const sessionId = (socket.data as any).sessionId as string | undefined;
-  clearSocketRoom(socket);
-  if (!roomId || !sessionId) return;
-
+function processSessionLeave(sessionId: string): void {
   const result = leaveRoom(sessionId);
   if (!result) return;
 
@@ -113,20 +108,20 @@ function handlePlayerExit(socket: Socket): void {
     clearRematchState(result.roomId);
   }
 
-  io.to(roomId).emit("room:playerLeft", {
+  io.to(result.roomId).emit("room:playerLeft", {
     session_id: sessionId,
     players: result.remaining,
     host_id: result.hostId,
     new_host_id: result.newHostId,
   });
 
-  const rematch = rematchStates.get(roomId);
+  const rematch = rematchStates.get(result.roomId);
   if (rematch && result.remaining.length > 0) {
     rematch.ready.delete(sessionId);
     if (rematch.ready.size === 0) {
       // Si se fue el último que había pedido revancha, se cancela el conteo.
-      clearRematchState(roomId);
-      io.to(roomId).emit("game:rematchUpdate", {
+      clearRematchState(result.roomId);
+      io.to(result.roomId).emit("game:rematchUpdate", {
         ready_ids: [],
         ready_count: 0,
         total: result.remaining.length,
@@ -134,9 +129,30 @@ function handlePlayerExit(socket: Socket): void {
         duration_ms: REMATCH_WINDOW_MS,
       });
     } else {
-      broadcastRematchUpdate(roomId, result.remaining.length, rematch);
+      broadcastRematchUpdate(result.roomId, result.remaining.length, rematch);
     }
   }
+}
+
+function clearSessionSockets(sessionId: string): void {
+  for (const sock of io.sockets.sockets.values()) {
+    if ((sock.data as any)?.sessionId === sessionId) {
+      clearSocketRoom(sock);
+    }
+  }
+}
+
+function handlePlayerExit(socket: Socket): void {
+  const sessionId = (socket.data as any).sessionId as string | undefined;
+  clearSocketRoom(socket);
+  if (!sessionId) return;
+  processSessionLeave(sessionId);
+}
+
+/** Salida por sendBeacon en pagehide: no depende de que el WebSocket alcance a cerrarse. */
+function handleSessionExitBeacon(sessionId: string): void {
+  clearSessionSockets(sessionId);
+  processSessionLeave(sessionId);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1021,7 +1037,43 @@ io.on("connection", (socket) => {
 /* ------------------------------------------------------------------ */
 
 httpServer.on("request", (req, res) => {
-  const pathname = (req.url ?? "/").split("?")[0];
+  const parsedUrl = new URL(req.url ?? "/", "http://localhost");
+  const pathname = parsedUrl.pathname;
+
+  // Salida confiable al cerrar pestaña/navegador (sendBeacon en pagehide).
+  if (pathname === "/leave") {
+    res.setHeader("Access-Control-Allow-Origin", CORS_ORIGIN);
+    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    if (req.method === "OPTIONS") {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+    let body = "";
+    req.on("data", (chunk) => {
+      body += chunk;
+      if (body.length > 4096) req.destroy();
+    });
+    req.on("end", () => {
+      let sessionId = parsedUrl.searchParams.get("sessionId") ?? "";
+      if (!sessionId && body) {
+        try {
+          const payload = JSON.parse(body);
+          if (typeof payload?.sessionId === "string") sessionId = payload.sessionId;
+        } catch {
+          /* ignore */
+        }
+      }
+      if (sessionId) {
+        handleSessionExitBeacon(sessionId);
+      }
+      res.writeHead(204);
+      res.end();
+    });
+    return;
+  }
+
   if (pathname === "/health" || pathname === "/") {
     res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
     res.end(
