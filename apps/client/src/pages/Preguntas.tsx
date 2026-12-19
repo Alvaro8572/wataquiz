@@ -4,80 +4,186 @@ import { getSocket } from "../lib/socket";
 
 const OPTION_KEYS = ["A", "B", "C", "D"];
 
+type RouletteEvent = {
+  stage: "tematica" | "subtematica";
+  options: string[];
+  selected: string;
+  duration_ms: number;
+  turn: string;
+  round: number;
+  tematica?: string;
+};
+
+type QuestionEvent = {
+  id: string;
+  tematica?: string;
+  subtematica?: string;
+  tipo?: string;
+  enunciado: string;
+  opciones: string[];
+  media_url?: string;
+  media_type?: string;
+  timer_ms?: number;
+  turn: string;
+  round: number;
+};
+
+type RevealEvent = {
+  correcta: string;
+  explicacion?: string;
+  answer?: string;
+  correct: boolean;
+  points: number;
+  bonus: number;
+  answeredBy?: string;
+  timedOut: boolean;
+  round?: number;
+};
+
 export function Preguntas() {
   const {
+    session,
+    players,
+    currentRound,
+    currentTurn,
+    currentMinigame,
     setError,
     setPhase,
-    setCurrentTurn,
-    currentRound,
     setCurrentRound,
+    setCurrentTurn,
     setLeaderboard,
-    currentMinigame,
   } = useStore();
 
   const socket = getSocket();
-  const [question, setQuestion] = useState<any>(null);
+  const [roulette, setRoulette] = useState<RouletteEvent | null>(null);
+  const [rouletteDisplay, setRouletteDisplay] = useState("");
+  const [rouletteStopped, setRouletteStopped] = useState(false);
+  const [question, setQuestion] = useState<QuestionEvent | null>(null);
   const [timer, setTimer] = useState(15);
   const [totalTimer, setTotalTimer] = useState(15);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [answerLocked, setAnswerLocked] = useState(false);
   const [showReveal, setShowReveal] = useState(false);
-  const [revealData, setRevealData] = useState<any>(null);
-  const [isMyTurn, setIsMyTurn] = useState(false);
-  const timeoutSentRef = useRef(false);
+  const [revealData, setRevealData] = useState<RevealEvent | null>(null);
+  const [mediaError, setMediaError] = useState(false);
+  const mediaRef = useRef<HTMLMediaElement | null>(null);
 
   useEffect(() => {
     if (!socket) return;
 
-    const onRoundStart = (data: any) => {
-      const st = useStore.getState();
-      st.setCurrentRound(data.round);
-      st.setCurrentTurn(data.turn);
-      setIsMyTurn(st.session?.id === data.turn);
+    const resetRoundState = () => {
+      setRoulette(null);
       setQuestion(null);
       setSelectedAnswer(null);
+      setAnswerLocked(false);
       setShowReveal(false);
       setRevealData(null);
+      setMediaError(false);
       setTimer(15);
       setTotalTimer(15);
-      timeoutSentRef.current = false;
     };
 
-    const onQuestion = (data: any) => {
+    const onRoundStart = (data: any) => {
+      if (typeof data?.round === "number") setCurrentRound(data.round);
+      setCurrentTurn(data?.turn ?? null);
+      resetRoundState();
+    };
+
+    const onRoulette = (data: RouletteEvent) => {
+      if (typeof data?.round === "number") setCurrentRound(data.round);
+      setCurrentTurn(data?.turn ?? null);
+      setRoulette({ ...data });
+      setQuestion(null);
+      setSelectedAnswer(null);
+      setAnswerLocked(false);
+      setShowReveal(false);
+      setRevealData(null);
+      setMediaError(false);
+      setTimer(15);
+      setTotalTimer(15);
+    };
+
+    const onQuestion = (data: QuestionEvent) => {
+      if (typeof data?.round === "number") setCurrentRound(data.round);
+      setCurrentTurn(data?.turn ?? null);
       const secs = data.timer_ms ? Math.ceil(data.timer_ms / 1000) : 15;
+      setRoulette(null);
       setQuestion(data);
       setTimer(secs);
       setTotalTimer(secs);
       setSelectedAnswer(null);
+      setAnswerLocked(false);
       setShowReveal(false);
       setRevealData(null);
-      timeoutSentRef.current = false;
+      setMediaError(false);
     };
 
-    const onReveal = (data: any) => {
+    const onReveal = (data: RevealEvent) => {
+      if (typeof data?.round === "number") setCurrentRound(data.round);
       setShowReveal(true);
       setRevealData(data);
+      setAnswerLocked(true);
     };
 
     const onLeaderboard = (data: any) => {
       const st = useStore.getState();
-      st.setLeaderboard(data.players ?? []);
+      st.setLeaderboard(data?.players ?? []);
       st.setPhase("leaderboard");
     };
 
     socket.on("game:roundStart", onRoundStart);
+    socket.on("game:roulette", onRoulette);
     socket.on("game:question", onQuestion);
     socket.on("game:reveal", onReveal);
     socket.on("game:leaderboard", onLeaderboard);
 
     return () => {
       socket.off("game:roundStart", onRoundStart);
+      socket.off("game:roulette", onRoulette);
       socket.off("game:question", onQuestion);
       socket.off("game:reveal", onReveal);
       socket.off("game:leaderboard", onLeaderboard);
     };
-  }, [socket, setError, setPhase, setCurrentRound, setCurrentTurn, setLeaderboard]);
+  }, [socket, setPhase, setCurrentRound, setCurrentTurn, setLeaderboard]);
 
-  // Cuenta regresiva
+  // Animación de la ruleta: cicla opciones durante duration_ms y se detiene en selected
+  useEffect(() => {
+    if (!roulette) return;
+
+    const options =
+      roulette.options && roulette.options.length > 0
+        ? roulette.options
+        : [roulette.selected];
+    const duration = Math.max(0, Number(roulette.duration_ms) || 0);
+
+    setRouletteStopped(false);
+    setRouletteDisplay(options[0]);
+
+    if (duration <= 0) {
+      setRouletteDisplay(roulette.selected);
+      setRouletteStopped(true);
+      return;
+    }
+
+    let idx = 0;
+    const intervalId = window.setInterval(() => {
+      idx = (idx + 1) % options.length;
+      setRouletteDisplay(options[idx]);
+    }, 80);
+
+    const stopId = window.setTimeout(() => {
+      window.clearInterval(intervalId);
+      setRouletteDisplay(roulette.selected);
+      setRouletteStopped(true);
+    }, duration);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.clearTimeout(stopId);
+    };
+  }, [roulette]);
+
+  // Cuenta regresiva visual (el timeout lo maneja el servidor)
   useEffect(() => {
     if (!question || showReveal) return;
 
@@ -85,10 +191,6 @@ export function Preguntas() {
       setTimer((t) => {
         if (t <= 1) {
           window.clearInterval(id);
-          if (!timeoutSentRef.current) {
-            timeoutSentRef.current = true;
-            socket.emit("game:answer", { answer: "" } as any, () => {});
-          }
           return 0;
         }
         return t - 1;
@@ -96,38 +198,92 @@ export function Preguntas() {
     }, 1000);
 
     return () => window.clearInterval(id);
-  }, [question, showReveal, socket]);
+  }, [question, showReveal]);
 
-  const isLow = timer <= 5;
+  // Autoplay best-effort para audio/video (los navegadores pueden bloquearlo)
+  useEffect(() => {
+    if (!question || !question.media_url) return;
+    const el = mediaRef.current;
+    if (!el) return;
+    const playPromise = el.play();
+    if (playPromise) playPromise.catch(() => {});
+  }, [question]);
+
+  const sessionId = session?.id ?? null;
+  const waitingIsMyTurn = Boolean(sessionId) && currentTurn === sessionId;
+  const questionIsMyTurn = Boolean(question) && sessionId === question?.turn;
+  const pillIsMyTurn = question ? questionIsMyTurn : waitingIsMyTurn;
+  const activeTurnId = question?.turn ?? roulette?.turn ?? currentTurn ?? null;
+  const activeNickname =
+    players.find((p) => p.session_id === activeTurnId)?.nickname ?? null;
+  const hasTimer = Boolean(question);
+  const isLow = hasTimer && timer <= 5;
+
+  const header = (
+    <header className="game-top">
+      <div className="game-meta">
+        <span className="game-meta-label">Minijuego</span>
+        <span className="game-meta-title">
+          {currentMinigame === "papa_caliente" ? "Papa caliente" : "Preguntas"}
+        </span>
+      </div>
+
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <span className={`turn-pill${pillIsMyTurn ? " me" : ""}`}>
+          {pillIsMyTurn ? "🎯 Es tu turno" : `Ronda ${currentRound}`}
+        </span>
+        <div className="timer-wrap">
+          <span className={`timer-value${isLow ? " low" : ""}`}>
+            {hasTimer ? `${timer}s` : "--"}
+          </span>
+        </div>
+      </div>
+    </header>
+  );
+
+  if (roulette) {
+    return (
+      <div className="screen">
+        {header}
+        <main className="page page-wide" style={{ paddingTop: 0 }}>
+          <section className="roulette-stage">
+            <span className="roulette-label">
+              {roulette.stage === "subtematica" ? "Subtemática" : "Temática"}
+            </span>
+            {roulette.stage === "subtematica" && roulette.tematica && (
+              <span className="chip">{roulette.tematica}</span>
+            )}
+            <div
+              className={`roulette-text${
+                rouletteStopped ? " stopped" : " spinning"
+              }`}
+            >
+              {rouletteStopped ? roulette.selected : rouletteDisplay}
+            </div>
+          </section>
+        </main>
+      </div>
+    );
+  }
 
   if (!question) {
     return (
       <div className="screen">
+        {header}
         <div className="waiting-screen">
           <div className="waiting-emoji">🤔</div>
           <h1 className="title-lg" style={{ margin: 0 }}>
             Preguntas
           </h1>
           <p className="muted" style={{ margin: 0 }}>
-            {isMyTurn ? (
-              <>
-                ¡Es tu turno!{" "}
-                <span className="dots">
-                  <span />
-                  <span />
-                  <span />
-                </span>
-              </>
-            ) : (
-              <>
-                Esperando turno
-                <span className="dots" style={{ marginLeft: 8 }}>
-                  <span />
-                  <span />
-                  <span />
-                </span>
-              </>
-            )}
+            {waitingIsMyTurn
+              ? "¡Es tu turno! Preparando pregunta…"
+              : "Preparando pregunta…"}{" "}
+            <span className="dots">
+              <span />
+              <span />
+              <span />
+            </span>
           </p>
         </div>
       </div>
@@ -141,26 +297,11 @@ export function Preguntas() {
       /\.(gif|png|jpe?g|webp)$/i.test(question.media_url));
 
   const pct = Math.max(0, Math.min(100, (timer / Math.max(1, totalTimer)) * 100));
+  const isMyTurn = questionIsMyTurn;
 
   return (
     <div className="screen">
-      <header className="game-top">
-        <div className="game-meta">
-          <span className="game-meta-label">Minijuego</span>
-          <span className="game-meta-title">
-            {currentMinigame === "papa_caliente" ? "Papa caliente" : "Preguntas"}
-          </span>
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span className={`turn-pill${isMyTurn ? " me" : ""}`}>
-            {isMyTurn ? "🎯 Es tu turno" : `Ronda ${currentRound}`}
-          </span>
-          <div className="timer-wrap">
-            <span className={`timer-value${isLow ? " low" : ""}`}>{timer}s</span>
-          </div>
-        </div>
-      </header>
+      {header}
 
       <div className="timer-bar">
         <div
@@ -175,17 +316,40 @@ export function Preguntas() {
 
           {question.media_url && (
             <div className="question-media">
-              {isGifOrImage ? (
-                <img src={question.media_url} alt="Pregunta" />
+              {mediaError ? (
+                <div className="media-error">
+                  No se pudo cargar el medio de la pregunta
+                </div>
+              ) : isGifOrImage ? (
+                <img
+                  src={question.media_url}
+                  alt="Pregunta"
+                  onError={() => setMediaError(true)}
+                />
               ) : question.media_type === "audio" ? (
-                <audio controls autoPlay src={question.media_url} />
+                <audio
+                  key={question.id}
+                  ref={(el) => {
+                    mediaRef.current = el;
+                  }}
+                  controls
+                  autoPlay
+                  src={question.media_url}
+                  onError={() => setMediaError(true)}
+                />
               ) : (
                 <video
+                  key={question.id}
+                  ref={(el) => {
+                    mediaRef.current = el;
+                  }}
                   controls
                   autoPlay
                   muted
+                  playsInline
                   src={question.media_url}
                   style={{ maxWidth: "100%", maxHeight: 240, borderRadius: 14 }}
+                  onError={() => setMediaError(true)}
                 />
               )}
             </div>
@@ -194,8 +358,13 @@ export function Preguntas() {
           <div className="option-grid">
             {(question.opciones ?? []).map((op: string, i: number) => {
               const isSelected = selectedAnswer === op;
-              const isCorrect = showReveal && op === question.correcta;
-              const isWrong = showReveal && isSelected && op !== question.correcta;
+              const isCorrect =
+                showReveal && Boolean(revealData) && op === revealData?.correcta;
+              const isWrong =
+                showReveal &&
+                Boolean(revealData) &&
+                isSelected &&
+                op !== revealData?.correcta;
               return (
                 <button
                   key={`${op}-${i}`}
@@ -203,28 +372,57 @@ export function Preguntas() {
                     isCorrect ? " correct" : ""
                   }${isWrong ? " wrong" : ""}`}
                   onClick={() => handleAnswer(op)}
-                  disabled={showReveal || !isMyTurn}
+                  disabled={!isMyTurn || showReveal || answerLocked}
                 >
-                  <span className="option-key">{OPTION_KEYS[i] ?? i + 1}</span>
+                  <span className="option-key">
+                    {OPTION_KEYS[i] ?? i + 1}
+                  </span>
                   <span>{op}</span>
                 </button>
               );
             })}
           </div>
+
+          {!isMyTurn && !showReveal && (
+            <div className="waiting-turn">
+              <span className="dots">
+                <span />
+                <span />
+                <span />
+              </span>
+              {activeNickname ? (
+                <span>
+                  Turno de <strong>{activeNickname}</strong> · Espera tu turno
+                </span>
+              ) : (
+                <span>Esperando la respuesta del jugador activo…</span>
+              )}
+            </div>
+          )}
         </section>
 
-        {showReveal && (
+        {showReveal && revealData && (
           <div
-            className={`reveal-banner${
-              selectedAnswer === question.correcta ? " ok" : " bad"
-            }`}
+            className={`reveal-banner${revealData.correct ? " ok" : " bad"}`}
           >
-            {selectedAnswer === question.correcta ? (
-              <>✅ ¡Correcto!</>
+            {revealData.correct ? (
+              <>
+                ✅ ¡Correcto! +{revealData.points} pts
+                {revealData.bonus > 0 && (
+                  <span className="reveal-bonus">
+                    ⚡ +{revealData.bonus} bonus
+                  </span>
+                )}
+              </>
+            ) : revealData.timedOut ? (
+              <>
+                ⏰ Se acabó el tiempo · La respuesta era{" "}
+                <strong>{revealData.correcta}</strong>
+              </>
             ) : (
               <>
                 ❌ Incorrecto · La respuesta era{" "}
-                <strong>{revealData?.correcta ?? question.correcta}</strong>
+                <strong>{revealData.correcta}</strong>
               </>
             )}
           </div>
@@ -234,11 +432,14 @@ export function Preguntas() {
   );
 
   function handleAnswer(answer: string) {
-    if (showReveal || !isMyTurn) return;
+    if (!question || showReveal || !isMyTurn || answerLocked) return;
     setSelectedAnswer(answer);
+    setAnswerLocked(true);
     socket.emit("game:answer", { answer } as any, (response: any) => {
       if (response?.error) {
         setError(response.error);
+        setAnswerLocked(false);
+        setSelectedAnswer(null);
       }
     });
   }

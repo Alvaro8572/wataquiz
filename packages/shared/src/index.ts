@@ -163,6 +163,7 @@ export interface ServerToClientEvents {
   countdown: (data: any) => void;
   "game:minigameStart": (data: any) => void;
   "game:roundStart": (data: any) => void;
+  "game:roulette": (data: any) => void;
   "game:question": (data: any) => void;
   "game:timeout": (data: any) => void;
   "game:reveal": (data: any) => void;

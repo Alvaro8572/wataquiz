@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-18",
-  "totalFiles": 145,
+  "updated": "2026-12-19",
+  "totalFiles": 104,
   "categories": {
     "audio_menu": {
       "path": "assets/audio/",
@@ -36,32 +36,39 @@
     },
     "geografia": {
       "path": "assets/questions/geografia/",
-      "count": 24,
+      "count": 28,
       "desglose": {
         "europa": 9,
         "africa": 5,
         "asia": 5,
-        "oceania": 4,
-        "america": 1
+        "america": 5,
+        "oceania": 4
       },
       "faltantes": [
-        "México", "Estados Unidos", "Canadá", "Brasil", "Chile", "Colombia",
-        "Perú", "Egipto", "Kenia", "Nigeria", "Australia", "Fiyi"
+        "Canadá",
+        "Brasil",
+        "Colombia",
+        "Egipto",
+        "Kenia",
+        "Nigeria",
+        "Australia",
+        "Fiyi"
       ],
       "estado": "pendiente"
     },
     "anime": {
       "path": "assets/questions/anime/",
-      "count": 2,
+      "count": 25,
       "desglose": {
+        "pokemon": 14,
         "my-hero-academia": 2,
-        "jujutsu-kaisen": 0,
+        "jujutsu-kaisen": 9,
         "demon-slayer": 0,
         "uma-musume": 0,
         "blue-lock": 0
       },
       "faltantes": [
-        "Imágenes de personajes: JJK, Demon Slayer, Uma Musume, Blue Lock",
+        "Imágenes de personajes: Demon Slayer, Uma Musume, Blue Lock",
         "Audios de openings: Anime (5s, repetir 1 vez)"
       ],
       "estado": "pendiente"
@@ -82,7 +89,11 @@
     "memes": {
       "path": "assets/questions/memes/video-or-image/",
       "count": 3,
-      "files": ["coffin-dance.gif", "doge.png", "vine-boom.gif"],
+      "files": [
+        "coffin-dance.gif",
+        "doge.png",
+        "vine-boom.gif"
+      ],
       "faltantes": [
         "Más memes video/audio (5s, repetir 1 vez)"
       ],
@@ -90,16 +101,15 @@
     },
     "musica": {
       "path": "assets/questions/musica/",
-      "count": 23,
+      "count": 31,
       "desglose": {
-        "musica-clasica": 4,
+        "musica-clasica": 7,
         "phonk": 10,
         "pop": 8,
         "reggaeton": 1,
-        "rock": 0
+        "rock": 5
       },
       "faltantes": [
-        "Rock: 0 archivos",
         "Reggaeton: solo 1 archivo",
         "Más audios de 5s para todas las subcategorías"
       ],
@@ -116,9 +126,18 @@
     "duracion_audio_video": "5 segundos, repetir 1 vez",
     "nombres_archivos": "minúsculas, sin espacios, sin tildes ni ñ, usar guiones",
     "formatos_aceptados": {
-      "imagen": ["jpg", "png", "webp"],
-      "audio": ["mp3"],
-      "video": ["mp4", "gif"]
+      "imagen": [
+        "jpg",
+        "png",
+        "webp"
+      ],
+      "audio": [
+        "mp3"
+      ],
+      "video": [
+        "mp4",
+        "gif"
+      ]
     }
   }
 }

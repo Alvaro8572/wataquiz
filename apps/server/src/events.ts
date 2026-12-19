@@ -26,8 +26,12 @@ import {
   createPreguntasPayload,
   nextPlayer,
   processAnswer,
-  onTimerExpired,
-  PREGUNTAS_CONFIG,
+  loadEligibleBank,
+  pickRouletteSelection,
+  shuffleQuestionOptions,
+  getEligibleTematicas,
+  getSubtematicasForTematica,
+  type PreguntasPayload,
 } from "./games/preguntas";
 import {
   createPapaCalientePayload,
@@ -99,11 +103,338 @@ function handlePlayerExit(socket: Socket): void {
 
   markSessionOffline(sessionId);
 
+  // Si la sala quedó vacía y se cerró, no debe quedar ningún timer vivo.
+  if (result.remaining.length === 0) {
+    clearRoomTimer(result.roomId);
+  }
+
   io.to(roomId).emit("room:playerLeft", {
     session_id: sessionId,
     players: result.remaining,
     host_id: result.hostId,
     new_host_id: result.newHostId,
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/*  Preguntas: timers y flujo de juego                                */
+/* ------------------------------------------------------------------ */
+
+const FIRST_TURN_DELAY_MS = 900;
+const ROULETTE_TEMATICA_MS = 1500;
+const ROULETTE_SUBTEMATICA_MS = 1200;
+const REVEAL_MS = 2600;
+const QUESTION_MS = 15000;
+
+// Un único timer activo por sala: nunca se solapan etapas del minijuego.
+const roomTimers = new Map<string, NodeJS.Timeout>();
+
+function clearRoomTimer(roomId: string): void {
+  const existing = roomTimers.get(roomId);
+  if (existing) {
+    clearTimeout(existing);
+    roomTimers.delete(roomId);
+  }
+}
+
+function setRoomTimer(
+  roomId: string,
+  delayMs: number,
+  callback: () => void
+): void {
+  clearRoomTimer(roomId);
+  const timer = setTimeout(() => {
+    if (roomTimers.get(roomId) === timer) {
+      roomTimers.delete(roomId);
+    }
+    callback();
+  }, delayMs);
+  roomTimers.set(roomId, timer);
+}
+
+interface PreguntasContext {
+  memory: NonNullable<ReturnType<typeof getRoom>>;
+  gameState: NonNullable<
+    NonNullable<ReturnType<typeof getRoom>>["gameState"]
+  >;
+  payload: PreguntasPayload;
+}
+
+function getPreguntasContext(roomId: string): PreguntasContext | null {
+  const memory = getRoom(roomId);
+  if (!memory || !memory.gameState) return null;
+  if (memory.gameState.current_minigame !== "preguntas") return null;
+
+  const payload = memory.gameState.payload_json as unknown as
+    | PreguntasPayload
+    | undefined;
+  if (!payload || typeof payload !== "object") return null;
+  if (!(payload.answers instanceof Map)) return null;
+  if (!payload.bank || !Array.isArray(payload.bank.groups)) return null;
+
+  return { memory, gameState: memory.gameState, payload };
+}
+
+function getActivePlayerId(ctx: PreguntasContext): string | undefined {
+  const turnOrder = ctx.gameState.turn_order;
+  if (turnOrder.length === 0) return undefined;
+  return turnOrder[ctx.payload.currentPlayerIndex];
+}
+
+async function endPreguntas(roomId: string): Promise<void> {
+  clearRoomTimer(roomId);
+  const ctx = getPreguntasContext(roomId);
+  if (!ctx) return;
+
+  ctx.payload.phase = "ended";
+  ctx.payload.completed = true;
+  ctx.payload.timerEndsAt = undefined;
+
+  io.to(roomId).emit("game:minigameEnd", { minigame: "preguntas" });
+
+  const players = await getLeaderboard(roomId);
+  if (!getRoom(roomId)) return;
+  io.to(roomId).emit("game:leaderboard", { players });
+}
+
+function emitQuestion(roomId: string): void {
+  const ctx = getPreguntasContext(roomId);
+  if (!ctx) return;
+  const { payload } = ctx;
+
+  if (payload.phase === "ended" || payload.completed) return;
+  if (payload.phase !== "roulette") return;
+
+  const question = payload.currentQuestion;
+  if (!question) {
+    void endPreguntas(roomId);
+    return;
+  }
+
+  const activePlayerId = getActivePlayerId(ctx);
+  if (!activePlayerId) {
+    void endPreguntas(roomId);
+    return;
+  }
+
+  payload.phase = "question";
+  payload.questionStartedAt = Date.now();
+  payload.answers = new Map();
+  payload.timerEndsAt = new Date(
+    payload.questionStartedAt + QUESTION_MS
+  ).toISOString();
+
+  io.to(roomId).emit("game:question", {
+    id: question.id,
+    tematica: question.tematica,
+    subtematica: question.subtematica,
+    tipo: question.tipo,
+    enunciado: question.enunciado,
+    opciones: shuffleQuestionOptions(question),
+    media_url: question.media_url,
+    media_type: question.media_type,
+    timer_ms: QUESTION_MS,
+    turn: activePlayerId,
+    round: payload.repetition,
+  });
+
+  const questionId = question.id;
+  setRoomTimer(roomId, QUESTION_MS, () => {
+    const timeoutCtx = getPreguntasContext(roomId);
+    if (!timeoutCtx) return;
+    const timeoutPayload = timeoutCtx.payload;
+    if (timeoutPayload.phase !== "question") return;
+    if (!timeoutPayload.currentQuestion) return;
+    if (timeoutPayload.currentQuestion.id !== questionId) return;
+
+    void resolveTurn(roomId, { answer: "", timedOut: true });
+  });
+}
+
+function startRoulette(roomId: string): void {
+  const ctx = getPreguntasContext(roomId);
+  if (!ctx) return;
+  const { payload } = ctx;
+
+  if (payload.phase === "ended" || payload.completed) return;
+
+  const activePlayerId = getActivePlayerId(ctx);
+  if (!activePlayerId) {
+    void endPreguntas(roomId);
+    return;
+  }
+
+  const selection = pickRouletteSelection(
+    payload.bank,
+    payload.usedQuestionIds
+  );
+  if (!selection) {
+    void endPreguntas(roomId);
+    return;
+  }
+
+  payload.phase = "roulette";
+  payload.answers = new Map();
+  payload.selectedTematica = selection.tematica;
+  payload.selectedSubtematica = selection.subtematica;
+  payload.currentQuestion = selection.question;
+
+  const round = payload.repetition;
+  io.to(roomId).emit("game:roulette", {
+    stage: "tematica",
+    options: getEligibleTematicas(payload.bank),
+    selected: selection.tematica,
+    duration_ms: ROULETTE_TEMATICA_MS,
+    turn: activePlayerId,
+    round,
+  });
+
+  const selectedTematica = selection.tematica;
+  const selectedSubtematica = selection.subtematica;
+
+  setRoomTimer(roomId, ROULETTE_TEMATICA_MS, () => {
+    const afterTematica = getPreguntasContext(roomId);
+    if (!afterTematica) return;
+    const p = afterTematica.payload;
+    if (p.phase !== "roulette") return;
+    if (p.selectedTematica !== selectedTematica) return;
+
+    // Si la subcategoría es vacía (ej. Memes), se omite esa etapa.
+    if (selectedSubtematica === "") {
+      emitQuestion(roomId);
+      return;
+    }
+
+    const turn = getActivePlayerId(afterTematica);
+    if (!turn) {
+      void endPreguntas(roomId);
+      return;
+    }
+
+    io.to(roomId).emit("game:roulette", {
+      stage: "subtematica",
+      options: getSubtematicasForTematica(p.bank, selectedTematica),
+      selected: selectedSubtematica,
+      duration_ms: ROULETTE_SUBTEMATICA_MS,
+      turn,
+      round: p.repetition,
+      tematica: selectedTematica,
+    });
+
+    setRoomTimer(roomId, ROULETTE_SUBTEMATICA_MS, () => {
+      emitQuestion(roomId);
+    });
+  });
+}
+
+async function resolveTurn(
+  roomId: string,
+  options: {
+    playerId?: string;
+    answer: string;
+    timedOut?: boolean;
+    responseTimeMs?: number;
+  }
+): Promise<{ correct: boolean; points: number; bonus: number } | null> {
+  clearRoomTimer(roomId);
+
+  const ctx = getPreguntasContext(roomId);
+  if (!ctx) return null;
+  const { payload } = ctx;
+  if (payload.phase !== "question") return null;
+
+  const question = payload.currentQuestion;
+  if (!question) return null;
+
+  const activePlayerId = options.playerId ?? getActivePlayerId(ctx);
+  if (!activePlayerId) return null;
+
+  const timedOut = Boolean(options.timedOut);
+  const answer = timedOut ? "" : options.answer;
+  const responseTimeMs = timedOut
+    ? QUESTION_MS
+    : typeof options.responseTimeMs === "number" &&
+        Number.isFinite(options.responseTimeMs)
+      ? options.responseTimeMs
+      : Math.max(0, Date.now() - (payload.questionStartedAt ?? Date.now()));
+
+  const result = processAnswer(payload, activePlayerId, answer, responseTimeMs);
+
+  payload.phase = "reveal";
+  payload.timerEndsAt = undefined;
+
+  if (result.points > 0) {
+    await saveScore(roomId, activePlayerId, "preguntas", result.points);
+  }
+
+  if (!getRoom(roomId)) return result;
+
+  io.to(roomId).emit("game:reveal", {
+    correcta: question.correcta,
+    explicacion: "",
+    answer,
+    correct: result.correct,
+    points: result.points,
+    bonus: result.bonus,
+    answeredBy: activePlayerId,
+    timedOut,
+  });
+
+  setRoomTimer(roomId, REVEAL_MS, () => {
+    advanceTurn(roomId);
+  });
+
+  return result;
+}
+
+function advanceTurn(roomId: string): void {
+  const ctx = getPreguntasContext(roomId);
+  if (!ctx) return;
+  const { memory, gameState, payload } = ctx;
+
+  if (payload.phase === "ended" || payload.completed) return;
+
+  const repeticiones = memory.room.config.repeticiones.preguntas;
+  const { nextPlayerId, gameOver } = nextPlayer(
+    payload,
+    gameState.turn_order,
+    repeticiones
+  );
+
+  if (gameOver || !nextPlayerId) {
+    void endPreguntas(roomId);
+    return;
+  }
+
+  payload.phase = "roulette";
+  startRoulette(roomId);
+}
+
+function startPreguntasGame(roomId: string): void {
+  const memory = getRoom(roomId);
+  if (!memory || !memory.gameState) return;
+  if (memory.gameState.current_minigame !== "preguntas") return;
+
+  const bank = loadEligibleBank();
+  const payload = createPreguntasPayload(
+    memory.gameState.turn_order,
+    memory.room.config.repeticiones.preguntas,
+    bank
+  );
+  memory.gameState.payload_json = payload as any;
+
+  clearRoomTimer(roomId);
+
+  if (bank.groups.length === 0 || memory.gameState.turn_order.length === 0) {
+    payload.phase = "ended";
+    payload.completed = true;
+    void endPreguntas(roomId);
+    return;
+  }
+
+  payload.phase = "roulette";
+  setRoomTimer(roomId, FIRST_TURN_DELAY_MS, () => {
+    startRoulette(roomId);
   });
 }
 
@@ -257,6 +588,9 @@ io.on("connection", (socket) => {
               minigame: gameState.current_minigame,
               round: gameState.current_round,
             });
+            if (gameState.current_minigame === "preguntas") {
+              startPreguntasGame(roomId);
+            }
           }
         }
       }, 1000);
@@ -285,38 +619,67 @@ io.on("connection", (socket) => {
         return;
       }
 
-      const payload = memory.gameState.payload_json as any;
-      const playerId = (socket.data as any).sessionId ?? socket.id;
-
-      const result = processAnswer(payload, playerId, data.answer, 0);
-
-      // Guardar puntaje
-      await saveScore(roomId, playerId, memory.gameState.current_minigame, result.points);
-
-      // Avanzar al siguiente
-      const { nextPlayerId, gameOver } = nextPlayer(payload, memory.gameState.turn_order);
-
-      io.to(roomId).emit("game:reveal", {
-        correcta: payload.currentQuestion?.correcta ?? "",
-        explicacion: "",
-      });
-
-      io.to(roomId).emit("game:leaderboard", {
-        players: await getLeaderboard(roomId),
-      });
-
-      if (gameOver) {
-        io.to(roomId).emit("game:minigameEnd", {
-          minigame: memory.gameState.current_minigame,
-        });
-      } else if (nextPlayerId) {
-        io.to(roomId).emit("game:roundStart", {
-          round: memory.gameState.current_round,
-          turn: nextPlayerId,
-        });
+      if (memory.gameState.current_minigame !== "preguntas") {
+        callback({ error: "El minijuego activo no es Preguntas" });
+        return;
       }
 
-      callback({ ok: true, correct: result.correct, points: result.points, bonus: result.bonus });
+      const ctx = getPreguntasContext(roomId);
+      if (!ctx) {
+        callback({ error: "No hay pregunta activa" });
+        return;
+      }
+
+      const { payload } = ctx;
+      const playerId = (socket.data as any).sessionId ?? socket.id;
+      const activePlayerId = getActivePlayerId(ctx);
+
+      if (payload.phase !== "question") {
+        if (payload.answers.has(playerId)) {
+          callback({ error: "Ya respondiste" });
+        } else {
+          callback({ error: "No hay pregunta activa" });
+        }
+        return;
+      }
+
+      if (!activePlayerId || playerId !== activePlayerId) {
+        callback({ error: "No es tu turno" });
+        return;
+      }
+
+      if (!payload.currentQuestion) {
+        callback({ error: "No hay pregunta activa" });
+        return;
+      }
+
+      if (payload.answers.has(playerId)) {
+        callback({ error: "Ya respondiste" });
+        return;
+      }
+
+      const responseTimeMs =
+        Date.now() - (payload.questionStartedAt ?? Date.now());
+      clearRoomTimer(roomId);
+
+      const result = await resolveTurn(roomId, {
+        playerId,
+        answer: typeof data?.answer === "string" ? data.answer : "",
+        timedOut: false,
+        responseTimeMs,
+      });
+
+      if (!result) {
+        callback({ error: "No hay pregunta activa" });
+        return;
+      }
+
+      callback({
+        ok: true,
+        correct: result.correct,
+        points: result.points,
+        bonus: result.bonus,
+      });
     } catch (err: any) {
       callback({ error: err.message });
     }

@@ -1,297 +1,1239 @@
 {
-  "version": "1.0.0",
-  "generated": "2026-12-18",
-  "total": 52,
+  "version": "1.1.0",
+  "generated": "2026-12-19",
+  "total": 77,
   "questions": [
-    /* ==================== GEOGRAFÍA - CAPITAL ==================== */
     {
-      "id": "geo_eur_alemania_capital_001",
+      "id": "geografia_europa_alemania_001",
       "tematica": "Geografía",
       "subtematica": "Europa",
       "tipo": "Capital",
       "enunciado": "¿Cuál es la capital de Alemania?",
-      "opciones": ["Berlín", "Múnich", "Hamburgo", "Fráncfort"],
+      "opciones": [
+        "Skopje",
+        "París",
+        "Berlín",
+        "Oslo"
+      ],
       "correcta": "Berlín",
-      "media_url": "/assets/questions/geografia/europa/alemania.jpg",
+      "media_url": "/questions/geografia/europa/alemania.jpg",
       "media_type": "image"
     },
     {
-      "id": "geo_eur_españa_capital_002",
+      "id": "geografia_europa_dinamarca_002",
+      "tematica": "Geografía",
+      "subtematica": "Europa",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Dinamarca?",
+      "opciones": [
+        "Roma",
+        "Londres",
+        "Skopje",
+        "Copenhague"
+      ],
+      "correcta": "Copenhague",
+      "media_url": "/questions/geografia/europa/dinamarca.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_europa_espana_003",
       "tematica": "Geografía",
       "subtematica": "Europa",
       "tipo": "Capital",
       "enunciado": "¿Cuál es la capital de España?",
-      "opciones": ["Madrid", "Barcelona", "Valencia", "Sevilla"],
+      "opciones": [
+        "Lisboa",
+        "Berlín",
+        "Oslo",
+        "Madrid"
+      ],
       "correcta": "Madrid",
-      "media_url": "/assets/questions/geografia/europa/españa.jpg",
+      "media_url": "/questions/geografia/europa/españa.jpg",
       "media_type": "image"
     },
     {
-      "id": "geo_eur_francia_capital_003",
+      "id": "geografia_europa_francia_004",
       "tematica": "Geografía",
       "subtematica": "Europa",
       "tipo": "Capital",
       "enunciado": "¿Cuál es la capital de Francia?",
-      "opciones": ["París", "Marsella", "Lyon", "Burdeos"],
+      "opciones": [
+        "Copenhague",
+        "París",
+        "Madrid",
+        "Lisboa"
+      ],
       "correcta": "París",
-      "media_url": "/assets/questions/geografia/europa/francia.jpg",
+      "media_url": "/questions/geografia/europa/francia.jpg",
       "media_type": "image"
     },
     {
-      "id": "geo_eur_italia_capital_004",
+      "id": "geografia_europa_italia_005",
       "tematica": "Geografía",
       "subtematica": "Europa",
       "tipo": "Capital",
       "enunciado": "¿Cuál es la capital de Italia?",
-      "opciones": ["Roma", "Milán", "Nápoles", "Turín"],
+      "opciones": [
+        "Madrid",
+        "Berlín",
+        "Copenhague",
+        "Roma"
+      ],
       "correcta": "Roma",
-      "media_url": "/assets/questions/geografia/europa/italia.jpg",
+      "media_url": "/questions/geografia/europa/italia.jpg",
       "media_type": "image"
     },
     {
-      "id": "geo_africa_sudafrica_capital_005",
+      "id": "geografia_europa_macedonia_del_norte_006",
+      "tematica": "Geografía",
+      "subtematica": "Europa",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Macedonia del Norte?",
+      "opciones": [
+        "Berlín",
+        "Skopje",
+        "París",
+        "Londres"
+      ],
+      "correcta": "Skopje",
+      "media_url": "/questions/geografia/europa/macedonia-del-norte.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_europa_noruega_007",
+      "tematica": "Geografía",
+      "subtematica": "Europa",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Noruega?",
+      "opciones": [
+        "Roma",
+        "Londres",
+        "Skopje",
+        "Oslo"
+      ],
+      "correcta": "Oslo",
+      "media_url": "/questions/geografia/europa/noruega.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_europa_portugal_008",
+      "tematica": "Geografía",
+      "subtematica": "Europa",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Portugal?",
+      "opciones": [
+        "Lisboa",
+        "Roma",
+        "Oslo",
+        "París"
+      ],
+      "correcta": "Lisboa",
+      "media_url": "/questions/geografia/europa/portugal.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_europa_reino_unido_009",
+      "tematica": "Geografía",
+      "subtematica": "Europa",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Reino Unido?",
+      "opciones": [
+        "Madrid",
+        "Oslo",
+        "Copenhague",
+        "Londres"
+      ],
+      "correcta": "Londres",
+      "media_url": "/questions/geografia/europa/reino-unido.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_africa_costa_de_marfil_010",
       "tematica": "Geografía",
       "subtematica": "África",
       "tipo": "Capital",
-      "enunciado": "¿Cuál es una de las capitales de Sudáfrica?",
-      "opciones": ["Pretoria", "Lagos", "Nairobi", "Acra"],
-      "correcta": "Pretoria",
-      "media_url": null,
-      "media_type": null
-    },
-    {
-      "id": "geo_asia_japon_capital_006",
-      "tematica": "Geografía",
-      "subtematica": "Asia",
-      "tipo": "Capital",
-      "enunciado": "¿Cuál es la capital de Japón?",
-      "opciones": ["Tokio", "Osaka", "Kioto", "Yokohama"],
-      "correcta": "Tokio",
-      "media_url": "/assets/questions/geografia/asia/japan.png",
+      "enunciado": "¿Cuál es la capital de Costa de Marfil?",
+      "opciones": [
+        "Kinsasa",
+        "Yamoussoukro",
+        "Adís Abeba",
+        "Maputo"
+      ],
+      "correcta": "Yamoussoukro",
+      "media_url": "/questions/geografia/africa/costa-de-marfil.jpg",
       "media_type": "image"
     },
     {
-      "id": "geo_asia_china_capital_007",
+      "id": "geografia_africa_etiopia_011",
+      "tematica": "Geografía",
+      "subtematica": "África",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Etiopía?",
+      "opciones": [
+        "Adís Abeba",
+        "Maputo",
+        "Lusaka",
+        "Yamoussoukro"
+      ],
+      "correcta": "Adís Abeba",
+      "media_url": "/questions/geografia/africa/etiopia.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_africa_mozambique_012",
+      "tematica": "Geografía",
+      "subtematica": "África",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Mozambique?",
+      "opciones": [
+        "Kinsasa",
+        "Yamoussoukro",
+        "Maputo",
+        "Adís Abeba"
+      ],
+      "correcta": "Maputo",
+      "media_url": "/questions/geografia/africa/mozambique.png",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_africa_rdc_013",
+      "tematica": "Geografía",
+      "subtematica": "África",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de República Democrática del Congo?",
+      "opciones": [
+        "Maputo",
+        "Kinsasa",
+        "Adís Abeba",
+        "Lusaka"
+      ],
+      "correcta": "Kinsasa",
+      "media_url": "/questions/geografia/africa/rdc.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_africa_zambia_014",
+      "tematica": "Geografía",
+      "subtematica": "África",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Zambia?",
+      "opciones": [
+        "Kinsasa",
+        "Lusaka",
+        "Maputo",
+        "Adís Abeba"
+      ],
+      "correcta": "Lusaka",
+      "media_url": "/questions/geografia/africa/zambia.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_asia_china_015",
       "tematica": "Geografía",
       "subtematica": "Asia",
       "tipo": "Capital",
       "enunciado": "¿Cuál es la capital de China?",
-      "opciones": ["Pekín", "Shanghái", "Cantón", "Shenzhen"],
+      "opciones": [
+        "Moscú",
+        "Seúl",
+        "Hanói",
+        "Pekín"
+      ],
       "correcta": "Pekín",
-      "media_url": "/assets/questions/geografia/asia/china.jpg",
+      "media_url": "/questions/geografia/asia/china.jpg",
       "media_type": "image"
     },
     {
-      "id": "geo_oceania_nz_capital_008",
+      "id": "geografia_asia_corea_del_sur_016",
       "tematica": "Geografía",
-      "subtematica": "Oceanía",
+      "subtematica": "Asia",
       "tipo": "Capital",
-      "enunciado": "¿Cuál es la capital de Nueva Zelanda?",
-      "opciones": ["Wellington", "Auckland", "Christchurch", "Sídney"],
-      "correcta": "Wellington",
-      "media_url": "/assets/questions/geografia/oceania/nueva-zelanda.jpg",
+      "enunciado": "¿Cuál es la capital de Corea del Sur?",
+      "opciones": [
+        "Pekín",
+        "Seúl",
+        "Tokio",
+        "Moscú"
+      ],
+      "correcta": "Seúl",
+      "media_url": "/questions/geografia/asia/corea-del-sur.jpg",
       "media_type": "image"
     },
     {
-      "id": "geo_america_argentina_capital_009",
+      "id": "geografia_asia_japan_017",
+      "tematica": "Geografía",
+      "subtematica": "Asia",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Japón?",
+      "opciones": [
+        "Seúl",
+        "Hanói",
+        "Tokio",
+        "Moscú"
+      ],
+      "correcta": "Tokio",
+      "media_url": "/questions/geografia/asia/japan.png",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_asia_rusia_018",
+      "tematica": "Geografía",
+      "subtematica": "Asia",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Rusia?",
+      "opciones": [
+        "Hanói",
+        "Tokio",
+        "Moscú",
+        "Seúl"
+      ],
+      "correcta": "Moscú",
+      "media_url": "/questions/geografia/asia/rusia.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_asia_vietnam_019",
+      "tematica": "Geografía",
+      "subtematica": "Asia",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Vietnam?",
+      "opciones": [
+        "Tokio",
+        "Hanói",
+        "Seúl",
+        "Moscú"
+      ],
+      "correcta": "Hanói",
+      "media_url": "/questions/geografia/asia/vietnam.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_america_argentina_020",
       "tematica": "Geografía",
       "subtematica": "América",
       "tipo": "Capital",
       "enunciado": "¿Cuál es la capital de Argentina?",
-      "opciones": ["Buenos Aires", "Córdoba", "Rosario", "Mendoza"],
+      "opciones": [
+        "Ciudad de México",
+        "Lima",
+        "Buenos Aires",
+        "Washington D.C."
+      ],
       "correcta": "Buenos Aires",
-      "media_url": "/assets/questions/geografia/america/argentina.png",
+      "media_url": "/questions/geografia/america/argentina.png",
       "media_type": "image"
     },
-
-    /* ==================== ANIME - PERSONAJE ==================== */
     {
-      "id": "anime_mha_torodoki_001",
+      "id": "geografia_america_chile_021",
+      "tematica": "Geografía",
+      "subtematica": "América",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Chile?",
+      "opciones": [
+        "Buenos Aires",
+        "Ciudad de México",
+        "Santiago",
+        "Lima"
+      ],
+      "correcta": "Santiago",
+      "media_url": "/questions/geografia/america/chile.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_america_estados_unidos_022",
+      "tematica": "Geografía",
+      "subtematica": "América",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Estados Unidos?",
+      "opciones": [
+        "Lima",
+        "Washington D.C.",
+        "Santiago",
+        "Buenos Aires"
+      ],
+      "correcta": "Washington D.C.",
+      "media_url": "/questions/geografia/america/estados-unidos.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_america_mexico_023",
+      "tematica": "Geografía",
+      "subtematica": "América",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de México?",
+      "opciones": [
+        "Ciudad de México",
+        "Santiago",
+        "Washington D.C.",
+        "Lima"
+      ],
+      "correcta": "Ciudad de México",
+      "media_url": "/questions/geografia/america/mexico.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_america_peru_024",
+      "tematica": "Geografía",
+      "subtematica": "América",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Perú?",
+      "opciones": [
+        "Buenos Aires",
+        "Ciudad de México",
+        "Lima",
+        "Washington D.C."
+      ],
+      "correcta": "Lima",
+      "media_url": "/questions/geografia/america/peru.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_arata_nitta_025",
       "tematica": "Anime",
-      "subtematica": "My Hero Academia",
+      "subtematica": "Jujutsu Kaisen",
       "tipo": "Identificar personaje",
       "enunciado": "¿Quién es este personaje?",
-      "opciones": ["Shoto Todoroki", "Katsuki Bakugo", "Izuku Midoriya", "Tenya Iida"],
-      "correcta": "Shoto Todoroki",
-      "media_url": "/assets/questions/anime/my-hero-academia/torodoki.jpg",
+      "opciones": [
+        "Ryomen Sukuna",
+        "Ozawa",
+        "Nagi Yoshino",
+        "Arata Nitta"
+      ],
+      "correcta": "Arata Nitta",
+      "media_url": "/questions/anime/jujutsu-kaisen/arata-nitta.jpg",
       "media_type": "image"
     },
     {
-      "id": "anime_mha_uraraka_002",
+      "id": "anime_jujutsu_kaisen_gojo_026",
       "tematica": "Anime",
-      "subtematica": "My Hero Academia",
+      "subtematica": "Jujutsu Kaisen",
       "tipo": "Identificar personaje",
       "enunciado": "¿Quién es este personaje?",
-      "opciones": ["Ochaco Uraraka", "Tsuyu Asui", "Mina Ashido", "Momo Yaoyorozu"],
-      "correcta": "Ochaco Uraraka",
-      "media_url": "/assets/questions/anime/my-hero-academia/uraraka.jpg",
+      "opciones": [
+        "Nobara Kugisaki",
+        "Satoru Gojo",
+        "Ryomen Sukuna",
+        "Arata Nitta"
+      ],
+      "correcta": "Satoru Gojo",
+      "media_url": "/questions/anime/jujutsu-kaisen/gojo.jpg",
       "media_type": "image"
     },
-
-    /* ==================== MÚSICA - CLÁSICA ==================== */
     {
-      "id": "musica_clasica_primavera_001",
+      "id": "anime_jujutsu_kaisen_megumi_027",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Megumi Fushiguro",
+        "Yuji Itadori",
+        "Ozawa",
+        "Nobara Kugisaki"
+      ],
+      "correcta": "Megumi Fushiguro",
+      "media_url": "/questions/anime/jujutsu-kaisen/megumi.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_nagi_yoshino_028",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Satoru Gojo",
+        "Nagi Yoshino",
+        "Ryomen Sukuna",
+        "Megumi Fushiguro"
+      ],
+      "correcta": "Nagi Yoshino",
+      "media_url": "/questions/anime/jujutsu-kaisen/nagi-yoshino.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_nobara_029",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Yuji Itadori",
+        "Nobara Kugisaki",
+        "Nagi Yoshino",
+        "Arata Nitta"
+      ],
+      "correcta": "Nobara Kugisaki",
+      "media_url": "/questions/anime/jujutsu-kaisen/nobara.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_ozawa_030",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Ozawa",
+        "Satoru Gojo",
+        "Nagi Yoshino",
+        "Arata Nitta"
+      ],
+      "correcta": "Ozawa",
+      "media_url": "/questions/anime/jujutsu-kaisen/ozawa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_sukuna_031",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Ryomen Sukuna",
+        "Nagi Yoshino",
+        "Yuji Itadori",
+        "Nobara Kugisaki"
+      ],
+      "correcta": "Ryomen Sukuna",
+      "media_url": "/questions/anime/jujutsu-kaisen/sukuna.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_yuji_032",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Ryomen Sukuna",
+        "Yuji Itadori",
+        "Nagi Yoshino",
+        "Arata Nitta"
+      ],
+      "correcta": "Yuji Itadori",
+      "media_url": "/questions/anime/jujutsu-kaisen/yuji.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_pokemon_bruxfish_033",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Qué Pokémon es este?",
+      "opciones": [
+        "Bruxish",
+        "Pikachu",
+        "Trubbish",
+        "Psyduck"
+      ],
+      "correcta": "Bruxish",
+      "media_url": "/questions/anime/pokemon/bruxfish.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_pokemon_bulbassur_034",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Qué Pokémon es este?",
+      "opciones": [
+        "Bulbasaur",
+        "Snorlax",
+        "Lumineon",
+        "Dunsparce"
+      ],
+      "correcta": "Bulbasaur",
+      "media_url": "/questions/anime/pokemon/bulbassur.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_pokemon_charizard_035",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Qué Pokémon es este?",
+      "opciones": [
+        "Charizard",
+        "Bruxish",
+        "Eevee",
+        "Lumineon"
+      ],
+      "correcta": "Charizard",
+      "media_url": "/questions/anime/pokemon/charizard.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_pokemon_dhelmise_036",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Qué Pokémon es este?",
+      "opciones": [
+        "Dhelmise",
+        "Bruxish",
+        "Gengar",
+        "Stunfisk"
+      ],
+      "correcta": "Dhelmise",
+      "media_url": "/questions/anime/pokemon/dhelmise.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_pokemon_dunsparce_037",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Qué Pokémon es este?",
+      "opciones": [
+        "Bruxish",
+        "Dunsparce",
+        "Dhelmise",
+        "Stunfisk"
+      ],
+      "correcta": "Dunsparce",
+      "media_url": "/questions/anime/pokemon/dunsparce.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_pokemon_eevee_038",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Qué Pokémon es este?",
+      "opciones": [
+        "Eevee",
+        "Charizard",
+        "Trubbish",
+        "Pikachu"
+      ],
+      "correcta": "Eevee",
+      "media_url": "/questions/anime/pokemon/eevee.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_pokemon_gengar_039",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Qué Pokémon es este?",
+      "opciones": [
+        "Gengar",
+        "Pikachu",
+        "Lumineon",
+        "Bulbasaur"
+      ],
+      "correcta": "Gengar",
+      "media_url": "/questions/anime/pokemon/gengar.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_pokemon_lumineon_040",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Qué Pokémon es este?",
+      "opciones": [
+        "Stunfisk",
+        "Dhelmise",
+        "Trubbish",
+        "Lumineon"
+      ],
+      "correcta": "Lumineon",
+      "media_url": "/questions/anime/pokemon/lumineon.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_pokemon_pikachu_041",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Qué Pokémon es este?",
+      "opciones": [
+        "Pikachu",
+        "Dhelmise",
+        "Eevee",
+        "Psyduck"
+      ],
+      "correcta": "Pikachu",
+      "media_url": "/questions/anime/pokemon/pikachu.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_pokemon_psyduck_042",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Qué Pokémon es este?",
+      "opciones": [
+        "Pikachu",
+        "Psyduck",
+        "Eevee",
+        "Qwilfish"
+      ],
+      "correcta": "Psyduck",
+      "media_url": "/questions/anime/pokemon/psyduck.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_pokemon_qwilfish_043",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Qué Pokémon es este?",
+      "opciones": [
+        "Bulbasaur",
+        "Gengar",
+        "Lumineon",
+        "Qwilfish"
+      ],
+      "correcta": "Qwilfish",
+      "media_url": "/questions/anime/pokemon/qwilfish.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_pokemon_snorlax_044",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Qué Pokémon es este?",
+      "opciones": [
+        "Gengar",
+        "Snorlax",
+        "Stunfisk",
+        "Pikachu"
+      ],
+      "correcta": "Snorlax",
+      "media_url": "/questions/anime/pokemon/snorlax.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_pokemon_stunkfish_045",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Qué Pokémon es este?",
+      "opciones": [
+        "Trubbish",
+        "Bruxish",
+        "Stunfisk",
+        "Qwilfish"
+      ],
+      "correcta": "Stunfisk",
+      "media_url": "/questions/anime/pokemon/stunkfish.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_pokemon_trubbish_046",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Qué Pokémon es este?",
+      "opciones": [
+        "Trubbish",
+        "Charizard",
+        "Psyduck",
+        "Pikachu"
+      ],
+      "correcta": "Trubbish",
+      "media_url": "/questions/anime/pokemon/trubbish.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "musica_phonk_acelerada_047",
+      "tematica": "Música",
+      "subtematica": "Phonk",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué tema de phonk es este?",
+      "opciones": [
+        "Mente Ma",
+        "Gózalo",
+        "Montagem Ladrão",
+        "Acelerada"
+      ],
+      "correcta": "Acelerada",
+      "media_url": "/questions/musica/phonk/acelerada.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_phonk_dia_delicia_048",
+      "tematica": "Música",
+      "subtematica": "Phonk",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué tema de phonk es este?",
+      "opciones": [
+        "Día Delicia",
+        "Mente Ma",
+        "Luna Bala",
+        "Montagem Hikari"
+      ],
+      "correcta": "Día Delicia",
+      "media_url": "/questions/musica/phonk/dia-delicia.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_phonk_gozalo_049",
+      "tematica": "Música",
+      "subtematica": "Phonk",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué tema de phonk es este?",
+      "opciones": [
+        "Montagem Xonada",
+        "Passo Bem Solto",
+        "Montagem Hikari",
+        "Gózalo"
+      ],
+      "correcta": "Gózalo",
+      "media_url": "/questions/musica/phonk/gozalo.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_phonk_luna_bala_050",
+      "tematica": "Música",
+      "subtematica": "Phonk",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué tema de phonk es este?",
+      "opciones": [
+        "Montagem Tomada",
+        "Mente Ma",
+        "Montagem Ladrão",
+        "Luna Bala"
+      ],
+      "correcta": "Luna Bala",
+      "media_url": "/questions/musica/phonk/luna-bala.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_phonk_mente_ma_051",
+      "tematica": "Música",
+      "subtematica": "Phonk",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué tema de phonk es este?",
+      "opciones": [
+        "Luna Bala",
+        "Montagem Tomada",
+        "Mente Ma",
+        "Gózalo"
+      ],
+      "correcta": "Mente Ma",
+      "media_url": "/questions/musica/phonk/mente-ma.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_phonk_montagem_hikari_052",
+      "tematica": "Música",
+      "subtematica": "Phonk",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué tema de phonk es este?",
+      "opciones": [
+        "Luna Bala",
+        "Montagem Tomada",
+        "Montagem Xonada",
+        "Montagem Hikari"
+      ],
+      "correcta": "Montagem Hikari",
+      "media_url": "/questions/musica/phonk/montagem-hikari.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_phonk_montagem_ladrao_053",
+      "tematica": "Música",
+      "subtematica": "Phonk",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué tema de phonk es este?",
+      "opciones": [
+        "Montagem Tomada",
+        "Montagem Xonada",
+        "Gózalo",
+        "Montagem Ladrão"
+      ],
+      "correcta": "Montagem Ladrão",
+      "media_url": "/questions/musica/phonk/montagem-ladrao.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_phonk_montagem_tomada_054",
+      "tematica": "Música",
+      "subtematica": "Phonk",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué tema de phonk es este?",
+      "opciones": [
+        "Acelerada",
+        "Montagem Xonada",
+        "Luna Bala",
+        "Montagem Tomada"
+      ],
+      "correcta": "Montagem Tomada",
+      "media_url": "/questions/musica/phonk/montagem-tomada.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_phonk_montagem_xonada_055",
+      "tematica": "Música",
+      "subtematica": "Phonk",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué tema de phonk es este?",
+      "opciones": [
+        "Gózalo",
+        "Passo Bem Solto",
+        "Montagem Hikari",
+        "Montagem Xonada"
+      ],
+      "correcta": "Montagem Xonada",
+      "media_url": "/questions/musica/phonk/montagem-xonada.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_phonk_passo_bem_solto_056",
+      "tematica": "Música",
+      "subtematica": "Phonk",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué tema de phonk es este?",
+      "opciones": [
+        "Montagem Xonada",
+        "Montagem Ladrão",
+        "Montagem Tomada",
+        "Passo Bem Solto"
+      ],
+      "correcta": "Passo Bem Solto",
+      "media_url": "/questions/musica/phonk/passo-bem-solto.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_pop_backlight_057",
+      "tematica": "Música",
+      "subtematica": "Pop",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Backlight",
+        "Usseewa",
+        "Shape of You",
+        "Beat It"
+      ],
+      "correcta": "Backlight",
+      "media_url": "/questions/musica/pop/backlight.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_pop_back_to_black_058",
+      "tematica": "Música",
+      "subtematica": "Pop",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Shape of You",
+        "Usseewa",
+        "Back to Black",
+        "Safe and Sound"
+      ],
+      "correcta": "Back to Black",
+      "media_url": "/questions/musica/pop/back-to-black.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_pop_beat_it_059",
+      "tematica": "Música",
+      "subtematica": "Pop",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Backlight",
+        "Back to Black",
+        "Beat It",
+        "Firework"
+      ],
+      "correcta": "Beat It",
+      "media_url": "/questions/musica/pop/beat-it.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_pop_billie_jean_060",
+      "tematica": "Música",
+      "subtematica": "Pop",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Billie Jean",
+        "Safe and Sound",
+        "Shape of You",
+        "Usseewa"
+      ],
+      "correcta": "Billie Jean",
+      "media_url": "/questions/musica/pop/billie-jean.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_pop_firework_061",
+      "tematica": "Música",
+      "subtematica": "Pop",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Backlight",
+        "Back to Black",
+        "Firework",
+        "Billie Jean"
+      ],
+      "correcta": "Firework",
+      "media_url": "/questions/musica/pop/firework.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_pop_safe_and_sound_062",
+      "tematica": "Música",
+      "subtematica": "Pop",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Safe and Sound",
+        "Backlight",
+        "Back to Black",
+        "Shape of You"
+      ],
+      "correcta": "Safe and Sound",
+      "media_url": "/questions/musica/pop/safe-and-sound.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_pop_shape_of_you_063",
+      "tematica": "Música",
+      "subtematica": "Pop",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Safe and Sound",
+        "Back to Black",
+        "Shape of You",
+        "Billie Jean"
+      ],
+      "correcta": "Shape of You",
+      "media_url": "/questions/musica/pop/shape-of-you.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_pop_usseewa_064",
+      "tematica": "Música",
+      "subtematica": "Pop",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Backlight",
+        "Back to Black",
+        "Usseewa",
+        "Billie Jean"
+      ],
+      "correcta": "Usseewa",
+      "media_url": "/questions/musica/pop/usseewa.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_rock_chop_suey_065",
+      "tematica": "Música",
+      "subtematica": "Rock",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "I Was Made for Lovin' You",
+        "Chop Suey!",
+        "Otherside",
+        "Toxicity"
+      ],
+      "correcta": "Chop Suey!",
+      "media_url": "/questions/musica/rock/chop-suey!.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_rock_i_was_made_for_lovin_you_066",
+      "tematica": "Música",
+      "subtematica": "Rock",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "I Was Made for Lovin' You",
+        "Chop Suey!",
+        "Otherside",
+        "Smells Like Teen Spirit"
+      ],
+      "correcta": "I Was Made for Lovin' You",
+      "media_url": "/questions/musica/rock/i-was-made-for-lovin-you.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_rock_otherside_067",
+      "tematica": "Música",
+      "subtematica": "Rock",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Chop Suey!",
+        "I Was Made for Lovin' You",
+        "Smells Like Teen Spirit",
+        "Otherside"
+      ],
+      "correcta": "Otherside",
+      "media_url": "/questions/musica/rock/otherside.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_rock_smells_like_a_teen_spirit_068",
+      "tematica": "Música",
+      "subtematica": "Rock",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "I Was Made for Lovin' You",
+        "Otherside",
+        "Chop Suey!",
+        "Smells Like Teen Spirit"
+      ],
+      "correcta": "Smells Like Teen Spirit",
+      "media_url": "/questions/musica/rock/smells-like-a-teen-spirit.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_rock_toxicity_069",
+      "tematica": "Música",
+      "subtematica": "Rock",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Chop Suey!",
+        "I Was Made for Lovin' You",
+        "Smells Like Teen Spirit",
+        "Toxicity"
+      ],
+      "correcta": "Toxicity",
+      "media_url": "/questions/musica/rock/toxicity.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_clasica_4_seasons_spring_070",
       "tematica": "Música",
       "subtematica": "Clásica",
       "tipo": "Canción / Artista / Álbum",
-      "enunciado": "¿Cuál es el nombre de esta pieza clásica?",
-      "opciones": ["La primavera", "Las cuatro estaciones", "Oda a la alegría", "Für Elise"],
+      "enunciado": "¿Cómo se llama esta pieza clásica?",
+      "opciones": [
+        "Rondo alla Turca",
+        "La primavera",
+        "Für Elise",
+        "El Danubio Azul"
+      ],
       "correcta": "La primavera",
-      "media_url": "/assets/questions/musica/musica-clasica/4-seasons-spring.mp3",
+      "media_url": "/questions/musica/musica-clasica/4-seasons-spring.mp3",
       "media_type": "audio"
     },
     {
-      "id": "musica_clasica_beethoven_002",
+      "id": "musica_clasica_5ta_sinfonia_de_bethoven_071",
       "tematica": "Música",
       "subtematica": "Clásica",
       "tipo": "Canción / Artista / Álbum",
-      "enunciado": "¿Quién compuso esta pieza?",
-      "opciones": ["Ludwig van Beethoven", "Wolfgang Amadeus Mozart", "Johann Sebastian Bach", "Frédéric Chopin"],
-      "correcta": "Ludwig van Beethoven",
-      "media_url": "/assets/questions/musica/musica-clasica/5ta-sinfonía-de-beethoven.mp3",
+      "enunciado": "¿Cómo se llama esta pieza clásica?",
+      "opciones": [
+        "5ta Sinfonía de Beethoven",
+        "La primavera",
+        "Rondo alla Turca",
+        "El Danubio Azul"
+      ],
+      "correcta": "5ta Sinfonía de Beethoven",
+      "media_url": "/questions/musica/musica-clasica/5ta-sinfonía-de-bethoven.mp3",
       "media_type": "audio"
     },
     {
-      "id": "musica_clasica_fur_elise_003",
+      "id": "musica_clasica_fur_elise_072",
       "tematica": "Música",
       "subtematica": "Clásica",
       "tipo": "Canción / Artista / Álbum",
-      "enunciado": "¿Cómo se llama esta pieza de piano?",
-      "opciones": ["Für Elise", "Claro de luna", "Turca muda", "Rondo a capriccio"],
+      "enunciado": "¿Cómo se llama esta pieza clásica?",
+      "opciones": [
+        "La primavera",
+        "El Danubio Azul",
+        "Für Elise",
+        "5ta Sinfonía de Beethoven"
+      ],
       "correcta": "Für Elise",
-      "media_url": "/assets/questions/musica/musica-clasica/fur-elise.mp3",
+      "media_url": "/questions/musica/musica-clasica/fur-elise.mp3",
       "media_type": "audio"
     },
     {
-      "id": "musica_clasica_danubio_004",
+      "id": "musica_clasica_the_blue_danube_073",
       "tematica": "Música",
       "subtematica": "Clásica",
       "tipo": "Canción / Artista / Álbum",
-      "enunciado": "¿Quién compuso 'El Danubio Azul'?",
-      "opciones": ["Johann Strauss II", "Pyotr Ilyich Tchaikovsky", "Johannes Brahms", "Antonín Dvořák"],
-      "correcta": "Johann Strauss II",
-      "media_url": "/assets/questions/musica/musica-clasica/the-blue-danube.mp3",
+      "enunciado": "¿Cómo se llama esta pieza clásica?",
+      "opciones": [
+        "Ländler in D",
+        "El Danubio Azul",
+        "5ta Sinfonía de Beethoven",
+        "Rondo alla Turca"
+      ],
+      "correcta": "El Danubio Azul",
+      "media_url": "/questions/musica/musica-clasica/the-blue-danube.mp3",
       "media_type": "audio"
     },
-
-    /* ==================== MÚSICA - PHONK ==================== */
     {
-      "id": "musica_phonk_acelerada_001",
+      "id": "musica_clasica_lander_in_dur_074",
       "tematica": "Música",
-      "subtematica": "Phonk",
+      "subtematica": "Clásica",
       "tipo": "Canción / Artista / Álbum",
-      "enunciado": "¿Qué género musical se caracteriza por samples de rap de los 90 y bajo distorsionado?",
-      "opciones": ["Phonk", "Reggaeton", "Pop", "Rock"],
-      "correcta": "Phonk",
-      "media_url": "/assets/questions/musica/phonk/acelerada.mp3",
+      "enunciado": "¿Cómo se llama esta pieza clásica?",
+      "opciones": [
+        "5ta Sinfonía de Beethoven",
+        "Rondo alla Turca",
+        "Für Elise",
+        "Ländler in D"
+      ],
+      "correcta": "Ländler in D",
+      "media_url": "/questions/musica/musica-clasica/lander-in-dur.mp3",
       "media_type": "audio"
     },
     {
-      "id": "musica_phonk_dia_delicia_002",
+      "id": "musica_clasica_rondo_alla_turca_075",
       "tematica": "Música",
-      "subtematica": "Phonk",
+      "subtematica": "Clásica",
       "tipo": "Canción / Artista / Álbum",
-      "enunciado": "Identificá este tema de phonk",
-      "opciones": ["Día delicia", "Luna bala", "Montagem ladrão", "Passo bem solto"],
-      "correcta": "Día delicia",
-      "media_url": "/assets/questions/musica/phonk/dia-delicia.mp3",
-      "media_type": "audio"
-    },
-
-    /* ==================== MÚSICA - POP ==================== */
-    {
-      "id": "musica_pop_shape_001",
-      "tematica": "Música",
-      "subtematica": "Pop",
-      "tipo": "Canción / Artista / Álbum",
-      "enunciado": "¿Quién canta 'Shape of You'?",
-      "opciones": ["Ed Sheeran", "Justin Bieber", "Shawn Mendes", "Charlie Puth"],
-      "correcta": "Ed Sheeran",
-      "media_url": "/assets/questions/musica/pop/shape-of-you.mp3",
+      "enunciado": "¿Cómo se llama esta pieza clásica?",
+      "opciones": [
+        "El Danubio Azul",
+        "La primavera",
+        "Rondo alla Turca",
+        "Ländler in D"
+      ],
+      "correcta": "Rondo alla Turca",
+      "media_url": "/questions/musica/musica-clasica/rondo-alla-turca.mp3",
       "media_type": "audio"
     },
     {
-      "id": "musica_pop_billie_002",
-      "tematica": "Música",
-      "subtematica": "Pop",
-      "tipo": "Canción / Artista / Álbum",
-      "enunciado": "¿Quién canta 'Billie Jean'?",
-      "opciones": ["Michael Jackson", "Prince", "Stevie Wonder", "Lionel Richie"],
-      "correcta": "Michael Jackson",
-      "media_url": "/assets/questions/musica/pop/billie-jean.mp3",
-      "media_type": "audio"
-    },
-
-    /* ==================== MÚSICA - REGGAETON ==================== */
-    {
-      "id": "musica_reggaeton_felices_001",
-      "tematica": "Música",
-      "subtematica": "Reggaeton",
-      "tipo": "Canción / Artista / Álbum",
-      "enunciado": "¿Quién canta 'Felices los 4'?",
-      "opciones": ["Maluma", "J Balvin", "Daddy Yankee", "Bad Bunny"],
-      "correcta": "Maluma",
-      "media_url": "/assets/questions/musica/reggaeton/felices-los-4.mp3",
-      "media_type": "audio"
-    },
-
-    /* ==================== FÚTBOL - TEXTO ==================== */
-    {
-      "id": "futbol_jugador_messi_001",
-      "tematica": "Fútbol",
-      "subtematica": "Jugadores",
-      "tipo": "Jugador",
-      "enunciado": "¿Qué apodo tiene Lionel Messi?",
-      "opciones": ["La Pulga", "El Bicho", "El Matador", "El Rey"],
-      "correcta": "La Pulga",
-      "media_url": null,
-      "media_type": null
-    },
-    {
-      "id": "futbol_competicion_mundial_001",
-      "tematica": "Fútbol",
-      "subtematica": "Competiciones",
-      "tipo": "Competición",
-      "enunciado": "¿Con qué frecuencia se juega la Copa Mundial de la FIFA?",
-      "opciones": ["Cada 4 años", "Cada 2 años", "Cada año", "Cada 6 años"],
-      "correcta": "Cada 4 años",
-      "media_url": null,
-      "media_type": null
-    },
-
-    /* ==================== MEMES ==================== */
-    {
-      "id": "meme_coffin_001",
-      "tematica": "Memes",
-      "subtematica": "",
-      "tipo": "Video o audio",
-      "enunciado": "¿Qué meme es este?",
-      "opciones": ["Coffin Dance", "Doge", "Vine Boom", "Nyan Cat"],
-      "correcta": "Coffin Dance",
-      "media_url": "/assets/questions/memes/video-or-image/coffin-dance.gif",
-      "media_type": "video"
-    },
-    {
-      "id": "meme_doge_002",
-      "tematica": "Memes",
-      "subtematica": "",
-      "tipo": "Video o audio",
-      "enunciado": "¿Qué perro es este?",
-      "opciones": ["Doge", "Cheems", "Walter", "Shiba Inu real"],
-      "correcta": "Doge",
-      "media_url": "/assets/questions/memes/video-or-image/doge.png",
+      "id": "anime_jujutsu_kaisen_yuta_okkotsu_076",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Megumi Fushiguro",
+        "Yuta Okkotsu",
+        "Satoru Gojo",
+        "Yuji Itadori"
+      ],
+      "correcta": "Yuta Okkotsu",
+      "media_url": "/questions/anime/jujutsu-kaisen/yuta-okkotsu.jpg",
       "media_type": "image"
     },
     {
-      "id": "meme_vine_boom_003",
-      "tematica": "Memes",
-      "subtematica": "",
-      "tipo": "Video o audio",
-      "enunciado": "¿Qué sonido es este?",
-      "opciones": ["Vine Boom", "Bruh", "Epic Sax Guy", "Rickroll"],
-      "correcta": "Vine Boom",
-      "media_url": "/assets/questions/memes/video-or-image/vine-boom.gif",
-      "media_type": "video"
+      "id": "musica_musica_clasica_habanera_de_carmen_077",
+      "tematica": "Música",
+      "subtematica": "Clásica",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Cómo se llama esta pieza clásica?",
+      "opciones": [
+        "La primavera",
+        "Habanera de Carmen",
+        "El Danubio Azul",
+        "Für Elise"
+      ],
+      "correcta": "Habanera de Carmen",
+      "media_url": "/questions/musica/musica-clasica/carmen-habanera.mp3",
+      "media_type": "audio"
     }
   ]
 }
