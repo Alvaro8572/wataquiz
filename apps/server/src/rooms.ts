@@ -414,6 +414,65 @@ export function leaveRoom(sessionId: SessionId): LeaveRoomResult | null {
 }
 
 /* ------------------------------------------------------------------ */
+/*  Revancha: quedan solo los jugadores que aceptaron                 */
+/* ------------------------------------------------------------------ */
+
+export interface ResolveRematchResult {
+  room: Room;
+  players: RoomPlayer[];
+  hostId: SessionId;
+  enoughPlayers: boolean;
+}
+
+export function resolveRematch(
+  roomId: RoomId,
+  readySessionIds: SessionId[]
+): ResolveRematchResult | null {
+  const memory = rooms.get(roomId);
+  if (!memory) return null;
+
+  const ready = new Set(readySessionIds);
+  for (const sessionId of Array.from(memory.players.keys())) {
+    if (!ready.has(sessionId)) {
+      memory.players.delete(sessionId);
+    }
+  }
+
+  memory.scores.clear();
+  memory.gameState = null;
+
+  let remaining = Array.from(memory.players.values());
+  if (remaining.length === 0) {
+    memory.room.status = "closed";
+    rooms.delete(roomId);
+    return null;
+  }
+
+  // Si el host no vuelve, se elige un host al azar entre los que quedan.
+  if (!memory.players.has(memory.room.host_id)) {
+    const newHost = remaining[Math.floor(Math.random() * remaining.length)];
+    memory.room.host_id = newHost.session_id;
+    memory.players.forEach((p) => {
+      p.is_host = p.session_id === newHost.session_id;
+    });
+  } else {
+    memory.players.forEach((p) => {
+      p.is_host = p.session_id === memory.room.host_id;
+    });
+  }
+
+  memory.room.status = "lobby";
+  remaining = Array.from(memory.players.values());
+
+  return {
+    room: memory.room,
+    players: remaining,
+    hostId: memory.room.host_id,
+    enoughPlayers: remaining.length >= 3,
+  };
+}
+
+/* ------------------------------------------------------------------ */
 /*  Actualizar configuración                                          */
 /* ------------------------------------------------------------------ */
 

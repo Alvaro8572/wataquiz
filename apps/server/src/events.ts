@@ -19,6 +19,7 @@ import {
   getPublicRooms,
   saveScore,
   getLeaderboard,
+  resolveRematch,
   rooms,
 } from "./rooms";
 import { supabase } from "./supabase";
@@ -106,6 +107,7 @@ function handlePlayerExit(socket: Socket): void {
   // Si la sala quedó vacía y se cerró, no debe quedar ningún timer vivo.
   if (result.remaining.length === 0) {
     clearRoomTimer(result.roomId);
+    clearRematchState(result.roomId);
   }
 
   io.to(roomId).emit("room:playerLeft", {
@@ -114,6 +116,24 @@ function handlePlayerExit(socket: Socket): void {
     host_id: result.hostId,
     new_host_id: result.newHostId,
   });
+
+  const rematch = rematchStates.get(roomId);
+  if (rematch && result.remaining.length > 0) {
+    rematch.ready.delete(sessionId);
+    if (rematch.ready.size === 0) {
+      // Si se fue el último que había pedido revancha, se cancela el conteo.
+      clearRematchState(roomId);
+      io.to(roomId).emit("game:rematchUpdate", {
+        ready_ids: [],
+        ready_count: 0,
+        total: result.remaining.length,
+        ends_at: null,
+        duration_ms: REMATCH_WINDOW_MS,
+      });
+    } else {
+      broadcastRematchUpdate(roomId, result.remaining.length, rematch);
+    }
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -126,8 +146,101 @@ const ROULETTE_SUBTEMATICA_MS = 1200;
 const REVEAL_MS = 2600;
 const QUESTION_MS = 15000;
 const LEADERBOARD_MS = 5000;
+const ROULETTE_RESULT_HOLD_MS = 3000;
+const REMATCH_WINDOW_MS = 15000;
 // Minijuegos con flujo completo en el servidor; el resto se saltea hasta implementarse.
 const IMPLEMENTED_MINIGAMES = new Set<string>(["preguntas"]);
+
+interface RematchState {
+  ready: Set<string>;
+  timer: NodeJS.Timeout;
+  endsAt: number;
+}
+const rematchStates = new Map<string, RematchState>();
+
+function clearRematchState(roomId: string): void {
+  const state = rematchStates.get(roomId);
+  if (!state) return;
+  clearTimeout(state.timer);
+  rematchStates.delete(roomId);
+}
+
+function broadcastRematchUpdate(
+  roomId: string,
+  total: number,
+  state: RematchState
+): void {
+  const memory = getRoom(roomId);
+  const playerIds = memory
+    ? new Set(memory.players.keys())
+    : new Set<string>();
+  const readyIds = Array.from(state.ready).filter(
+    (id) => playerIds.size === 0 || playerIds.has(id)
+  );
+  io.to(roomId).emit("game:rematchUpdate", {
+    ready_ids: readyIds,
+    ready_count: readyIds.length,
+    total: memory ? memory.players.size : total,
+    ends_at: state.endsAt,
+    duration_ms: REMATCH_WINDOW_MS,
+  });
+}
+
+async function resolveRematchVote(roomId: string): Promise<void> {
+  const state = rematchStates.get(roomId);
+  if (!state) return;
+  clearTimeout(state.timer);
+  rematchStates.delete(roomId);
+
+  const memory = getRoom(roomId);
+  if (!memory) return;
+  const readyIds = Array.from(state.ready).filter((id) =>
+    memory.players.has(id)
+  );
+  if (readyIds.length === 0) return;
+
+  const resolved = resolveRematch(roomId, readyIds);
+  if (!resolved) return;
+
+  // Sacar de la sala a los que no aceptaron la revancha.
+  const sockets = await io.in(roomId).fetchSockets();
+  for (const sock of sockets) {
+    const sid = (sock.data as any)?.sessionId as string | undefined;
+    if (!sid || !readyIds.includes(sid)) {
+      sock.leave(roomId);
+      try {
+        delete (sock.data as any).roomId;
+        delete (sock.data as any).sessionId;
+      } catch {
+        /* ignore */
+      }
+      sock.emit("game:rematchClosed", {});
+    }
+  }
+
+  if (!getRoom(roomId)) return;
+
+  if (resolved.enoughPlayers) {
+    const started = startCountdown(roomId);
+    const gameState = started ? startGame(roomId) : null;
+    if (gameState) {
+      io.to(roomId).emit("game:minigameStart", {
+        minigame: gameState.current_minigame,
+        round: gameState.current_round,
+        turnOrder: gameState.turn_order,
+      });
+      if (gameState.current_minigame === "preguntas") {
+        startPreguntasGame(roomId);
+      }
+    }
+  } else {
+    io.to(roomId).emit("game:rematchLobby", {
+      room: resolved.room,
+      players: resolved.players,
+      host_id: resolved.hostId,
+    });
+  }
+}
 
 // Un único timer activo por sala: nunca se solapan etapas del minijuego.
 const roomTimers = new Map<string, NodeJS.Timeout>();
@@ -200,6 +313,8 @@ async function advanceAfterLeaderboard(roomId: string): Promise<void> {
     }
   }
 
+  clearRematchState(roomId);
+
   if (next === "preguntas") {
     clearRoomTimer(roomId);
     gameState.current_minigame = "preguntas";
@@ -221,7 +336,16 @@ async function advanceAfterLeaderboard(roomId: string): Promise<void> {
   gameState.phase = "ended";
   const players = await getLeaderboard(roomId);
   if (!getRoom(roomId)) return;
-  io.to(roomId).emit("game:end", { players });
+  io.to(roomId).emit("game:end", {
+    players,
+    rematch: {
+      ready_ids: [],
+      ready_count: 0,
+      total: memory.players.size,
+      ends_at: null,
+      duration_ms: REMATCH_WINDOW_MS,
+    },
+  });
 }
 
 async function endPreguntas(roomId: string): Promise<void> {
@@ -342,7 +466,10 @@ function startRoulette(roomId: string): void {
   const selectedTematica = selection.tematica;
   const selectedSubtematica = selection.subtematica;
 
-  setRoomTimer(roomId, ROULETTE_TEMATICA_MS, () => {
+  setRoomTimer(
+    roomId,
+    ROULETTE_TEMATICA_MS + ROULETTE_RESULT_HOLD_MS,
+    () => {
     const afterTematica = getPreguntasContext(roomId);
     if (!afterTematica) return;
     const p = afterTematica.payload;
@@ -371,10 +498,15 @@ function startRoulette(roomId: string): void {
       tematica: selectedTematica,
     });
 
-    setRoomTimer(roomId, ROULETTE_SUBTEMATICA_MS, () => {
-      emitQuestion(roomId);
-    });
-  });
+    setRoomTimer(
+      roomId,
+      ROULETTE_SUBTEMATICA_MS + ROULETTE_RESULT_HOLD_MS,
+      () => {
+        emitQuestion(roomId);
+      }
+    );
+  }
+  );
 }
 
 async function resolveTurn(
@@ -649,6 +781,55 @@ io.on("connection", (socket) => {
         seconds--;
       }, 1000);
 
+      callback({ ok: true });
+    } catch (err: any) {
+      callback({ error: err.message });
+    }
+  });
+
+  /* ------------------------------------------------------------------ */
+  /*  Revancha al terminar la partida                                   */
+  /* ------------------------------------------------------------------ */
+
+  socket.on("game:rematch", async (data, callback) => {
+    try {
+      const roomId = getSocketRoom(socket);
+      const sessionId = (socket.data as any).sessionId as string | undefined;
+      if (!roomId || !sessionId) {
+        callback({ error: "No estás en una sala" });
+        return;
+      }
+
+      const memory = getRoom(roomId);
+      if (!memory) {
+        callback({ error: "La sala ya no existe" });
+        return;
+      }
+      if (memory.room.status !== "finished") {
+        callback({ error: "La partida todavía no terminó" });
+        return;
+      }
+      if (!memory.players.has(sessionId)) {
+        callback({ error: "No estás en la sala" });
+        return;
+      }
+
+      let state = rematchStates.get(roomId);
+      if (!state) {
+        const endsAt = Date.now() + REMATCH_WINDOW_MS;
+        const newState: RematchState = {
+          ready: new Set(),
+          endsAt,
+          timer: setTimeout(() => {
+            void resolveRematchVote(roomId);
+          }, REMATCH_WINDOW_MS),
+        };
+        state = newState;
+        rematchStates.set(roomId, state);
+      }
+
+      state.ready.add(sessionId);
+      broadcastRematchUpdate(roomId, memory.players.size, state);
       callback({ ok: true });
     } catch (err: any) {
       callback({ error: err.message });

@@ -150,6 +150,7 @@ export interface ClientToServerEvents {
   "game:answer": (data: any, callback: (res: any) => void) => void;
   "game:vote": (data: any, callback: (res: any) => void) => void;
   "player:reconnect": (data: any, callback: (res: any) => void) => void;
+  "game:rematch": (data: any, callback: (res: any) => void) => void;
   "get:publicRooms": (callback: (res: any) => void) => void;
 }
 
@@ -172,6 +173,9 @@ export interface ServerToClientEvents {
   "game:tiebreak": (data: any) => void;
   "game:end": (data: any) => void;
   "player:reconnected": (data: any) => void;
+  "game:rematchUpdate": (data: any) => void;
+  "game:rematchLobby": (data: any) => void;
+  "game:rematchClosed": (data: any) => void;
   error: (data: any) => void;
 }
 
