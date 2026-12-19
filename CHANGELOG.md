@@ -3,6 +3,14 @@
 Todos los cambios notables de WATAQUIZ se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el versionado sigue [SemVer](https://semver.org/lang/es/) (`MAJOR.MINOR.PATCH`).
 
+## [0.4.0] - 2026-12-19
+
+### Commits
+
+- feat: add rematch flow, winner confetti and 3s roulette result hold
+- chore: sync MHA and football trophies assets into question bank
+- chore: sync inventory with new My Hero Academia assets
+
 ## [0.3.5] - 2026-12-19
 
 ### Commits
