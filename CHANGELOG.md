@@ -3,6 +3,15 @@
 Todos los cambios notables de WATAQUIZ se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el versionado sigue [SemVer](https://semver.org/lang/es/) (`MAJOR.MINOR.PATCH`).
 
+## [0.11.0] - 2026-12-19
+
+### Commits
+
+- docs: record Respuestas locas design and verification
+- feat(client): add Respuestas locas game screen
+- feat(server): implement Respuestas locas minigame flow
+- feat(assets): add new music and Demon Slayer questions plus Respuestas locas prompts
+
 ## [0.10.0] - 2026-12-19
 
 ### Commits
