@@ -185,7 +185,8 @@ const QUESTION_MS = 15000;
 const LEADERBOARD_MS = 5000;
 const ROULETTE_RESULT_HOLD_MS = 3000;
 const REMATCH_WINDOW_MS = 15000;
-// Papa caliente timings (60s per turn, reset on each new potato)
+// Papa caliente timings: one shared 30s round clock; it never resets on
+// passes/explosions and only restarts when it reaches 0 (or a new round starts).
 const PAPA_QUESTION_MS = PAPA_CALIENTE_CONFIG.timerSeconds * 1000;
 const PAPA_ROUND_START_DELAY_MS = 900;
 const PAPA_TURN_REVEAL_MS = 1600;
@@ -982,6 +983,27 @@ function askPapaQuestion(roomId: string): void {
     holderId = fallback;
   }
 
+  const now = Date.now();
+  let deadlineMs = payload.timerEndsAt
+    ? Date.parse(payload.timerEndsAt)
+    : NaN;
+  if (!Number.isFinite(deadlineMs)) {
+    deadlineMs = now + PAPA_QUESTION_MS;
+    payload.timerEndsAt = new Date(deadlineMs).toISOString();
+    gameState.timer_ends_at = payload.timerEndsAt;
+  } else if (deadlineMs <= now) {
+    // The shared clock already reached 0 during the reveal delay:
+    // eliminate the current holder as a timeout and restart the clock.
+    if (payload.currentQuestion) {
+      payload.phase = "question";
+      void resolvePapaAnswer(roomId, { answer: "", timedOut: true });
+      return;
+    }
+    deadlineMs = now + PAPA_QUESTION_MS;
+    payload.timerEndsAt = new Date(deadlineMs).toISOString();
+    gameState.timer_ends_at = payload.timerEndsAt;
+  }
+
   const used = payload.usedQuestionIds ?? new Set<string>();
   payload.usedQuestionIds = used;
   const selection = pickRouletteSelection(getPapaBank(), used);
@@ -993,26 +1015,26 @@ function askPapaQuestion(roomId: string): void {
 
   payload.phase = "question";
   payload.currentQuestion = question;
-  payload.questionStartedAt = Date.now();
-  payload.timerEndsAt = new Date(
-    payload.questionStartedAt + PAPA_QUESTION_MS
-  ).toISOString();
+  payload.questionStartedAt = now;
   gameState.timer_ends_at = payload.timerEndsAt;
   void persistGameState(roomId);
 
+  const remainingMs = Math.max(1, deadlineMs - now);
   io.to(roomId).emit(
     "game:question",
-    buildPapaQuestionEvent(question, holderId, payload.round, PAPA_QUESTION_MS)
+    buildPapaQuestionEvent(question, holderId, payload.round, remainingMs)
   );
 
   const questionId = question.id;
-  setRoomTimer(roomId, PAPA_QUESTION_MS, () => {
+  const deadlineIso = payload.timerEndsAt;
+  setRoomTimer(roomId, remainingMs, () => {
     const timeoutCtx = getPapaContext(roomId);
     if (!timeoutCtx) return;
     const timeoutPayload = timeoutCtx.payload;
     if (timeoutPayload.phase !== "question") return;
     if (!timeoutPayload.currentQuestion) return;
     if (timeoutPayload.currentQuestion.id !== questionId) return;
+    if (timeoutPayload.timerEndsAt !== deadlineIso) return;
     void resolvePapaAnswer(roomId, { answer: "", timedOut: true });
   });
 }
@@ -1048,8 +1070,13 @@ async function resolvePapaAnswer(
   const correct = answer.length > 0 && answer === question.correcta;
 
   payload.phase = "reveal";
-  payload.timerEndsAt = undefined;
-  gameState.timer_ends_at = undefined;
+  if (timedOut) {
+    // The shared clock reached 0: only then it restarts for the next turn.
+    payload.timerEndsAt = new Date(
+      Date.now() + PAPA_QUESTION_MS
+    ).toISOString();
+  }
+  gameState.timer_ends_at = payload.timerEndsAt;
 
   const awarded = new Map<string, number>();
   let exploded = false;
@@ -1091,6 +1118,9 @@ async function resolvePapaAnswer(
     ([session_id, points]) => ({ session_id, points })
   );
 
+  const revealTimerMs = payload.timerEndsAt
+    ? Math.max(0, Date.parse(payload.timerEndsAt) - Date.now())
+    : 0;
   const revealEvent = {
     correcta: question.correcta,
     explicacion: "",
@@ -1107,6 +1137,7 @@ async function resolvePapaAnswer(
     roundOver,
     aliveIds,
     awarded: awardedList,
+    timer_ms: revealTimerMs,
   };
   papaRevealByRoom.set(roomId, {
     event: revealEvent,

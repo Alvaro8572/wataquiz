@@ -13,7 +13,7 @@ Al desplegar el Blueprint, Render pide `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_K
 - Infra: Render + Supabase + CI básico + ping anti-sueño.
 - Salas + Lobby (código 6 alfanuméricos, toggle público/privado, 3–10 jugadores, nickname sin espacios 12 chars case-insensitive, avatar de 8 fotos).
 - Preguntas (contrarreloj, 15s, ruleta temática→subtemática, 4 opciones, bonus velocidad).
-- Papa caliente (último en pie +5, agotamiento 60s → eliminado el de la papa, nueva papa si quedan ≥2).
+- Papa caliente (último en pie +5, cronómetro general de 30s → al llegar a 0 se elimina el de la papa y se reinicia; nueva papa si quedan ≥2).
 - Leaderboard acumulado tras cada minigame.
 - Muerte súbita (solo empate final, eliminación uno a uno).
 

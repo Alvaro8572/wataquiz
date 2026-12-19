@@ -55,7 +55,7 @@ const MINIGAMES = [
     icon: "🥔",
     name: "Papa caliente",
     tag: "Siempre la última",
-    text: "Quien tiene la papa responde; si acierta se la pasa al siguiente y si falla explota y queda fuera de la ronda. La ronda dura 60 s.",
+    text: "Quien tiene la papa responde; si acierta se la pasa al siguiente y si falla explota y queda fuera de la ronda. El cronómetro general de la ronda dura 30 s y no se reinicia al pasar la papa.",
     score: "Último en pie: +5 pts",
   },
 ];

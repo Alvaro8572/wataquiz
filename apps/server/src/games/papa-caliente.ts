@@ -13,7 +13,7 @@ export interface PapaCalientePayload {
   currentHolderIndex: number;
   // Jugadores eliminados de esta ronda
   eliminated: Set<string>;
-  // Cronómetro del turno actual (60s, se reinicia en cada papa nueva)
+  // Cronómetro conjunto de la ronda (30s compartidos; solo se reinicia al llegar a 0 o en nueva ronda)
   timerEndsAt?: string;
   // Ronda actual
   round: number;
@@ -145,7 +145,7 @@ export function onTimerExpired(
 /* ------------------------------------------------------------------ */
 
 export const PAPA_CALIENTE_CONFIG = {
-  timerSeconds: 60,
+  timerSeconds: 30,
   winnerPoints: 5,
   // F1 rules decision: explosion bonus was removed; only the round winner scores.
   explosionPoints: 0,

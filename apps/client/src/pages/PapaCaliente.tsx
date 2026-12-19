@@ -4,7 +4,7 @@ import { getSocket } from "../lib/socket";
 import { avatarUrl } from "../lib/avatars";
 
 const OPTION_KEYS = ["A", "B", "C", "D"];
-const DEFAULT_TURN_MS = 60000;
+const DEFAULT_TURN_MS = 30000;
 
 type PapaQuestionEvent = {
   id: string;
@@ -37,6 +37,7 @@ type PapaRevealEvent = {
   roundOver?: boolean;
   aliveIds?: string[];
   awarded?: Array<{ session_id: string; points: number }>;
+  timer_ms?: number;
 };
 
 type PapaRoundStartEvent = {
@@ -77,8 +78,8 @@ export function PapaCalienteGame() {
   const [reveal, setReveal] = useState<PapaRevealEvent | null>(null);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [answerLocked, setAnswerLocked] = useState(false);
-  const [timer, setTimer] = useState(60);
-  const [totalTimer, setTotalTimer] = useState(60);
+  const [timer, setTimer] = useState(30);
+  const [totalTimer, setTotalTimer] = useState(30);
   const [mediaError, setMediaError] = useState(false);
   const mediaRef = useRef<HTMLMediaElement | null>(null);
 
@@ -94,8 +95,8 @@ export function PapaCalienteGame() {
       setSelectedAnswer(null);
       setAnswerLocked(false);
       setMediaError(false);
-      setTimer(60);
-      setTotalTimer(60);
+      setTimer(30);
+      setTotalTimer(30);
     };
 
     const onRoundStart = (data: PapaRoundStartEvent) => {
@@ -155,12 +156,16 @@ export function PapaCalienteGame() {
       setAnswerLocked(false);
       setMediaError(false);
       setTimer(secs);
-      setTotalTimer(secs);
+      setTotalTimer(Math.ceil(DEFAULT_TURN_MS / 1000));
     };
 
     const onReveal = (data: PapaRevealEvent) => {
       setReveal(data);
       setAnswerLocked(true);
+      if (typeof data.timer_ms === "number") {
+        setTimer(Math.max(0, Math.ceil(data.timer_ms / 1000)));
+        setTotalTimer(Math.ceil(DEFAULT_TURN_MS / 1000));
+      }
       if (Array.isArray(data.aliveIds)) {
         setAliveIds(data.aliveIds);
         setEliminatedIds((prev) => {
@@ -221,9 +226,10 @@ export function PapaCalienteGame() {
     setRingRotation(desired);
   }, [holderId, order]);
 
-  // Visual countdown; the server owns the authoritative 60s timeout.
+  // Visual countdown for the shared 30s round clock. It keeps running across
+  // passes/explosions; the server owns the authoritative timeout.
   useEffect(() => {
-    if (!question || reveal) return;
+    if (!question || reveal?.roundOver) return;
     const id = window.setInterval(() => {
       setTimer((current) => (current <= 1 ? 0 : current - 1));
     }, 1000);
@@ -241,8 +247,8 @@ export function PapaCalienteGame() {
 
   const sessionId = session?.id ?? null;
   const isHolder = Boolean(sessionId && holderId === sessionId);
-  const showReveal = Boolean(reveal);
   const inQuestionView = Boolean(question) && !reveal;
+  const timerVisible = Boolean(question) && !reveal?.roundOver;
   const isLow = timer <= 10;
   const pct = Math.max(0, Math.min(100, (timer / Math.max(1, totalTimer)) * 100));
 
@@ -340,7 +346,7 @@ export function PapaCalienteGame() {
           </span>
           <div className="timer-wrap">
             <span className={`timer-value${isLow ? " low" : ""}`}>
-              {showReveal ? "--" : `${timer}s`}
+              {timerVisible ? `${timer}s` : "--"}
             </span>
           </div>
         </div>
@@ -349,7 +355,7 @@ export function PapaCalienteGame() {
       <div className="timer-bar">
         <div
           className={`timer-fill${isLow ? " low" : ""}`}
-          style={{ width: `${showReveal ? 0 : pct}%` }}
+          style={{ width: `${timerVisible ? pct : 0}%` }}
         />
       </div>
 
