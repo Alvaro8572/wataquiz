@@ -1,7 +1,7 @@
 {
   "name": "wataquiz",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "WATAQUIZ - juego multijugador de minijuegos de preguntas",
   "scripts": {
     "dev": "pnpm -r --parallel --filter @wataquiz/client --filter @wataquiz/server run dev",
