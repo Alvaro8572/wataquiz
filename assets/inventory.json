@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "updated": "2026-12-19",
-  "totalFiles": 174,
+  "totalFiles": 183,
   "categories": {
     "audio_menu": {
       "path": "assets/audio/",
@@ -114,6 +114,15 @@
         "Más audios de 5s para todas las subcategorías"
       ],
       "estado": "pendiente"
+    },
+    "roblox": {
+      "path": "assets/questions/roblox/",
+      "count": 9,
+      "desglose": {
+        "roblox-games": 9
+      },
+      "description": "Imágenes para reconocer juegos de Roblox (roblox-games)",
+      "estado": "ok"
     }
   },
   "placeholders": {

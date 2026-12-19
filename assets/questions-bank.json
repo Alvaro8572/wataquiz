@@ -1,7 +1,7 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "generated": "2026-12-19",
-  "total": 344,
+  "total": 363,
   "questions": [
     {
       "id": "geografia_europa_alemania_001",
@@ -5506,6 +5506,310 @@
       "correcta": "Shinobu Kocho",
       "media_url": "/questions/anime/demon-slayer/shinobu.jpg",
       "media_type": "image"
+    },
+    {
+      "id": "roblox_reconocer_99_noches_en_el_bosque_001",
+      "tematica": "Roblox",
+      "subtematica": "Reconocer el juego",
+      "tipo": "Reconocer juego",
+      "enunciado": "¿Qué juego de Roblox es este?",
+      "opciones": [
+        "Brookhaven RP",
+        "99 Nights in the Forest",
+        "Grow a Garden",
+        "Rivals"
+      ],
+      "correcta": "99 Nights in the Forest",
+      "media_url": "/questions/roblox/roblox-games/99-noches-en-el-bosque.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "roblox_reconocer_brookhaven_002",
+      "tematica": "Roblox",
+      "subtematica": "Reconocer el juego",
+      "tipo": "Reconocer juego",
+      "enunciado": "¿Qué juego de Roblox es este?",
+      "opciones": [
+        "Build a Boat for Treasure",
+        "Brookhaven RP",
+        "Murder Mystery 2",
+        "Steal a Brainrot"
+      ],
+      "correcta": "Brookhaven RP",
+      "media_url": "/questions/roblox/roblox-games/brookhaven.png",
+      "media_type": "image"
+    },
+    {
+      "id": "roblox_reconocer_construye_un_barco_para_el_tesoro_003",
+      "tematica": "Roblox",
+      "subtematica": "Reconocer el juego",
+      "tipo": "Reconocer juego",
+      "enunciado": "¿Qué juego de Roblox es este?",
+      "opciones": [
+        "FPS AirDrop Arena",
+        "Build a Boat for Treasure",
+        "Dead Rails",
+        "99 Nights in the Forest"
+      ],
+      "correcta": "Build a Boat for Treasure",
+      "media_url": "/questions/roblox/roblox-games/construye-un-barco-para-el-tesoro.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "roblox_reconocer_fps_lanzamiento_004",
+      "tematica": "Roblox",
+      "subtematica": "Reconocer el juego",
+      "tipo": "Reconocer juego",
+      "enunciado": "¿Qué juego de Roblox es este?",
+      "opciones": [
+        "Grow a Garden",
+        "FPS AirDrop Arena",
+        "Rivals",
+        "Brookhaven RP"
+      ],
+      "correcta": "FPS AirDrop Arena",
+      "media_url": "/questions/roblox/roblox-games/fps-lanzamiento.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "roblox_reconocer_grow_a_garden_005",
+      "tematica": "Roblox",
+      "subtematica": "Reconocer el juego",
+      "tipo": "Reconocer juego",
+      "enunciado": "¿Qué juego de Roblox es este?",
+      "opciones": [
+        "Murder Mystery 2",
+        "Grow a Garden",
+        "Steal a Brainrot",
+        "Build a Boat for Treasure"
+      ],
+      "correcta": "Grow a Garden",
+      "media_url": "/questions/roblox/roblox-games/grow-a-garden.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "roblox_reconocer_murder_mystery_006",
+      "tematica": "Roblox",
+      "subtematica": "Reconocer el juego",
+      "tipo": "Reconocer juego",
+      "enunciado": "¿Qué juego de Roblox es este?",
+      "opciones": [
+        "Dead Rails",
+        "Murder Mystery 2",
+        "99 Nights in the Forest",
+        "FPS AirDrop Arena"
+      ],
+      "correcta": "Murder Mystery 2",
+      "media_url": "/questions/roblox/roblox-games/murder-mystery.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "roblox_reconocer_rieles_muertos_007",
+      "tematica": "Roblox",
+      "subtematica": "Reconocer el juego",
+      "tipo": "Reconocer juego",
+      "enunciado": "¿Qué juego de Roblox es este?",
+      "opciones": [
+        "Rivals",
+        "Dead Rails",
+        "Brookhaven RP",
+        "Grow a Garden"
+      ],
+      "correcta": "Dead Rails",
+      "media_url": "/questions/roblox/roblox-games/rieles-muertos.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "roblox_reconocer_rivals_008",
+      "tematica": "Roblox",
+      "subtematica": "Reconocer el juego",
+      "tipo": "Reconocer juego",
+      "enunciado": "¿Qué juego de Roblox es este?",
+      "opciones": [
+        "Steal a Brainrot",
+        "Rivals",
+        "Build a Boat for Treasure",
+        "Murder Mystery 2"
+      ],
+      "correcta": "Rivals",
+      "media_url": "/questions/roblox/roblox-games/rivals.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "roblox_reconocer_steal_a_brainrot_009",
+      "tematica": "Roblox",
+      "subtematica": "Reconocer el juego",
+      "tipo": "Reconocer juego",
+      "enunciado": "¿Qué juego de Roblox es este?",
+      "opciones": [
+        "99 Nights in the Forest",
+        "Steal a Brainrot",
+        "FPS AirDrop Arena",
+        "Dead Rails"
+      ],
+      "correcta": "Steal a Brainrot",
+      "media_url": "/questions/roblox/roblox-games/steal-a-brainrot.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "roblox_general_001",
+      "tematica": "Roblox",
+      "subtematica": "Preguntas generales",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿En qué año se lanzó Roblox?",
+      "opciones": [
+        "2004",
+        "2006",
+        "2008",
+        "2010"
+      ],
+      "correcta": "2006",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "roblox_general_002",
+      "tematica": "Roblox",
+      "subtematica": "Preguntas generales",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cómo se llama la moneda virtual de Roblox?",
+      "opciones": [
+        "Tix",
+        "Coins",
+        "Robux",
+        "Gems"
+      ],
+      "correcta": "Robux",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "roblox_general_003",
+      "tematica": "Roblox",
+      "subtematica": "Preguntas generales",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué empresa desarrolló Roblox?",
+      "opciones": [
+        "Valve",
+        "Mojang",
+        "Roblox Corporation",
+        "Epic Games"
+      ],
+      "correcta": "Roblox Corporation",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "roblox_general_004",
+      "tematica": "Roblox",
+      "subtematica": "Preguntas generales",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué herramienta se usa para crear experiencias en Roblox?",
+      "opciones": [
+        "Roblox Studio",
+        "Unity",
+        "Blender",
+        "Game Maker"
+      ],
+      "correcta": "Roblox Studio",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "roblox_general_005",
+      "tematica": "Roblox",
+      "subtematica": "Preguntas generales",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿De qué dos palabras proviene el nombre «Roblox»?",
+      "opciones": [
+        "Robots y bloques",
+        "Robot y caja",
+        "Robo y bloques",
+        "Rock y blocks"
+      ],
+      "correcta": "Robots y bloques",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "roblox_general_006",
+      "tematica": "Roblox",
+      "subtematica": "Preguntas generales",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué moneda virtual dejó de usarse en 2016?",
+      "opciones": [
+        "Tickets (Tix)",
+        "Robux",
+        "Coins",
+        "Tokens"
+      ],
+      "correcta": "Tickets (Tix)",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "roblox_general_007",
+      "tematica": "Roblox",
+      "subtematica": "Preguntas generales",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cómo se llama la suscripción de pago de Roblox?",
+      "opciones": [
+        "Roblox Plus",
+        "Roblox Premium",
+        "Roblox Pro",
+        "Roblox Pass"
+      ],
+      "correcta": "Roblox Premium",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "roblox_general_008",
+      "tematica": "Roblox",
+      "subtematica": "Preguntas generales",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cómo llama Roblox oficialmente a sus juegos?",
+      "opciones": [
+        "Mapas",
+        "Mundos",
+        "Experiencias",
+        "Servidores"
+      ],
+      "correcta": "Experiencias",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "roblox_general_009",
+      "tematica": "Roblox",
+      "subtematica": "Preguntas generales",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué es un «obby» en Roblox?",
+      "opciones": [
+        "Un juego de disparos",
+        "Un mapa de saltos y obstáculos",
+        "Una tienda de avatares",
+        "Un chat de voz"
+      ],
+      "correcta": "Un mapa de saltos y obstáculos",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "roblox_general_010",
+      "tematica": "Roblox",
+      "subtematica": "Preguntas generales",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué significa «RDC» en la comunidad de Roblox?",
+      "opciones": [
+        "Roblox Developers Conference",
+        "Roblox Daily Challenge",
+        "Real Design Contest",
+        "Roblox Duels Championship"
+      ],
+      "correcta": "Roblox Developers Conference",
+      "media_url": "",
+      "media_type": "text"
     }
   ]
 }
