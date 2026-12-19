@@ -880,6 +880,7 @@ export interface LeaveRoomResult {
   remaining: RoomPlayer[];
   hostId: SessionId | null;
   newHostId: SessionId | null;
+  comboActiveLeft: boolean;
 }
 
 /** Quita al jugador del estado de partida en curso sin romper turnos/índices. */
@@ -892,6 +893,23 @@ function removeFromGameState(gameState: GameState, sessionId: SessionId): void {
 
   const payload = gameState.payload_json as any;
   if (!payload || typeof payload !== "object") return;
+
+  // ComboStreak: hay una entrada por ronda en roundOrder; el índice actual
+  // debe seguir apuntando a la misma ronda pendiente tras filtrar al que sale.
+  if (Array.isArray(payload.roundOrder)) {
+    const roundIndex = Number.isFinite(payload.roundIndex)
+      ? Math.max(0, Math.floor(payload.roundIndex))
+      : 0;
+    let removedBefore = 0;
+    for (let i = 0; i < roundIndex && i < payload.roundOrder.length; i++) {
+      if (payload.roundOrder[i] === sessionId) removedBefore++;
+    }
+    payload.roundOrder = payload.roundOrder.filter(
+      (id: unknown) => id !== sessionId
+    );
+    payload.roundIndex = Math.max(0, roundIndex - removedBefore);
+    payload.totalRounds = payload.roundOrder.length;
+  }
 
   // Preguntas: índice del jugador activo dentro de turn_order
   if (typeof payload.currentPlayerIndex === "number") {
@@ -938,6 +956,10 @@ function removeFromGameState(gameState: GameState, sessionId: SessionId): void {
 export function leaveRoom(sessionId: SessionId): LeaveRoomResult | null {
   for (const [roomId, memory] of rooms.entries()) {
     if (!memory.players.has(sessionId)) continue;
+
+    const comboActiveLeft =
+      memory.gameState?.current_minigame === "combostreak" &&
+      (memory.gameState.payload_json as any)?.activePlayerId === sessionId;
 
     memory.players.delete(sessionId);
     // Limpiar puntajes del jugador que se fue
@@ -998,6 +1020,7 @@ export function leaveRoom(sessionId: SessionId): LeaveRoomResult | null {
         remaining: [],
         hostId: null,
         newHostId: null,
+        comboActiveLeft,
       };
     }
 
@@ -1046,6 +1069,7 @@ export function leaveRoom(sessionId: SessionId): LeaveRoomResult | null {
       remaining,
       hostId: memory.room.host_id,
       newHostId,
+      comboActiveLeft,
     };
   }
 

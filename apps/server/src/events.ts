@@ -48,6 +48,17 @@ import {
   PAPA_CALIENTE_CONFIG,
   type PapaCalientePayload,
 } from "./games/papa-caliente";
+import {
+  createComboStreakPayload,
+  pickComboCategory,
+  ensureComboCategoryCapacity,
+  pickComboQuestion,
+  applyComboAnswer,
+  getComboTier,
+  COMBO_STREAK_MAX_STREAK,
+  type ComboStreakPayload,
+  type ComboStreakReason,
+} from "./games/combo-streak";
 import { createTiebreak, processTiebreakAnswer } from "./games/leaderboard";
 
 dotenv.config();
@@ -121,6 +132,10 @@ function processSessionLeave(sessionId: string): void {
     new_host_id: result.newHostId,
   });
 
+  if (result.remaining.length > 0 && result.comboActiveLeft) {
+    void handleComboActivePlayerLeft(result.roomId);
+  }
+
   const rematch = rematchStates.get(result.roomId);
   if (rematch && result.remaining.length > 0) {
     rematch.ready.delete(sessionId);
@@ -191,8 +206,16 @@ const PAPA_QUESTION_MS = PAPA_CALIENTE_CONFIG.timerSeconds * 1000;
 const PAPA_ROUND_START_DELAY_MS = 900;
 const PAPA_TURN_REVEAL_MS = 1600;
 const PAPA_ROUND_END_DELAY_MS = 1800;
+// ComboStreak timings: category banner, reveal after each answer, initial mount delay.
+const COMBO_CATEGORY_MS = 1800;
+const COMBO_REVEAL_MS = 2200;
+const COMBO_FIRST_ROUND_DELAY_MS = 600;
 // Minijuegos con flujo completo en el servidor; el resto se saltea hasta implementarse.
-const IMPLEMENTED_MINIGAMES = new Set<string>(["preguntas", "papa_caliente"]);
+const IMPLEMENTED_MINIGAMES = new Set<string>([
+  "preguntas",
+  "papa_caliente",
+  "combostreak",
+]);
 
 interface RematchState {
   ready: Set<string>;
@@ -259,10 +282,17 @@ interface PapaRevealSyncState {
 }
 const papaRevealByRoom = new Map<string, PapaRevealSyncState>();
 
+interface ComboRevealSyncState {
+  event: any;
+  endsAt: number;
+}
+const comboRevealByRoom = new Map<string, ComboRevealSyncState>();
+
 function clearGameSyncState(roomId: string): void {
   rouletteStateByRoom.delete(roomId);
   revealStateByRoom.delete(roomId);
   papaRevealByRoom.delete(roomId);
+  comboRevealByRoom.delete(roomId);
 }
 
 function broadcastRematchUpdate(
@@ -413,7 +443,7 @@ async function advanceAfterLeaderboard(roomId: string): Promise<void> {
 
   clearRematchState(roomId);
 
-  if (next === "preguntas" || next === "papa_caliente") {
+  if (next === "preguntas" || next === "papa_caliente" || next === "combostreak") {
     clearRoomTimer(roomId);
     clearGameSyncState(roomId);
     gameState.current_minigame = next;
@@ -1215,6 +1245,374 @@ async function endPapaCaliente(roomId: string): Promise<void> {
   });
 }
 
+/* ------------------------------------------------------------------ */
+/*  ComboStreak: flujo completo                                       */
+/* ------------------------------------------------------------------ */
+
+let comboBankCache: ReturnType<typeof loadEligibleBank> | null = null;
+
+function getComboBank(): ReturnType<typeof loadEligibleBank> {
+  if (!comboBankCache) comboBankCache = loadEligibleBank();
+  return comboBankCache;
+}
+
+interface ComboContext {
+  memory: RoomMemory;
+  gameState: GameState;
+  payload: ComboStreakPayload;
+}
+
+function getComboContext(roomId: string): ComboContext | null {
+  const memory = getRoom(roomId);
+  if (!memory || !memory.gameState) return null;
+  if (memory.gameState.current_minigame !== "combostreak") return null;
+
+  const raw = memory.gameState.payload_json as any;
+  if (!raw || typeof raw !== "object" || !Array.isArray(raw.roundOrder)) {
+    return null;
+  }
+  if (!Array.isArray(raw.categoryBag)) raw.categoryBag = [];
+  if (!Array.isArray(raw.usedQuestionIds)) raw.usedQuestionIds = [];
+  if (typeof raw.roundIndex !== "number") raw.roundIndex = 0;
+  if (typeof raw.totalRounds !== "number") {
+    raw.totalRounds = raw.roundOrder.length;
+  }
+  if (typeof raw.streak !== "number") raw.streak = 0;
+  if (typeof raw.roundPoints !== "number") raw.roundPoints = 0;
+
+  return {
+    memory,
+    gameState: memory.gameState,
+    payload: raw as ComboStreakPayload,
+  };
+}
+
+function buildComboRoundStartEvent(payload: ComboStreakPayload) {
+  return {
+    minigame: "combostreak",
+    round: (payload.roundIndex ?? 0) + 1,
+    totalRounds: payload.roundOrder.length,
+    turn: payload.activePlayerId ?? null,
+    tematica: payload.tematica ?? "",
+    subtematica: payload.subtematica ?? "",
+  };
+}
+
+function buildComboQuestionEvent(
+  question: Question,
+  payload: ComboStreakPayload,
+  timerMs: number
+) {
+  const streak = payload.streak ?? 0;
+  const tier = getComboTier(streak);
+  return {
+    minigame: "combostreak",
+    id: question.id,
+    tematica: question.tematica,
+    subtematica: question.subtematica,
+    tipo: question.tipo,
+    enunciado: question.enunciado,
+    opciones: shuffleQuestionOptions(question),
+    media_url: question.media_url,
+    media_type: question.media_type,
+    timer_ms: timerMs,
+    turn: payload.activePlayerId ?? null,
+    round: (payload.roundIndex ?? 0) + 1,
+    total_rounds: payload.roundOrder.length,
+    question_index: payload.questionIndex ?? streak + 1,
+    streak,
+    multiplier: tier.multiplier,
+    points: tier.points,
+  };
+}
+
+async function startComboStreakGame(roomId: string): Promise<void> {
+  const memory = getRoom(roomId);
+  if (!memory || !memory.gameState) return;
+  if (memory.gameState.current_minigame !== "combostreak") return;
+
+  clearRoomTimer(roomId);
+  clearGameSyncState(roomId);
+
+  const bank = getComboBank();
+  const ids = Array.from(memory.players.keys());
+  const roundsPerPlayer = Math.max(
+    1,
+    memory.room.config.repeticiones.combostreak
+  );
+  const payload = createComboStreakPayload(ids, roundsPerPlayer);
+  memory.gameState.payload_json = payload as any;
+  memory.gameState.current_round = 1;
+  memory.gameState.phase = "minigame";
+  memory.gameState.timer_ends_at = undefined;
+
+  if (ids.length === 0 || bank.groups.length === 0) {
+    payload.phase = "ended";
+    payload.completed = true;
+    payload.roundOrder = [];
+    payload.totalRounds = 0;
+    await endComboStreak(roomId);
+    return;
+  }
+
+  void persistGameState(roomId);
+  setRoomTimer(roomId, COMBO_FIRST_ROUND_DELAY_MS, () => {
+    void startComboRound(roomId, 0);
+  });
+}
+
+async function startComboRound(
+  roomId: string,
+  roundIndex: number
+): Promise<void> {
+  const ctx = getComboContext(roomId);
+  if (!ctx) return;
+  const { memory, gameState, payload } = ctx;
+
+  clearRoomTimer(roomId);
+  clearGameSyncState(roomId);
+
+  const order = payload.roundOrder;
+  if (roundIndex >= order.length) {
+    await endComboStreak(roomId);
+    return;
+  }
+  const activePlayerId = order[roundIndex];
+  if (!activePlayerId || !memory.players.has(activePlayerId)) {
+    let next = roundIndex + 1;
+    while (next < order.length && !memory.players.has(order[next])) next++;
+    if (next >= order.length) {
+      await endComboStreak(roomId);
+      return;
+    }
+    await startComboRound(roomId, next);
+    return;
+  }
+
+  const bank = getComboBank();
+  const category = pickComboCategory(bank, payload);
+  if (!category) {
+    await endComboStreak(roomId);
+    return;
+  }
+  ensureComboCategoryCapacity(bank, payload);
+
+  payload.roundIndex = roundIndex;
+  payload.totalRounds = order.length;
+  payload.activePlayerId = activePlayerId;
+  payload.phase = "category";
+  payload.questionIndex = 1;
+  payload.streak = 0;
+  payload.roundPoints = 0;
+  payload.roundOver = false;
+  payload.lastReason = undefined;
+  payload.currentQuestion = undefined;
+  payload.questionStartedAt = 0;
+  payload.timerEndsAt = undefined;
+
+  gameState.current_round = roundIndex + 1;
+  gameState.phase = "minigame";
+  gameState.timer_ends_at = undefined;
+  void persistGameState(roomId);
+
+  io.to(roomId).emit("game:roundStart", buildComboRoundStartEvent(payload));
+  setRoomTimer(roomId, COMBO_CATEGORY_MS, () => {
+    askComboQuestion(roomId);
+  });
+}
+
+function askComboQuestion(roomId: string): void {
+  const ctx = getComboContext(roomId);
+  if (!ctx) return;
+  const { memory, gameState, payload } = ctx;
+  if (payload.phase === "ended") return;
+
+  const activePlayerId = payload.activePlayerId;
+  if (!activePlayerId || !memory.players.has(activePlayerId)) {
+    void handleComboActivePlayerLeft(roomId);
+    return;
+  }
+  if ((payload.streak ?? 0) >= COMBO_STREAK_MAX_STREAK) {
+    void advanceComboRound(roomId);
+    return;
+  }
+
+  const bank = getComboBank();
+  const question = pickComboQuestion(bank, payload);
+  if (!question) {
+    void advanceComboRound(roomId);
+    return;
+  }
+
+  const streak = payload.streak ?? 0;
+  const tier = getComboTier(streak);
+  const now = Date.now();
+  payload.phase = "question";
+  payload.currentQuestion = question;
+  payload.questionIndex = streak + 1;
+  payload.questionStartedAt = now;
+  payload.timerEndsAt = new Date(now + tier.timeMs).toISOString();
+  payload.roundOver = false;
+  payload.lastReason = undefined;
+  gameState.timer_ends_at = payload.timerEndsAt;
+  void persistGameState(roomId);
+
+  io.to(roomId).emit(
+    "game:question",
+    buildComboQuestionEvent(question, payload, tier.timeMs)
+  );
+
+  const questionId = question.id;
+  const deadlineIso = payload.timerEndsAt;
+  setRoomTimer(roomId, tier.timeMs, () => {
+    const timeoutCtx = getComboContext(roomId);
+    if (!timeoutCtx) return;
+    const timeoutPayload = timeoutCtx.payload;
+    if (timeoutPayload.phase !== "question") return;
+    if (!timeoutPayload.currentQuestion) return;
+    if (timeoutPayload.currentQuestion.id !== questionId) return;
+    if (timeoutPayload.timerEndsAt !== deadlineIso) return;
+    void resolveComboAnswer(roomId, { answer: "", timedOut: true });
+  });
+}
+
+interface ComboResolveResult {
+  correct: boolean;
+  points: number;
+  multiplier: number;
+  streak: number;
+  roundPoints: number;
+  roundOver: boolean;
+  reason: ComboStreakReason;
+}
+
+async function resolveComboAnswer(
+  roomId: string,
+  options: { playerId?: string; answer: string; timedOut?: boolean }
+): Promise<ComboResolveResult | null> {
+  clearRoomTimer(roomId);
+
+  const ctx = getComboContext(roomId);
+  if (!ctx) return null;
+  const { gameState, payload } = ctx;
+  if (payload.phase !== "question") return null;
+
+  const question = payload.currentQuestion;
+  const activePlayerId = payload.activePlayerId;
+  if (!question || !activePlayerId) return null;
+  if (options.playerId && options.playerId !== activePlayerId) return null;
+
+  const timedOut = Boolean(options.timedOut);
+  const answer = timedOut ? "" : options.answer;
+  const result = applyComboAnswer(payload, answer, timedOut);
+  if (!result) return null;
+
+  payload.phase = "reveal";
+  payload.timerEndsAt = undefined;
+  gameState.timer_ends_at = undefined;
+
+  if (result.points > 0) {
+    // Memory score updates synchronously; Supabase write stays queued.
+    void saveScore(roomId, activePlayerId, "combostreak", result.points);
+  }
+  if (!getRoom(roomId)) return result;
+  void persistGameState(roomId);
+
+  const revealEvent = {
+    minigame: "combostreak",
+    correcta: result.correcta,
+    answer,
+    correct: result.correct,
+    timedOut: result.timedOut,
+    points: result.points,
+    multiplier: result.multiplier,
+    streak: result.streak,
+    roundPoints: result.roundPoints,
+    answeredBy: activePlayerId,
+    roundOver: result.roundOver,
+    reason: result.reason,
+    round: (payload.roundIndex ?? 0) + 1,
+    total_rounds: payload.roundOrder.length,
+    question_index: payload.questionIndex ?? 1,
+    awarded:
+      result.points > 0
+        ? [{ session_id: activePlayerId, points: result.points }]
+        : [],
+  };
+  comboRevealByRoom.set(roomId, {
+    event: revealEvent,
+    endsAt: Date.now() + COMBO_REVEAL_MS,
+  });
+  io.to(roomId).emit("game:reveal", revealEvent);
+
+  if (result.roundOver) {
+    setRoomTimer(roomId, COMBO_REVEAL_MS, () => {
+      void advanceComboRound(roomId);
+    });
+  } else {
+    setRoomTimer(roomId, COMBO_REVEAL_MS, () => {
+      askComboQuestion(roomId);
+    });
+  }
+
+  return {
+    correct: result.correct,
+    points: result.points,
+    multiplier: result.multiplier,
+    streak: result.streak,
+    roundPoints: result.roundPoints,
+    roundOver: result.roundOver,
+    reason: result.reason,
+  };
+}
+
+async function advanceComboRound(roomId: string): Promise<void> {
+  const ctx = getComboContext(roomId);
+  if (!ctx) return;
+  const { payload } = ctx;
+  if (payload.phase === "ended") return;
+  const nextIndex = (payload.roundIndex ?? 0) + 1;
+  await startComboRound(roomId, nextIndex);
+}
+
+async function handleComboActivePlayerLeft(roomId: string): Promise<void> {
+  const ctx = getComboContext(roomId);
+  if (!ctx) return;
+  const { payload } = ctx;
+  if (payload.phase === "ended") return;
+  clearRoomTimer(roomId);
+  clearGameSyncState(roomId);
+  await startComboRound(roomId, payload.roundIndex ?? 0);
+}
+
+async function endComboStreak(roomId: string): Promise<void> {
+  clearRoomTimer(roomId);
+  const ctx = getComboContext(roomId);
+  if (!ctx) return;
+  const { gameState, payload } = ctx;
+
+  payload.phase = "ended";
+  payload.completed = true;
+  payload.timerEndsAt = undefined;
+  payload.currentQuestion = undefined;
+  gameState.timer_ends_at = undefined;
+  clearGameSyncState(roomId);
+  void persistGameState(roomId);
+
+  io.to(roomId).emit("game:minigameEnd", { minigame: "combostreak" });
+
+  const players = await getLeaderboard(roomId);
+  if (!getRoom(roomId)) return;
+  io.to(roomId).emit("game:leaderboard", {
+    players,
+    duration_ms: LEADERBOARD_MS,
+  });
+
+  setRoomTimer(roomId, LEADERBOARD_MS, () => {
+    void advanceAfterLeaderboard(roomId);
+  });
+}
+
 async function startMinigameFlow(roomId: string): Promise<void> {
   const memory = getRoom(roomId);
   if (!memory || !memory.gameState) return;
@@ -1223,6 +1621,8 @@ async function startMinigameFlow(roomId: string): Promise<void> {
     await startPreguntasGame(roomId);
   } else if (minigame === "papa_caliente") {
     await startPapaCalienteGame(roomId);
+  } else if (minigame === "combostreak") {
+    await startComboStreakGame(roomId);
   }
 }
 
@@ -1309,6 +1709,37 @@ function emitCurrentGameSync(socket: Socket, roomId: string): void {
   if (!socket.connected) return;
 
   const memory = getRoom(roomId);
+
+  if (memory?.gameState?.current_minigame === "combostreak") {
+    const cctx = getComboContext(roomId);
+    if (!cctx) return;
+    const { payload } = cctx;
+    if (payload.phase === "ended") return;
+
+    socket.emit("game:roundStart", buildComboRoundStartEvent(payload));
+
+    if (payload.phase === "question" && payload.currentQuestion) {
+      const tier = getComboTier(payload.streak ?? 0);
+      const now = Date.now();
+      const endsAt = payload.timerEndsAt
+        ? Date.parse(payload.timerEndsAt)
+        : (payload.questionStartedAt ?? now) + tier.timeMs;
+      const remainingMs = Math.max(0, endsAt - now);
+      if (remainingMs > 0) {
+        socket.emit(
+          "game:question",
+          buildComboQuestionEvent(payload.currentQuestion, payload, remainingMs)
+        );
+      }
+    } else if (payload.phase === "reveal") {
+      const reveal = comboRevealByRoom.get(roomId);
+      if (reveal && Date.now() <= reveal.endsAt + 500) {
+        socket.emit("game:reveal", reveal.event);
+      }
+    }
+    return;
+  }
+
   if (memory?.gameState?.current_minigame === "papa_caliente") {
     const pctx = getPapaContext(roomId);
     if (!pctx) return;
@@ -1407,6 +1838,12 @@ function getActiveTurnId(memory: RoomMemory): string | null {
   const gameState = memory.gameState;
   if (!gameState) return null;
   const payload: any = gameState.payload_json;
+  if (
+    gameState.current_minigame === "combostreak" &&
+    typeof payload?.activePlayerId === "string"
+  ) {
+    return payload.activePlayerId;
+  }
   if (
     payload &&
     typeof payload.currentPlayerIndex === "number" &&
@@ -1666,6 +2103,44 @@ io.on("connection", (socket) => {
       const memory = getRoom(roomId);
       if (!memory || !memory.gameState) {
         callback({ error: "No hay partida activa" });
+        return;
+      }
+
+      if (memory.gameState.current_minigame === "combostreak") {
+        const cctx = getComboContext(roomId);
+        if (!cctx) {
+          callback({ error: "No hay pregunta activa" });
+          return;
+        }
+        const { payload } = cctx;
+        const playerId = (socket.data as any).sessionId ?? socket.id;
+        if (payload.phase !== "question" || !payload.currentQuestion) {
+          callback({ error: "No hay pregunta activa" });
+          return;
+        }
+        if (!payload.activePlayerId || playerId !== payload.activePlayerId) {
+          callback({ error: "No es tu turno" });
+          return;
+        }
+        const result = await resolveComboAnswer(roomId, {
+          playerId,
+          answer: typeof data?.answer === "string" ? data.answer : "",
+          timedOut: false,
+        });
+        if (!result) {
+          callback({ error: "No hay pregunta activa" });
+          return;
+        }
+        callback({
+          ok: true,
+          correct: result.correct,
+          points: result.points,
+          multiplier: result.multiplier,
+          streak: result.streak,
+          roundPoints: result.roundPoints,
+          roundOver: result.roundOver,
+          reason: result.reason,
+        });
         return;
       }
 
