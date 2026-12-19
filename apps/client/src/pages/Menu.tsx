@@ -13,7 +13,7 @@ type View = "home" | "howto" | "play";
 
 const DEFAULT_CONFIG = {
   repeticiones: {
-    preguntas: 1,
+    preguntas: 5,
     impostor: 0,
     respuestas_locas: 0,
     combostreak: 0,
@@ -27,7 +27,7 @@ const MINIGAMES = [
     icon: "🤔",
     name: "Preguntas",
     tag: "Contrarreloj · por turnos",
-    text: "La ruleta elige temática y subtemática; contestás una pregunta de 4 opciones. Si no respondés a tiempo, fallás.",
+    text: "La ruleta elige temática y subtemática; contestás una pregunta de 4 opciones. Son 5 ciclos y en cada ciclo cada jugador responde 1 pregunta. Si no respondés a tiempo, fallás.",
     score: "10 pts + bonus de velocidad (hasta +5)",
   },
   {
