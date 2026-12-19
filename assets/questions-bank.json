@@ -5546,7 +5546,7 @@
       "tipo": "Reconocer juego",
       "enunciado": "¿Qué juego de Roblox es este?",
       "opciones": [
-        "FPS AirDrop Arena",
+        "FPS Arena de Lanzamiento Aéreo",
         "Build a Boat for Treasure",
         "Dead Rails",
         "99 Nights in the Forest"
@@ -5563,11 +5563,11 @@
       "enunciado": "¿Qué juego de Roblox es este?",
       "opciones": [
         "Grow a Garden",
-        "FPS AirDrop Arena",
+        "FPS Arena de Lanzamiento Aéreo",
         "Rivals",
         "Brookhaven RP"
       ],
-      "correcta": "FPS AirDrop Arena",
+      "correcta": "FPS Arena de Lanzamiento Aéreo",
       "media_url": "/questions/roblox/roblox-games/fps-lanzamiento.jpg",
       "media_type": "image"
     },
@@ -5597,7 +5597,7 @@
         "Dead Rails",
         "Murder Mystery 2",
         "99 Nights in the Forest",
-        "FPS AirDrop Arena"
+        "FPS Arena de Lanzamiento Aéreo"
       ],
       "correcta": "Murder Mystery 2",
       "media_url": "/questions/roblox/roblox-games/murder-mystery.jpg",
@@ -5644,7 +5644,7 @@
       "opciones": [
         "99 Nights in the Forest",
         "Steal a Brainrot",
-        "FPS AirDrop Arena",
+        "FPS Arena de Lanzamiento Aéreo",
         "Dead Rails"
       ],
       "correcta": "Steal a Brainrot",
