@@ -1,7 +1,7 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "generated": "2026-12-19",
-  "total": 286,
+  "total": 306,
   "questions": [
     {
       "id": "geografia_europa_alemania_001",
@@ -4577,6 +4577,326 @@
       ],
       "correcta": "Brasil",
       "media_url": "/questions/futbol/trofeos/mundial.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_jugadores_adama-traore_501",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugadores",
+      "enunciado": "¿Qué jugador es este?",
+      "opciones": [
+        "Ronaldinho",
+        "Cristiano Ronaldo",
+        "Lionel Messi",
+        "Adama Traoré"
+      ],
+      "correcta": "Adama Traoré",
+      "media_url": "/questions/futbol/jugadores/adama-traore.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_jugadores_alexis-mac-allister_502",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugadores",
+      "enunciado": "¿Qué jugador es este?",
+      "opciones": [
+        "Randal Kolo Muani",
+        "Juan Román Riquelme",
+        "Alexis Mac Allister",
+        "Giorgio Chiellini"
+      ],
+      "correcta": "Alexis Mac Allister",
+      "media_url": "/questions/futbol/jugadores/alexis-mac-allister.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_jugadores_ali-dia_503",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugadores",
+      "enunciado": "¿Qué jugador es este?",
+      "opciones": [
+        "Leonardo Bonucci",
+        "Declan Rice",
+        "Randal Kolo Muani",
+        "Ali Dia"
+      ],
+      "correcta": "Ali Dia",
+      "media_url": "/questions/futbol/jugadores/ali-dia.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_jugadores_bonucci_504",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugadores",
+      "enunciado": "¿Qué jugador es este?",
+      "opciones": [
+        "Leonardo Bonucci",
+        "Miroslav Klose",
+        "Adama Traoré",
+        "Roberto Baggio"
+      ],
+      "correcta": "Leonardo Bonucci",
+      "media_url": "/questions/futbol/jugadores/bonucci.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_jugadores_chiellini_505",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugadores",
+      "enunciado": "¿Qué jugador es este?",
+      "opciones": [
+        "Alexis Mac Allister",
+        "Leonardo Bonucci",
+        "Giorgio Chiellini",
+        "Ali Dia"
+      ],
+      "correcta": "Giorgio Chiellini",
+      "media_url": "/questions/futbol/jugadores/chiellini.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_jugadores_cristiano-ronaldo_506",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugadores",
+      "enunciado": "¿Qué jugador es este?",
+      "opciones": [
+        "Marcos Llorente",
+        "Juan Román Riquelme",
+        "Giorgio Chiellini",
+        "Cristiano Ronaldo"
+      ],
+      "correcta": "Cristiano Ronaldo",
+      "media_url": "/questions/futbol/jugadores/cristiano-ronaldo.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_jugadores_declan-rice_507",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugadores",
+      "enunciado": "¿Qué jugador es este?",
+      "opciones": [
+        "Alessandro Nesta",
+        "Declan Rice",
+        "Miroslav Klose",
+        "Fernando Torres"
+      ],
+      "correcta": "Declan Rice",
+      "media_url": "/questions/futbol/jugadores/declan-rice.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_jugadores_emilio-butragueno_508",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugadores",
+      "enunciado": "¿Qué jugador es este?",
+      "opciones": [
+        "Emilio Butragueño",
+        "Ronaldinho",
+        "Leonardo Bonucci",
+        "Lionel Messi"
+      ],
+      "correcta": "Emilio Butragueño",
+      "media_url": "/questions/futbol/jugadores/emilio-butragueño.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_jugadores_fernando-torres_509",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugadores",
+      "enunciado": "¿Qué jugador es este?",
+      "opciones": [
+        "Fernando Torres",
+        "Marcos Llorente",
+        "Cristiano Ronaldo",
+        "Juan Román Riquelme"
+      ],
+      "correcta": "Fernando Torres",
+      "media_url": "/questions/futbol/jugadores/fernando-torres.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_jugadores_james-rodriguez_510",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugadores",
+      "enunciado": "¿Qué jugador es este?",
+      "opciones": [
+        "James Rodríguez",
+        "Ali Dia",
+        "Alessandro Nesta",
+        "Cristiano Ronaldo"
+      ],
+      "correcta": "James Rodríguez",
+      "media_url": "/questions/futbol/jugadores/james-rodriguez.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_jugadores_juan-roman-riquelme_511",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugadores",
+      "enunciado": "¿Qué jugador es este?",
+      "opciones": [
+        "Randal Kolo Muani",
+        "Adama Traoré",
+        "Juan Román Riquelme",
+        "Ali Dia"
+      ],
+      "correcta": "Juan Román Riquelme",
+      "media_url": "/questions/futbol/jugadores/juan-roman-riquelme.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_jugadores_kolo-muani_512",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugadores",
+      "enunciado": "¿Qué jugador es este?",
+      "opciones": [
+        "Fernando Torres",
+        "Ronaldo Nazário",
+        "Randal Kolo Muani",
+        "Leonardo Bonucci"
+      ],
+      "correcta": "Randal Kolo Muani",
+      "media_url": "/questions/futbol/jugadores/kolo-muani.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_jugadores_marcos-llorente_513",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugadores",
+      "enunciado": "¿Qué jugador es este?",
+      "opciones": [
+        "Emilio Butragueño",
+        "Declan Rice",
+        "Juan Román Riquelme",
+        "Marcos Llorente"
+      ],
+      "correcta": "Marcos Llorente",
+      "media_url": "/questions/futbol/jugadores/marcos-llorente.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_jugadores_messi_514",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugadores",
+      "enunciado": "¿Qué jugador es este?",
+      "opciones": [
+        "Lionel Messi",
+        "Fernando Torres",
+        "Giorgio Chiellini",
+        "Leonardo Bonucci"
+      ],
+      "correcta": "Lionel Messi",
+      "media_url": "/questions/futbol/jugadores/messi.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_jugadores_miroslav-klose_515",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugadores",
+      "enunciado": "¿Qué jugador es este?",
+      "opciones": [
+        "Emilio Butragueño",
+        "Miroslav Klose",
+        "Randal Kolo Muani",
+        "Fernando Torres"
+      ],
+      "correcta": "Miroslav Klose",
+      "media_url": "/questions/futbol/jugadores/miroslav-klose.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_jugadores_nesta_516",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugadores",
+      "enunciado": "¿Qué jugador es este?",
+      "opciones": [
+        "Alexis Mac Allister",
+        "Declan Rice",
+        "Adama Traoré",
+        "Alessandro Nesta"
+      ],
+      "correcta": "Alessandro Nesta",
+      "media_url": "/questions/futbol/jugadores/nesta.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_jugadores_neymar_517",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugadores",
+      "enunciado": "¿Qué jugador es este?",
+      "opciones": [
+        "Declan Rice",
+        "Neymar",
+        "Alessandro Nesta",
+        "Ronaldinho"
+      ],
+      "correcta": "Neymar",
+      "media_url": "/questions/futbol/jugadores/neymar.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_jugadores_roberto-baggio_518",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugadores",
+      "enunciado": "¿Qué jugador es este?",
+      "opciones": [
+        "Roberto Baggio",
+        "Leonardo Bonucci",
+        "Alexis Mac Allister",
+        "Miroslav Klose"
+      ],
+      "correcta": "Roberto Baggio",
+      "media_url": "/questions/futbol/jugadores/roberto-baggio.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_jugadores_ronaldinho_519",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugadores",
+      "enunciado": "¿Qué jugador es este?",
+      "opciones": [
+        "Marcos Llorente",
+        "Ronaldinho",
+        "Lionel Messi",
+        "Fernando Torres"
+      ],
+      "correcta": "Ronaldinho",
+      "media_url": "/questions/futbol/jugadores/ronaldinho.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "futbol_jugadores_ronaldo-nazario_520",
+      "tematica": "Fútbol",
+      "subtematica": "Jugadores",
+      "tipo": "Jugadores",
+      "enunciado": "¿Qué jugador es este?",
+      "opciones": [
+        "Ronaldo Nazário",
+        "Neymar",
+        "Ronaldinho",
+        "Randal Kolo Muani"
+      ],
+      "correcta": "Ronaldo Nazário",
+      "media_url": "/questions/futbol/jugadores/ronaldo-nazario.jpg",
       "media_type": "image"
     }
   ]
