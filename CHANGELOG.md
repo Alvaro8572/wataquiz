@@ -3,6 +3,12 @@
 Todos los cambios notables de WATAQUIZ se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el versionado sigue [SemVer](https://semver.org/lang/es/) (`MAJOR.MINOR.PATCH`).
 
+## [0.3.5] - 2026-12-19
+
+### Commits
+
+- fix: show leaderboard 5s at minigame end then continue
+
 ## [0.3.4] - 2026-12-19
 
 ### Commits
