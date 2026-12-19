@@ -9,10 +9,11 @@ Al desplegar el Blueprint, Render pide `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_K
 - App: `https://wataquiz-client.onrender.com`
 - Server: `https://wataquiz-server.onrender.com`
 
-## Alcance actual (F0 + F1)
+## Alcance actual (F0 + F1 + ComboStreak)
 - Infra: Render + Supabase + CI básico + ping anti-sueño.
 - Salas + Lobby (código 6 alfanuméricos, toggle público/privado, 3–10 jugadores, nickname sin espacios 12 chars case-insensitive, avatar de 8 fotos).
 - Preguntas (contrarreloj, 15s, ruleta temática→subtemática, 4 opciones, bonus velocidad).
+- ComboStreak (orden aleatorio, categoría por ronda, racha de hasta 5 preguntas con tiempos 15→12→9→6→4s y multiplicador 1x→1.8x; audio incluido; fallo/timeout conserva puntos).
 - Papa caliente (último en pie +5, cronómetro general de 30s → al llegar a 0 se elimina el de la papa y se reinicia; nueva papa si quedan ≥2).
 - Leaderboard acumulado tras cada minigame.
 - Muerte súbita (solo empate final, eliminación uno a uno).
