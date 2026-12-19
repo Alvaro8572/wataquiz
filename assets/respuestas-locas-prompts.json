@@ -1,0 +1,29 @@
+{
+  "version": "1.0.0",
+  "prompts": [
+    { "id": "rl_001", "enunciado": "¿Por qué no viniste ayer?" },
+    { "id": "rl_002", "enunciado": "¿Qué le dirías a tu jefe si te cita un viernes a las 18 h?" },
+    { "id": "rl_003", "enunciado": "¿Cuál es la peor excusa para cancelar una cita?" },
+    { "id": "rl_004", "enunciado": "¿Qué harías si tu mejor amigo se come tu última porción de pizza?" },
+    { "id": "rl_005", "enunciado": "¿Por qué lloraste con una película de dibujos animados?" },
+    { "id": "rl_006", "enunciado": "¿Qué pondrías en tu carta de renuncia?" },
+    { "id": "rl_007", "enunciado": "¿Cuál sería tu superpoder más inútil?" },
+    { "id": "rl_008", "enunciado": "¿Cómo le explicarías internet a un extraterrestre?" },
+    { "id": "rl_009", "enunciado": "¿Por qué llegaste tarde a tu propia boda?" },
+    { "id": "rl_010", "enunciado": "¿Qué mensaje le mandarías a tu yo del futuro?" },
+    { "id": "rl_011", "enunciado": "¿Cuál es la mentira más ridícula que dijiste de chico?" },
+    { "id": "rl_012", "enunciado": "¿Qué harías si te despertaras siendo tu mascota?" },
+    { "id": "rl_013", "enunciado": "¿Por qué tu gato te mira así?" },
+    { "id": "rl_014", "enunciado": "Explicá internet como si tuvieras cinco años." },
+    { "id": "rl_015", "enunciado": "¿Cuál fue el peor regalo que recibiste?" },
+    { "id": "rl_016", "enunciado": "¿Qué le pedirías al genio de la lámpara para no gastar el deseo?" },
+    { "id": "rl_017", "enunciado": "¿Qué pasó en tu viaje que 'no se puede contar'?" },
+    { "id": "rl_018", "enunciado": "¿Por qué tu último mensaje de voz duró cuatro minutos?" },
+    { "id": "rl_019", "enunciado": "¿Qué invento te salvaría el día?" },
+    { "id": "rl_020", "enunciado": "¿Cuál es el nombre más ridículo para un restaurante?" },
+    { "id": "rl_021", "enunciado": "¿Por qué te dejaron en visto?" },
+    { "id": "rl_022", "enunciado": "¿Qué harías si mañana solo pudieras hablar con emojis?" },
+    { "id": "rl_023", "enunciado": "¿Cuál fue tu peor corte de pelo?" },
+    { "id": "rl_024", "enunciado": "¿Qué le reclamarías a la lluvia?" }
+  ]
+}

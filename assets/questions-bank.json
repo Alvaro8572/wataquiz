@@ -1,7 +1,7 @@
 {
   "version": "1.4.0",
   "generated": "2026-12-19",
-  "total": 328,
+  "total": 344,
   "questions": [
     {
       "id": "geografia_europa_alemania_001",
@@ -5250,6 +5250,262 @@
       "correcta": "DTMF",
       "media_url": "/questions/musica/reggaeton/dtmf.mp3",
       "media_type": "audio"
+    },
+    {
+      "id": "musica_pop_we_found_love_084",
+      "tematica": "Música",
+      "subtematica": "Pop",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Stay With Me",
+        "We Found Love",
+        "Shape of You",
+        "Backlight"
+      ],
+      "correcta": "We Found Love",
+      "media_url": "/questions/musica/pop/we-found-love.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_reggaeton_provenza_085",
+      "tematica": "Música",
+      "subtematica": "Reggaeton",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Provenza",
+        "La Tusa",
+        "El Merengue",
+        "DTMF"
+      ],
+      "correcta": "Provenza",
+      "media_url": "/questions/musica/reggaeton/provenza.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_reggaeton_bizarrap_session_52_086",
+      "tematica": "Música",
+      "subtematica": "Reggaeton",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Mi Gente",
+        "BZRP Music Sessions #52",
+        "Hawái",
+        "Felices los 4"
+      ],
+      "correcta": "BZRP Music Sessions #52",
+      "media_url": "/questions/musica/reggaeton/bizarrap-session-52.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_reggaeton_el_merengue_087",
+      "tematica": "Música",
+      "subtematica": "Reggaeton",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "El Merengue",
+        "Mi Gente",
+        "Provenza",
+        "La Tusa"
+      ],
+      "correcta": "El Merengue",
+      "media_url": "/questions/musica/reggaeton/el-merengue.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_reggaeton_mi_gente_088",
+      "tematica": "Música",
+      "subtematica": "Reggaeton",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "BZRP Music Sessions #52",
+        "Mi Gente",
+        "Hawái",
+        "Provenza"
+      ],
+      "correcta": "Mi Gente",
+      "media_url": "/questions/musica/reggaeton/mi-gente.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_reggaeton_la_tusa_089",
+      "tematica": "Música",
+      "subtematica": "Reggaeton",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "La Tusa",
+        "DTMF",
+        "El Merengue",
+        "Felices los 4"
+      ],
+      "correcta": "La Tusa",
+      "media_url": "/questions/musica/reggaeton/la-tusa.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "anime_demon_slayer_tanjiro_kamado_109",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Nezuko Kamado",
+        "Tanjiro Kamado",
+        "Zenitsu Agatsuma",
+        "Inosuke Hashibira"
+      ],
+      "correcta": "Tanjiro Kamado",
+      "media_url": "/questions/anime/demon-slayer/tanjiro-kamado.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_demon_slayer_nezuko_110",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Tanjiro Kamado",
+        "Nezuko Kamado",
+        "Zenitsu Agatsuma",
+        "Inosuke Hashibira"
+      ],
+      "correcta": "Nezuko Kamado",
+      "media_url": "/questions/anime/demon-slayer/nezuko.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_demon_slayer_zenitsu_111",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Tanjiro Kamado",
+        "Zenitsu Agatsuma",
+        "Nezuko Kamado",
+        "Inosuke Hashibira"
+      ],
+      "correcta": "Zenitsu Agatsuma",
+      "media_url": "/questions/anime/demon-slayer/zenitsu.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_demon_slayer_inosuke_112",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Tanjiro Kamado",
+        "Inosuke Hashibira",
+        "Nezuko Kamado",
+        "Zenitsu Agatsuma"
+      ],
+      "correcta": "Inosuke Hashibira",
+      "media_url": "/questions/anime/demon-slayer/inosuke.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_demon_slayer_kyogai_113",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Tanjiro Kamado",
+        "Kyogai",
+        "Zenitsu Agatsuma",
+        "Inosuke Hashibira"
+      ],
+      "correcta": "Kyogai",
+      "media_url": "/questions/anime/demon-slayer/kyogai.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_demon_slayer_ozaki_114",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Nezuko Kamado",
+        "Ozaki",
+        "Tanjiro Kamado",
+        "Kyogai"
+      ],
+      "correcta": "Ozaki",
+      "media_url": "/questions/anime/demon-slayer/ozaki.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_demon_slayer_sabito_115",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Tanjiro Kamado",
+        "Sabito",
+        "Zenitsu Agatsuma",
+        "Inosuke Hashibira"
+      ],
+      "correcta": "Sabito",
+      "media_url": "/questions/anime/demon-slayer/sabito.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_demon_slayer_kotetsu_116",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Nezuko Kamado",
+        "Kotetsu",
+        "Tanjiro Kamado",
+        "Sabito"
+      ],
+      "correcta": "Kotetsu",
+      "media_url": "/questions/anime/demon-slayer/kotetsu.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_demon_slayer_muzan_117",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Muzan Kibutsuji",
+        "Tanjiro Kamado",
+        "Zenitsu Agatsuma",
+        "Inosuke Hashibira"
+      ],
+      "correcta": "Muzan Kibutsuji",
+      "media_url": "/questions/anime/demon-slayer/muzan.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_demon_slayer_shinobu_118",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Shinobu Kocho",
+        "Nezuko Kamado",
+        "Tanjiro Kamado",
+        "Kyogai"
+      ],
+      "correcta": "Shinobu Kocho",
+      "media_url": "/questions/anime/demon-slayer/shinobu.jpg",
+      "media_type": "image"
     }
   ]
 }
