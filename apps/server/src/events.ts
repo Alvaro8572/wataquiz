@@ -5,13 +5,13 @@ import {
   ClientToServerEvents,
   ServerToClientEvents,
   RoomConfigSchema,
+  GameState,
 } from "@wataquiz/shared";
 import { z } from "zod";
 import {
   createRoom,
   joinRoom,
   getRoom,
-  getRoomByCode,
   leaveRoom,
   updateRoomConfig,
   startCountdown,
@@ -20,9 +20,15 @@ import {
   saveScore,
   getLeaderboard,
   resolveRematch,
-  rooms,
+  hydrateRoomById,
+  fetchUserSession,
+  persistGameState,
+  persistRoomAndGameState,
+  persistSessionConnected,
+  persistSessionOffline,
+  flushPersistence,
+  type RoomMemory,
 } from "./rooms";
-import { supabase } from "./supabase";
 import {
   createPreguntasPayload,
   nextPlayer,
@@ -63,6 +69,10 @@ const io = new SocketIOServer<ClientToServerEvents, ServerToClientEvents>(httpSe
 /*  Helpers internos                                                  */
 /* ------------------------------------------------------------------ */
 
+// During SIGTERM/SIGINT we must not treat socket disconnects as players
+// leaving the room: the next server process will hydrate them from Supabase.
+let serverClosing = false;
+
 function getSocketRoom(socket: Socket): string | undefined {
   return (socket.data as any).roomId;
 }
@@ -82,30 +92,23 @@ function clearSocketRoom(socket: Socket): void {
 }
 
 function markSessionOffline(sessionId: string): void {
-  void Promise.resolve(
-    supabase
-      .from("users_session")
-      .update({ connected: false, socket_id: null })
-      .eq("id", sessionId)
-  ).catch((err: any) => {
-    console.warn("Supabase no disponible (sesión offline):", err?.message ?? err);
-  });
+  void persistSessionOffline(sessionId);
 }
 
 /**
  * Saca al jugador de la sala (leave explícito, beacon de cierre o desconexión),
  * reasigna anfitrión al azar si hacía falta y avisa al resto.
+ * La persistencia de la salida queda encolada en rooms.ts (order-preserving).
  */
 function processSessionLeave(sessionId: string): void {
   const result = leaveRoom(sessionId);
   if (!result) return;
 
-  markSessionOffline(sessionId);
-
   // Si la sala quedó vacía y se cerró, no debe quedar ningún timer vivo.
   if (result.remaining.length === 0) {
     clearRoomTimer(result.roomId);
     clearRematchState(result.roomId);
+    clearCountdown(result.roomId);
   }
 
   io.to(result.roomId).emit("room:playerLeft", {
@@ -142,7 +145,18 @@ function clearSessionSockets(sessionId: string): void {
   }
 }
 
+/** Detaches other sockets bound to the same session without removing the player. */
+function detachOtherSockets(sessionId: string, keepSocket: Socket): void {
+  for (const sock of io.sockets.sockets.values()) {
+    if (sock === keepSocket) continue;
+    if ((sock.data as any)?.sessionId === sessionId) {
+      clearSocketRoom(sock);
+    }
+  }
+}
+
 function handlePlayerExit(socket: Socket): void {
+  if (serverClosing) return;
   const sessionId = (socket.data as any).sessionId as string | undefined;
   clearSocketRoom(socket);
   if (!sessionId) return;
@@ -151,6 +165,7 @@ function handlePlayerExit(socket: Socket): void {
 
 /** Salida por sendBeacon en pagehide: no depende de que el WebSocket alcance a cerrarse. */
 function handleSessionExitBeacon(sessionId: string): void {
+  if (serverClosing) return;
   clearSessionSockets(sessionId);
   processSessionLeave(sessionId);
 }
@@ -182,6 +197,20 @@ function clearRematchState(roomId: string): void {
   if (!state) return;
   clearTimeout(state.timer);
   rematchStates.delete(roomId);
+}
+
+interface CountdownState {
+  interval: NodeJS.Timeout;
+  timeout: NodeJS.Timeout | null;
+}
+const countdownStates = new Map<string, CountdownState>();
+
+function clearCountdown(roomId: string): void {
+  const state = countdownStates.get(roomId);
+  if (!state) return;
+  clearInterval(state.interval);
+  if (state.timeout) clearTimeout(state.timeout);
+  countdownStates.delete(roomId);
 }
 
 function broadcastRematchUpdate(
@@ -218,7 +247,7 @@ async function resolveRematchVote(roomId: string): Promise<void> {
   );
   if (readyIds.length === 0) return;
 
-  const resolved = resolveRematch(roomId, readyIds);
+  const resolved = await resolveRematch(roomId, readyIds);
   if (!resolved) return;
 
   // Sacar de la sala a los que no aceptaron la revancha.
@@ -240,8 +269,8 @@ async function resolveRematchVote(roomId: string): Promise<void> {
   if (!getRoom(roomId)) return;
 
   if (resolved.enoughPlayers) {
-    const started = startCountdown(roomId);
-    const gameState = started ? startGame(roomId) : null;
+    const started = await startCountdown(roomId);
+    const gameState = started ? await startGame(roomId) : null;
     if (gameState) {
       io.to(roomId).emit("game:minigameStart", {
         minigame: gameState.current_minigame,
@@ -249,7 +278,7 @@ async function resolveRematchVote(roomId: string): Promise<void> {
         turnOrder: gameState.turn_order,
       });
       if (gameState.current_minigame === "preguntas") {
-        startPreguntasGame(roomId);
+        await startPreguntasGame(roomId);
       }
     }
   } else {
@@ -346,13 +375,14 @@ async function advanceAfterLeaderboard(roomId: string): Promise<void> {
       round: 1,
       turnOrder: gameState.turn_order,
     });
-    startPreguntasGame(roomId);
+    await startPreguntasGame(roomId);
     return;
   }
 
   // No quedan minijuegos implementados: termina la partida.
   memory.room.status = "finished";
   gameState.phase = "ended";
+  await persistRoomAndGameState(roomId);
   const players = await getLeaderboard(roomId);
   if (!getRoom(roomId)) return;
   io.to(roomId).emit("game:end", {
@@ -375,6 +405,7 @@ async function endPreguntas(roomId: string): Promise<void> {
   ctx.payload.phase = "ended";
   ctx.payload.completed = true;
   ctx.payload.timerEndsAt = undefined;
+  void persistGameState(roomId);
 
   io.to(roomId).emit("game:minigameEnd", { minigame: "preguntas" });
 
@@ -416,6 +447,7 @@ function emitQuestion(roomId: string): void {
   payload.timerEndsAt = new Date(
     payload.questionStartedAt + QUESTION_MS
   ).toISOString();
+  void persistGameState(roomId);
 
   io.to(roomId).emit("game:question", {
     id: question.id,
@@ -471,6 +503,7 @@ function startRoulette(roomId: string): void {
   payload.selectedTematica = selection.tematica;
   payload.selectedSubtematica = selection.subtematica;
   payload.currentQuestion = selection.question;
+  void persistGameState(roomId);
 
   const round = payload.repetition;
   io.to(roomId).emit("game:roulette", {
@@ -569,6 +602,7 @@ async function resolveTurn(
   }
 
   if (!getRoom(roomId)) return result;
+  void persistGameState(roomId);
 
   io.to(roomId).emit("game:reveal", {
     correcta: question.correcta,
@@ -611,7 +645,7 @@ function advanceTurn(roomId: string): void {
   startRoulette(roomId);
 }
 
-function startPreguntasGame(roomId: string): void {
+async function startPreguntasGame(roomId: string): Promise<void> {
   const memory = getRoom(roomId);
   if (!memory || !memory.gameState) return;
   if (memory.gameState.current_minigame !== "preguntas") return;
@@ -629,14 +663,103 @@ function startPreguntasGame(roomId: string): void {
   if (bank.groups.length === 0 || memory.gameState.turn_order.length === 0) {
     payload.phase = "ended";
     payload.completed = true;
-    void endPreguntas(roomId);
+    await persistGameState(roomId);
+    await endPreguntas(roomId);
     return;
   }
 
   payload.phase = "roulette";
+  await persistGameState(roomId);
   setRoomTimer(roomId, FIRST_TURN_DELAY_MS, () => {
     startRoulette(roomId);
   });
+}
+
+/**
+ * Returns a hydrated room to a safe, playable state after a server restart.
+ * Scores, players, host and config are preserved; the current Preguntas
+ * minigame restarts from round 1 with fresh timers instead of trying to
+ * resume an interrupted question/timer.
+ */
+async function resumeRoomAfterRestart(roomId: string): Promise<void> {
+  const memory = getRoom(roomId);
+  if (!memory) return;
+  if (memory.room.status !== "playing" || !memory.gameState) return;
+
+  clearRoomTimer(roomId);
+  clearRematchState(roomId);
+  const gameState = memory.gameState;
+
+  if (gameState.current_minigame === "preguntas") {
+    const validTurnOrder = gameState.turn_order.filter((id) =>
+      memory.players.has(id)
+    );
+    gameState.turn_order =
+      validTurnOrder.length > 0
+        ? validTurnOrder
+        : Array.from(memory.players.keys());
+    gameState.current_round = 1;
+    gameState.phase = "minigame";
+    gameState.timer_ends_at = undefined;
+    gameState.payload_json = {};
+
+    io.to(roomId).emit("game:minigameStart", {
+      minigame: "preguntas",
+      round: 1,
+      turnOrder: gameState.turn_order,
+    });
+    await startPreguntasGame(roomId);
+    return;
+  }
+
+  // Fallback: cannot safely resume this minigame, return to lobby with scores.
+  memory.room.status = "lobby";
+  memory.gameState = null;
+  await persistRoomAndGameState(roomId);
+  io.to(roomId).emit("game:rematchLobby", {
+    room: memory.room,
+    players: Array.from(memory.players.values()),
+    host_id: memory.room.host_id,
+  });
+}
+
+function deriveReconnectPhase(
+  memory: RoomMemory
+): "lobby" | "countdown" | "minigame" | "ended" {
+  if (memory.room.status === "lobby") return "lobby";
+  if (memory.room.status === "countdown") return "countdown";
+  if (memory.room.status === "finished") return "ended";
+  if (memory.room.status === "playing") return "minigame";
+  return "lobby";
+}
+
+function summarizeGameStateForClient(gameState: GameState | null) {
+  if (!gameState) return null;
+  return {
+    room_id: gameState.room_id,
+    current_minigame: gameState.current_minigame,
+    current_round: gameState.current_round,
+    phase: gameState.phase,
+    turn_order: gameState.turn_order,
+  };
+}
+
+function getActiveTurnId(memory: RoomMemory): string | null {
+  const gameState = memory.gameState;
+  if (!gameState) return null;
+  const payload: any = gameState.payload_json;
+  if (
+    payload &&
+    typeof payload.currentPlayerIndex === "number" &&
+    Array.isArray(gameState.turn_order)
+  ) {
+    return (
+      gameState.turn_order[payload.currentPlayerIndex] ??
+      gameState.turn_order[0] ??
+      null
+    );
+  }
+  return gameState.turn_order[0] ?? null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -721,6 +844,9 @@ io.on("connection", (socket) => {
   socket.on("room:leave", async (data, callback) => {
     try {
       handlePlayerExit(socket);
+      // Leave ack waits briefly for the queued delete so a quick restart
+      // cannot resurrect a player that explicitly left.
+      await flushPersistence(1500);
       callback({ ok: true });
     } catch (err: any) {
       callback({ error: err.message });
@@ -745,7 +871,7 @@ io.on("connection", (socket) => {
         return;
       }
 
-      updateRoomConfig(roomId, parsed.data);
+      await updateRoomConfig(roomId, parsed.data);
 
       const memory = getRoom(roomId);
       if (memory) {
@@ -770,35 +896,48 @@ io.on("connection", (socket) => {
         return;
       }
 
-      const started = startCountdown(roomId);
+      const started = await startCountdown(roomId);
       if (!started) {
         callback({ error: "No se puede iniciar (menos de 3 jugadores)" });
         return;
       }
 
       // Countdown 3..0: el 0 se muestra y recién después arranca el minijuego.
+      clearCountdown(roomId);
       let seconds = 3;
-      const interval = setInterval(() => {
-        io.to(roomId).emit("countdown", { seconds });
-        if (seconds === 0) {
-          clearInterval(interval);
-          setTimeout(() => {
-            const gameState = startGame(roomId);
-            if (gameState) {
-              io.to(roomId).emit("game:minigameStart", {
-                minigame: gameState.current_minigame,
-                round: gameState.current_round,
-                turnOrder: gameState.turn_order,
-              });
-              if (gameState.current_minigame === "preguntas") {
-                startPreguntasGame(roomId);
+      const state: CountdownState = {
+        interval: setInterval(() => {
+          if (serverClosing) {
+            clearCountdown(roomId);
+            return;
+          }
+          io.to(roomId).emit("countdown", { seconds });
+          if (seconds === 0) {
+            clearInterval(state.interval);
+            state.timeout = setTimeout(async () => {
+              if (countdownStates.get(roomId) === state) {
+                countdownStates.delete(roomId);
               }
-            }
-          }, 800);
-          return;
-        }
-        seconds--;
-      }, 1000);
+              if (serverClosing) return;
+              const gameState = await startGame(roomId);
+              if (gameState) {
+                io.to(roomId).emit("game:minigameStart", {
+                  minigame: gameState.current_minigame,
+                  round: gameState.current_round,
+                  turnOrder: gameState.turn_order,
+                });
+                if (gameState.current_minigame === "preguntas") {
+                  await startPreguntasGame(roomId);
+                }
+              }
+            }, 800);
+            return;
+          }
+          seconds--;
+        }, 1000),
+        timeout: null,
+      };
+      countdownStates.set(roomId, state);
 
       callback({ ok: true });
     } catch (err: any) {
@@ -964,46 +1103,88 @@ io.on("connection", (socket) => {
 
   socket.on("player:reconnect", async (data, callback) => {
     try {
-      // Buscar la sesión del jugador
-      const { data: sessionData } = await supabase
-        .from("users_session")
-        .select("*")
-        .eq("id", data.session_id)
-        .single();
-
-      if (!sessionData || !sessionData.room_id) {
-        callback({ error: "Sesión no encontrada" });
+      const sessionId =
+        typeof data?.session_id === "string" ? data.session_id : "";
+      if (!sessionId) {
+        callback({ error: "Sesión inválida" });
         return;
       }
 
-      const roomId = sessionData.room_id;
-      const memory = getRoom(roomId);
-      const player = memory?.players.get(data.session_id);
-
-      if (!memory || !player) {
+      const sessionData = await fetchUserSession(sessionId);
+      if (!sessionData) {
+        callback({ error: "Sesión no encontrada" });
+        return;
+      }
+      if (!sessionData.room_id) {
         callback({ error: "La sesión ya no está en la sala" });
         return;
       }
 
-      if (getSocketRoom(socket)) handlePlayerExit(socket);
-      setSocketRoom(socket, roomId);
-      (socket.data as any).sessionId = data.session_id;
+      const roomId = sessionData.room_id;
+      let memory = getRoom(roomId);
+      if (!memory) {
+        // Server restarted/deployed: rebuild room, players, scores and gameState.
+        memory = (await hydrateRoomById(roomId)) ?? undefined;
+      }
+      if (!memory) {
+        callback({ error: "La sesión ya no está en la sala" });
+        return;
+      }
 
-      // Actualizar socket_id
-      await supabase
-        .from("users_session")
-        .update({ socket_id: socket.id, connected: true })
-        .eq("id", data.session_id);
+      const player = memory.players.get(sessionId);
+      if (!player) {
+        // Removed by leave/disconnect/rematch before the restart.
+        callback({ error: "La sesión ya no está en la sala" });
+        return;
+      }
+
+      if (getSocketRoom(socket) && getSocketRoom(socket) !== memory.room.id) {
+        handlePlayerExit(socket);
+      }
+      detachOtherSockets(sessionId, socket);
+      setSocketRoom(socket, memory.room.id);
+      (socket.data as any).sessionId = sessionId;
+
+      const session = {
+        ...sessionData,
+        socket_id: socket.id,
+        room_id: memory.room.id,
+        connected: true,
+      };
+      void persistSessionConnected(sessionId, socket.id);
+
+      const phase = deriveReconnectPhase(memory);
+      const leaderboard =
+        phase === "ended" ? await getLeaderboard(memory.room.id) : undefined;
+      const resume = Boolean(memory.needsResume);
+      if (resume) memory.needsResume = false;
 
       callback({
         ok: true,
-        session: sessionData,
+        session,
         player,
         room: memory.room,
         players: Array.from(memory.players.values()),
+        gameState: summarizeGameStateForClient(memory.gameState),
+        phase,
+        currentTurn: getActiveTurnId(memory),
+        leaderboard,
       });
 
-      io.to(roomId).emit("player:reconnected", { session: sessionData });
+      io.to(memory.room.id).emit("player:reconnected", {
+        session,
+        player,
+        players: Array.from(memory.players.values()),
+        room: memory.room,
+        host_id: memory.room.host_id,
+      });
+
+      if (resume) {
+        // Give the client a tick to apply the ack state before game events.
+        setTimeout(() => {
+          void resumeRoomAfterRestart(memory!.room.id);
+        }, 50);
+      }
     } catch (err: any) {
       callback({ error: err.message });
     }
@@ -1014,6 +1195,13 @@ io.on("connection", (socket) => {
   /* ------------------------------------------------------------------ */
 
   socket.on("disconnect", () => {
+    const sessionId = (socket.data as any).sessionId as string | undefined;
+    if (serverClosing) {
+      // Shutdown/deploy: players remain in the room (room_players untouched);
+      // only mark the session offline best-effort.
+      if (sessionId) markSessionOffline(sessionId);
+      return;
+    }
     // Cerrar navegador / cortar conexión = abandonar la sala y liberar el lugar.
     handlePlayerExit(socket);
   });
@@ -1089,9 +1277,61 @@ httpServer.on("request", (req, res) => {
 });
 
 /* ------------------------------------------------------------------ */
-/*  Iniciar servidor                                                  */
+/*  Iniciar servidor / cierre ordenado                                */
 /* ------------------------------------------------------------------ */
 
 httpServer.listen(PORT, () => {
   console.log(`Servidor WATAQUIZ escuchando en http://localhost:${PORT}`);
+});
+
+let shutdownStarted = false;
+
+export async function gracefulShutdown(signal: string): Promise<void> {
+  if (shutdownStarted) return;
+  shutdownStarted = true;
+  serverClosing = true;
+  console.log(
+    `[shutdown] ${signal} recibido: cerrando sin eliminar jugadores de las salas...`
+  );
+
+  // Stop every active timer so no minigame/countdown step runs mid-shutdown.
+  for (const roomId of Array.from(roomTimers.keys())) clearRoomTimer(roomId);
+  for (const roomId of Array.from(rematchStates.keys())) {
+    clearRematchState(roomId);
+  }
+  for (const roomId of Array.from(countdownStates.keys())) clearCountdown(roomId);
+
+  // Let queued persistence finish before the process exits.
+  await flushPersistence(2000);
+
+  await new Promise<void>((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      resolve();
+    };
+    try {
+      io.close(finish);
+    } catch {
+      finish();
+    }
+    setTimeout(finish, 400);
+  });
+
+  try {
+    httpServer.close();
+    (httpServer as any).closeAllConnections?.();
+  } catch {
+    /* ignore */
+  }
+
+  process.exit(0);
+}
+
+process.on("SIGTERM", () => {
+  void gracefulShutdown("SIGTERM");
+});
+process.on("SIGINT", () => {
+  void gracefulShutdown("SIGINT");
 });
