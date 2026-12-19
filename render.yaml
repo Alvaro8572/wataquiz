@@ -1,32 +1,27 @@
-{
-  "$schema": "https://raw.githubusercontent.com/render-oss/render-spec/main/schema.json",
-  "services": [
-    {
-      "type": "web",
-      "name": "wataquiz-server",
-      "runtime": "node",
-      "buildCommand": "pnpm install --filter @wataquiz/server --filter @wataquiz/shared && pnpm --filter @wataquiz/server build",
-      "startCommand": "pnpm --filter @wataquiz/server start",
-      "envVars": [
-        { "key": "SUPABASE_URL", "sync": false },
-        { "key": "SUPABASE_SERVICE_ROLE_KEY", "sync": false },
-        { "key": "PORT", "value": "4000" },
-        { "key": "CORS_ORIGIN", "value": "https://tu-dominio-frontend.com" }
-      ],
-      "healthCheckPath": "/",
-      "autoDeploy": true
-    },
-    {
-      "type": "web",
-      "name": "wataquiz-client",
-      "runtime": "node",
-      "buildCommand": "pnpm install --filter @wataquiz/client --filter @wataquiz/shared && pnpm --filter @wataquiz/client build",
-      "startCommand": "pnpm --filter @wataquiz/client preview",
-      "envVars": [
-        { "key": "VITE_SUPABASE_URL", "sync": false },
-        { "key": "VITE_SUPABASE_ANON_KEY", "sync": false }
-      ],
-      "autoDeploy": true
-    }
-  ]
-}
+services:
+  - type: web
+    name: wataquiz-server
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: pnpm install --frozen-lockfile --filter @wataquiz/server --filter @wataquiz/shared && pnpm --filter @wataquiz/server build
+    startCommand: pnpm --filter @wataquiz/server start
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: CORS_ORIGIN
+        value: https://wataquiz-client.onrender.com
+
+  - type: web
+    name: wataquiz-client
+    runtime: static
+    buildCommand: pnpm install --frozen-lockfile --filter @wataquiz/client --filter @wataquiz/shared && pnpm --filter @wataquiz/client build
+    staticPublishPath: ./apps/client/dist
+    autoDeployTrigger: commit
+    envVars:
+      - key: VITE_SOCKET_URL
+        value: https://wataquiz-server.onrender.com

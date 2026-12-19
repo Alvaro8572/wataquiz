@@ -2,6 +2,13 @@
 
 Juego multijugador online (3–10 jugadores) de minijuegos de preguntas, competitivo pero no tóxico, mobile-first, en español.
 
+## Deploy público (Render)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Alvaro8572/wataquiz)
+
+Al desplegar el Blueprint, Render pide `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`. URLs esperadas:
+- App: `https://wataquiz-client.onrender.com`
+- Server: `https://wataquiz-server.onrender.com`
+
 ## Alcance actual (F0 + F1)
 - Infra: Render + Supabase + CI básico + ping anti-sueño.
 - Salas + Lobby (código 6 alfanuméricos, toggle público/privado, 3–10 jugadores, nickname sin espacios 12 chars case-insensitive, avatar de 8 fotos).
