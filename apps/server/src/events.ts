@@ -188,8 +188,8 @@ const REMATCH_WINDOW_MS = 15000;
 // Papa caliente timings (60s per turn, reset on each new potato)
 const PAPA_QUESTION_MS = PAPA_CALIENTE_CONFIG.timerSeconds * 1000;
 const PAPA_ROUND_START_DELAY_MS = 900;
-const PAPA_TURN_REVEAL_MS = 1800;
-const PAPA_ROUND_END_DELAY_MS = 2200;
+const PAPA_TURN_REVEAL_MS = 1600;
+const PAPA_ROUND_END_DELAY_MS = 1800;
 // Minijuegos con flujo completo en el servidor; el resto se saltea hasta implementarse.
 const IMPLEMENTED_MINIGAMES = new Set<string>(["preguntas", "papa_caliente"]);
 

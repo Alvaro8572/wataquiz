@@ -242,6 +242,7 @@ export function PapaCalienteGame() {
   const sessionId = session?.id ?? null;
   const isHolder = Boolean(sessionId && holderId === sessionId);
   const showReveal = Boolean(reveal);
+  const inQuestionView = Boolean(question) && !reveal;
   const isLow = timer <= 10;
   const pct = Math.max(0, Math.min(100, (timer / Math.max(1, totalTimer)) * 100));
 
@@ -321,7 +322,9 @@ export function PapaCalienteGame() {
   const step = 360 / ringCount;
 
   return (
-    <div className="screen papa-screen">
+    <div
+      className={`screen papa-screen${inQuestionView ? " papa-question-view" : ""}`}
+    >
       <header className="game-top">
         <div className="game-meta">
           <span className="game-meta-label">Minijuego</span>
@@ -329,7 +332,11 @@ export function PapaCalienteGame() {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <span className={`turn-pill${isHolder ? " me" : ""}`}>
-            {isHolder ? "🥔 ¡Tenés la papa!" : `Ronda ${round}/${totalRounds}`}
+            {isHolder
+              ? inQuestionView
+                ? "🎯 ¡Tu turno!"
+                : "🥔 ¡Tenés la papa!"
+              : `Ronda ${round}/${totalRounds}`}
           </span>
           <div className="timer-wrap">
             <span className={`timer-value${isLow ? " low" : ""}`}>
@@ -346,232 +353,220 @@ export function PapaCalienteGame() {
         />
       </div>
 
-      <main className="page page-wide papa-main">
-        <section className={`papa-stage${reveal?.exploded ? " shaking" : ""}`}>
-          <div className="papa-ring-meta">
-            <span className="chip">🥔 {aliveCount} en juego</span>
-            {holderId && (
-              <span className={`papa-holder-tag${isHolder ? " me" : ""}`}>
-                {isHolder ? "¡Tenés la papa!" : `${holderName} tiene la papa`}
-              </span>
-            )}
-          </div>
-
-          <div
-            className="papa-stage-circle"
-            style={
-              {
-                "--papa-count": ringCount,
-              } as CSSProperties
-            }
-          >
-            <div className="papa-stage-glow" aria-hidden="true" />
-            {orderedPlayers.map((player, index) => {
-              const angle = index * step + ringRotation;
-              const active = player.session_id === holderId;
-              const eliminated =
-                eliminatedIds.includes(player.session_id) ||
-                (reveal?.eliminated === player.session_id);
-              const exploded = Boolean(
-                reveal?.exploded && reveal.eliminated === player.session_id
-              );
-              const winner = Boolean(
-                reveal?.roundOver && reveal.winner === player.session_id
-              );
-              const isMe = player.session_id === sessionId;
-              return (
-                <div
-                  key={player.session_id}
-                  className={`papa-node${active ? " active" : ""}${
-                    eliminated ? " eliminated" : ""
-                  }${exploded ? " exploded" : ""}${winner ? " winner" : ""}${
-                    isMe ? " me" : ""
-                  }`}
-                  style={{
-                    transform: `rotate(${angle}deg) translateY(calc(-1 * var(--papa-radius))) rotate(${-angle}deg)`,
-                  }}
-                >
-                  <div className="papa-avatar-wrap">
-                    <img
-                      src={avatarUrl(player.avatar_id)}
-                      alt={player.nickname}
-                      className="papa-avatar"
-                      onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).style.visibility =
-                          "hidden";
-                      }}
-                    />
-                    {active && !eliminated && (
-                      <span className="papa-potato" aria-label="Papa caliente">
-                        🥔
-                      </span>
-                    )}
-                    {exploded && (
-                      <span className="papa-boom" aria-hidden="true">
-                        💥
-                      </span>
-                    )}
-                    {winner && (
-                      <span className="papa-winner-badge" aria-label="Ganador">
-                        🏆
-                      </span>
-                    )}
-                  </div>
-                  <span className="papa-nickname">
-                    {player.nickname}
-                    {isMe ? " (vos)" : ""}
+      <main
+        className={`page page-wide papa-main${
+          inQuestionView ? " papa-main-question" : " papa-main-carousel"
+        }`}
+      >
+        {!inQuestionView && (
+          <>
+            <section
+              className={`papa-stage${reveal?.exploded ? " shaking" : ""}`}
+            >
+              <div className="papa-ring-meta">
+                <span className="chip">🥔 {aliveCount} en juego</span>
+                {holderId && (
+                  <span className={`papa-holder-tag${isHolder ? " me" : ""}`}>
+                    {isHolder
+                      ? "¡Tenés la papa!"
+                      : `${holderName} tiene la papa`}
                   </span>
-                </div>
-              );
-            })}
-            <div className="papa-stage-center" aria-hidden="true">
-              <span>🥔</span>
-            </div>
-          </div>
-        </section>
-
-        <section className="papa-question-card">
-          {!question && (
-            <div className="papa-waiting">
-              <span className="dots">
-                <span />
-                <span />
-                <span />
-              </span>
-              <span>Repartiendo la papa…</span>
-            </div>
-          )}
-
-          {question && (
-            <>
-              <div className="papa-question-head">
-                <span className="chip">
-                  {round}/{totalRounds}
-                </span>
-                {question.tematica ? (
-                  <span className="chip">
-                    {question.tematica}
-                    {question.subtematica ? ` · ${question.subtematica}` : ""}
-                  </span>
-                ) : null}
+                )}
               </div>
 
-              <h2 className="question-text papa-question-text">
-                {question.enunciado}
-              </h2>
-
-              {question.media_url && (
-                <div className="question-media">
-                  {mediaError ? (
-                    <div className="media-error">
-                      No se pudo cargar el medio de la pregunta
-                    </div>
-                  ) : isGifOrImage ? (
-                    <img
-                      src={question.media_url}
-                      alt="Pregunta"
-                      onError={() => setMediaError(true)}
-                    />
-                  ) : question.media_type === "audio" ? (
-                    <audio
-                      key={question.id}
-                      ref={(el) => {
-                        mediaRef.current = el;
-                      }}
-                      controls
-                      autoPlay
-                      src={question.media_url}
-                      onError={() => setMediaError(true)}
-                    />
-                  ) : (
-                    <video
-                      key={question.id}
-                      ref={(el) => {
-                        mediaRef.current = el;
-                      }}
-                      controls
-                      autoPlay
-                      muted
-                      playsInline
-                      src={question.media_url}
-                      style={{
-                        maxWidth: "100%",
-                        maxHeight: 220,
-                        borderRadius: 14,
-                      }}
-                      onError={() => setMediaError(true)}
-                    />
-                  )}
-                </div>
-              )}
-
-              <div className="option-grid papa-options">
-                {(question.opciones ?? []).map((option, index) => {
-                  const isSelected = selectedAnswer === option;
-                  const isCorrect =
-                    showReveal && option === reveal?.correcta;
-                  const isWrong =
-                    showReveal &&
-                    isSelected &&
-                    option !== reveal?.correcta;
-                  const disabled =
-                    showReveal || !isHolder || answerLocked;
+              <div
+                className="papa-stage-circle"
+                style={
+                  {
+                    "--papa-count": ringCount,
+                  } as CSSProperties
+                }
+              >
+                <div className="papa-stage-glow" aria-hidden="true" />
+                {orderedPlayers.map((player, index) => {
+                  const angle = index * step + ringRotation;
+                  const active = player.session_id === holderId;
+                  const eliminated =
+                    eliminatedIds.includes(player.session_id) ||
+                    (reveal?.eliminated === player.session_id);
+                  const exploded = Boolean(
+                    reveal?.exploded && reveal.eliminated === player.session_id
+                  );
+                  const winner = Boolean(
+                    reveal?.roundOver && reveal.winner === player.session_id
+                  );
+                  const isMe = player.session_id === sessionId;
                   return (
-                    <button
-                      key={`${option}-${index}`}
-                      className={`option${isSelected ? " selected" : ""}${
-                        isCorrect ? " correct" : ""
-                      }${isWrong ? " wrong" : ""}`}
-                      onClick={() => handleAnswer(option)}
-                      disabled={disabled}
+                    <div
+                      key={player.session_id}
+                      className={`papa-node${active ? " active" : ""}${
+                        eliminated ? " eliminated" : ""
+                      }${exploded ? " exploded" : ""}${
+                        winner ? " winner" : ""
+                      }${isMe ? " me" : ""}`}
+                      style={{
+                        transform: `rotate(${angle}deg) translateY(calc(-1 * var(--papa-radius))) rotate(${-angle}deg)`,
+                      }}
                     >
-                      <span className="option-key">
-                        {OPTION_KEYS[index] ?? index + 1}
+                      <div className="papa-avatar-wrap">
+                        <img
+                          src={avatarUrl(player.avatar_id)}
+                          alt={player.nickname}
+                          className="papa-avatar"
+                          onError={(e) => {
+                            (
+                              e.currentTarget as HTMLImageElement
+                            ).style.visibility = "hidden";
+                          }}
+                        />
+                        {active && !eliminated && (
+                          <span
+                            className="papa-potato"
+                            aria-label="Papa caliente"
+                          >
+                            🥔
+                          </span>
+                        )}
+                        {exploded && (
+                          <span className="papa-boom" aria-hidden="true">
+                            💥
+                          </span>
+                        )}
+                        {winner && (
+                          <span
+                            className="papa-winner-badge"
+                            aria-label="Ganador"
+                          >
+                            🏆
+                          </span>
+                        )}
+                      </div>
+                      <span className="papa-nickname">
+                        {player.nickname}
+                        {isMe ? " (vos)" : ""}
                       </span>
-                      <span>{option}</span>
-                    </button>
+                    </div>
                   );
                 })}
               </div>
+            </section>
 
-              {!isHolder && !showReveal && (
-                <div className="waiting-turn papa-waiting-turn">
-                  <span className="dots">
-                    <span />
-                    <span />
-                    <span />
-                  </span>
-                  <span>
-                    {activeNickname ? (
-                      <>
-                        Turno de <strong>{activeNickname}</strong> · tenés la
-                        papa
-                      </>
-                    ) : (
-                      "Esperando la respuesta…"
-                    )}
-                  </span>
-                </div>
-              )}
+            {reveal ? (
+              <div
+                className={`reveal-banner papa-reveal${
+                  reveal.roundOver && reveal.winner
+                    ? " win"
+                    : reveal.exploded
+                    ? " bad"
+                    : " ok"
+                }`}
+                role="status"
+                aria-live="polite"
+              >
+                {revealMessage()}
+              </div>
+            ) : (
+              <div className="papa-waiting papa-waiting-banner">
+                <span className="dots">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                <span>Preparando la próxima pregunta…</span>
+              </div>
+            )}
+          </>
+        )}
 
-              {showReveal && reveal && (
-                <div
-                  className={`reveal-banner papa-reveal${
-                    reveal.roundOver && reveal.winner
-                      ? " win"
-                      : reveal.exploded
-                      ? " bad"
-                      : " ok"
-                  }`}
-                  role="status"
-                  aria-live="polite"
-                >
-                  {revealMessage()}
-                </div>
-              )}
-            </>
-          )}
-        </section>
+        {inQuestionView && question && (
+          <section className="papa-question-card">
+            <div className="papa-question-head">
+              <span className="chip">
+                {round}/{totalRounds}
+              </span>
+              <span className={`papa-turn-chip${isHolder ? " me" : ""}`}>
+                {isHolder
+                  ? "🎯 ¡Tu turno!"
+                  : `🥔 ${activeNickname ?? holderName}`}
+              </span>
+              {question.tematica ? (
+                <span className="chip">
+                  {question.tematica}
+                  {question.subtematica ? ` · ${question.subtematica}` : ""}
+                </span>
+              ) : null}
+            </div>
+
+            <h2 className="question-text papa-question-text">
+              {question.enunciado}
+            </h2>
+
+            {question.media_url && (
+              <div className="question-media papa-question-media">
+                {mediaError ? (
+                  <div className="media-error">
+                    No se pudo cargar el medio de la pregunta
+                  </div>
+                ) : isGifOrImage ? (
+                  <img
+                    src={question.media_url}
+                    alt="Pregunta"
+                    onError={() => setMediaError(true)}
+                  />
+                ) : question.media_type === "audio" ? (
+                  <audio
+                    key={question.id}
+                    ref={(el) => {
+                      mediaRef.current = el;
+                    }}
+                    controls
+                    autoPlay
+                    src={question.media_url}
+                    onError={() => setMediaError(true)}
+                  />
+                ) : (
+                  <video
+                    key={question.id}
+                    ref={(el) => {
+                      mediaRef.current = el;
+                    }}
+                    controls
+                    autoPlay
+                    muted
+                    playsInline
+                    src={question.media_url}
+                    style={{
+                      maxWidth: "100%",
+                      maxHeight: 180,
+                      borderRadius: 14,
+                    }}
+                    onError={() => setMediaError(true)}
+                  />
+                )}
+              </div>
+            )}
+
+            <div className="option-grid papa-options">
+              {(question.opciones ?? []).map((option, index) => {
+                const isSelected = selectedAnswer === option;
+                const disabled = !isHolder || answerLocked;
+                return (
+                  <button
+                    key={`${option}-${index}`}
+                    className={`option${isSelected ? " selected" : ""}`}
+                    onClick={() => handleAnswer(option)}
+                    disabled={disabled}
+                  >
+                    <span className="option-key">
+                      {OPTION_KEYS[index] ?? index + 1}
+                    </span>
+                    <span>{option}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
       </main>
     </div>
   );
