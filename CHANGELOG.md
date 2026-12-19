@@ -3,6 +3,13 @@
 Todos los cambios notables de WATAQUIZ se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y el versionado sigue [SemVer](https://semver.org/lang/es/) (`MAJOR.MINOR.PATCH`).
 
+## [0.8.0] - 2026-12-19
+
+### Commits
+
+- feat: add Fútbol Jugadores identification questions
+- docs: record reconnect resync fix
+
 ## [0.7.1] - 2026-12-19
 
 ### Commits
