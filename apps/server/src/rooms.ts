@@ -881,6 +881,7 @@ export interface LeaveRoomResult {
   hostId: SessionId | null;
   newHostId: SessionId | null;
   comboActiveLeft: boolean;
+  respuestasPlayerLeft: boolean;
 }
 
 /** Quita al jugador del estado de partida en curso sin romper turnos/índices. */
@@ -909,6 +910,40 @@ function removeFromGameState(gameState: GameState, sessionId: SessionId): void {
     );
     payload.roundIndex = Math.max(0, roundIndex - removedBefore);
     payload.totalRounds = payload.roundOrder.length;
+  }
+
+  // Respuestas locas: limpiar la respuesta y el voto del jugador que sale.
+  if (
+    payload.answers &&
+    typeof payload.answers === "object" &&
+    !(payload.answers instanceof Map) &&
+    !Array.isArray(payload.answers)
+  ) {
+    if (Object.prototype.hasOwnProperty.call(payload.answers, sessionId)) {
+      delete payload.answers[sessionId];
+    }
+    if (payload.answerIds && typeof payload.answerIds === "object") {
+      delete payload.answerIds[sessionId];
+    }
+    if (Array.isArray(payload.ballot)) {
+      const removedIds = new Set(
+        payload.ballot
+          .filter((entry: any) => entry?.playerId === sessionId)
+          .map((entry: any) => entry.id)
+      );
+      payload.ballot = payload.ballot.filter(
+        (entry: any) => entry?.playerId !== sessionId
+      );
+      if (payload.votes && typeof payload.votes === "object") {
+        delete payload.votes[sessionId];
+        for (const [voterId, targetId] of Object.entries(payload.votes)) {
+          if (removedIds.has(targetId)) delete payload.votes[voterId];
+        }
+      }
+    }
+    if (payload.totalVotes && typeof payload.totalVotes === "object") {
+      delete payload.totalVotes[sessionId];
+    }
   }
 
   // Preguntas: índice del jugador activo dentro de turn_order
@@ -960,6 +995,8 @@ export function leaveRoom(sessionId: SessionId): LeaveRoomResult | null {
     const comboActiveLeft =
       memory.gameState?.current_minigame === "combostreak" &&
       (memory.gameState.payload_json as any)?.activePlayerId === sessionId;
+    const respuestasPlayerLeft =
+      memory.gameState?.current_minigame === "respuestas_locas";
 
     memory.players.delete(sessionId);
     // Limpiar puntajes del jugador que se fue
@@ -1021,6 +1058,7 @@ export function leaveRoom(sessionId: SessionId): LeaveRoomResult | null {
         hostId: null,
         newHostId: null,
         comboActiveLeft,
+        respuestasPlayerLeft,
       };
     }
 
@@ -1070,6 +1108,7 @@ export function leaveRoom(sessionId: SessionId): LeaveRoomResult | null {
       hostId: memory.room.host_id,
       newHostId,
       comboActiveLeft,
+      respuestasPlayerLeft,
     };
   }
 

@@ -59,6 +59,23 @@ import {
   type ComboStreakPayload,
   type ComboStreakReason,
 } from "./games/combo-streak";
+import {
+  createRespuestasPayload,
+  loadRespuestasPrompts,
+  pickRespuestasPrompt,
+  submitRespuestasAnswer,
+  hasAnswered,
+  fillMissingRespuestasAnswers,
+  buildRespuestasBallot,
+  submitRespuestasVote,
+  countRespuestasVotes,
+  resolveRespuestasVotes,
+  RESPUESTAS_ANSWER_MS,
+  RESPUESTAS_VOTE_MS,
+  RESPUESTAS_MAX_ANSWER_LENGTH,
+  type RespuestasLocasPayload,
+  type RespuestasPrompt,
+} from "./games/respuestas-locas";
 import { createTiebreak, processTiebreakAnswer } from "./games/leaderboard";
 
 dotenv.config();
@@ -135,6 +152,9 @@ function processSessionLeave(sessionId: string): void {
   if (result.remaining.length > 0 && result.comboActiveLeft) {
     void handleComboActivePlayerLeft(result.roomId);
   }
+  if (result.remaining.length > 0 && result.respuestasPlayerLeft) {
+    handleRespuestasPlayerLeft(result.roomId);
+  }
 
   const rematch = rematchStates.get(result.roomId);
   if (rematch && result.remaining.length > 0) {
@@ -210,11 +230,15 @@ const PAPA_ROUND_END_DELAY_MS = 1800;
 const COMBO_CATEGORY_MS = 1800;
 const COMBO_REVEAL_MS = 2200;
 const COMBO_FIRST_ROUND_DELAY_MS = 600;
+// Respuestas locas timings: first mount delay and reveal after voting.
+const RESPUESTAS_FIRST_DELAY_MS = 600;
+const RESPUESTAS_REVEAL_MS = 5000;
 // Minijuegos con flujo completo en el servidor; el resto se saltea hasta implementarse.
 const IMPLEMENTED_MINIGAMES = new Set<string>([
   "preguntas",
   "papa_caliente",
   "combostreak",
+  "respuestas_locas",
 ]);
 
 interface RematchState {
@@ -288,11 +312,18 @@ interface ComboRevealSyncState {
 }
 const comboRevealByRoom = new Map<string, ComboRevealSyncState>();
 
+interface RespuestasRevealSyncState {
+  event: any;
+  endsAt: number;
+}
+const respuestasRevealByRoom = new Map<string, RespuestasRevealSyncState>();
+
 function clearGameSyncState(roomId: string): void {
   rouletteStateByRoom.delete(roomId);
   revealStateByRoom.delete(roomId);
   papaRevealByRoom.delete(roomId);
   comboRevealByRoom.delete(roomId);
+  respuestasRevealByRoom.delete(roomId);
 }
 
 function broadcastRematchUpdate(
@@ -443,7 +474,12 @@ async function advanceAfterLeaderboard(roomId: string): Promise<void> {
 
   clearRematchState(roomId);
 
-  if (next === "preguntas" || next === "papa_caliente" || next === "combostreak") {
+  if (
+    next === "preguntas" ||
+    next === "papa_caliente" ||
+    next === "combostreak" ||
+    next === "respuestas_locas"
+  ) {
     clearRoomTimer(roomId);
     clearGameSyncState(roomId);
     gameState.current_minigame = next;
@@ -1613,6 +1649,378 @@ async function endComboStreak(roomId: string): Promise<void> {
   });
 }
 
+/* ------------------------------------------------------------------ */
+/*  Respuestas locas: flujo completo                                  */
+/* ------------------------------------------------------------------ */
+
+let respuestasPromptsCache: RespuestasPrompt[] | null = null;
+
+function getRespuestasPrompts(): RespuestasPrompt[] {
+  if (!respuestasPromptsCache) {
+    respuestasPromptsCache = loadRespuestasPrompts();
+  }
+  return respuestasPromptsCache;
+}
+
+interface RespuestasContext {
+  memory: RoomMemory;
+  gameState: GameState;
+  payload: RespuestasLocasPayload;
+}
+
+function getRespuestasContext(roomId: string): RespuestasContext | null {
+  const memory = getRoom(roomId);
+  if (!memory || !memory.gameState) return null;
+  if (memory.gameState.current_minigame !== "respuestas_locas") return null;
+
+  const raw = memory.gameState.payload_json as any;
+  if (!raw || typeof raw !== "object") return null;
+  if (!Array.isArray(raw.promptBag)) raw.promptBag = [];
+  if (!raw.answers || typeof raw.answers !== "object") raw.answers = {};
+  if (!raw.answerIds || typeof raw.answerIds !== "object") raw.answerIds = {};
+  if (!Array.isArray(raw.ballot)) raw.ballot = [];
+  if (!raw.votes || typeof raw.votes !== "object") raw.votes = {};
+  if (!raw.totalVotes || typeof raw.totalVotes !== "object") raw.totalVotes = {};
+  if (typeof raw.round !== "number") raw.round = 1;
+  if (typeof raw.totalRounds !== "number") {
+    raw.totalRounds = Math.max(
+      1,
+      memory.room.config.repeticiones.respuestas_locas
+    );
+  }
+
+  return {
+    memory,
+    gameState: memory.gameState,
+    payload: raw as RespuestasLocasPayload,
+  };
+}
+
+function buildRespuestasQuestionEvent(
+  payload: RespuestasLocasPayload,
+  timerMs: number
+) {
+  return {
+    minigame: "respuestas_locas",
+    id: payload.prompt?.id ?? "",
+    round: payload.round,
+    totalRounds: payload.totalRounds,
+    enunciado: payload.prompt?.enunciado ?? "",
+    timer_ms: timerMs,
+    max_length: RESPUESTAS_MAX_ANSWER_LENGTH,
+  };
+}
+
+function emitRespuestasVoteStart(
+  roomId: string,
+  onlySocket?: Socket
+): void {
+  const ctx = getRespuestasContext(roomId);
+  if (!ctx) return;
+  const { memory, payload } = ctx;
+  const now = Date.now();
+  const endsAt = payload.timerEndsAt
+    ? Date.parse(payload.timerEndsAt)
+    : now + RESPUESTAS_VOTE_MS;
+  const remainingMs = Math.max(0, endsAt - now);
+  const playerIds = Array.from(memory.players.keys());
+  const base = {
+    minigame: "respuestas_locas",
+    round: payload.round,
+    totalRounds: payload.totalRounds,
+    prompt_id: payload.prompt?.id ?? "",
+    enunciado: payload.prompt?.enunciado ?? "",
+    answers: (payload.ballot ?? []).map((entry) => ({
+      id: entry.id,
+      text: entry.text,
+    })),
+    timer_ms: remainingMs,
+    voted_count: countRespuestasVotes(payload, playerIds),
+    total_voters: playerIds.length,
+  };
+
+  const sendTo = (sock: Socket) => {
+    const sid = (sock.data as any)?.sessionId as string | undefined;
+    if (!sid || !memory.players.has(sid)) return;
+    sock.emit("game:voteStart", {
+      ...base,
+      own_answer_id: payload.answerIds?.[sid] ?? null,
+      has_voted: Boolean(payload.votes?.[sid]),
+    });
+  };
+
+  if (onlySocket) {
+    sendTo(onlySocket);
+    return;
+  }
+  for (const sock of io.sockets.sockets.values()) {
+    if (getSocketRoom(sock) === roomId) sendTo(sock);
+  }
+}
+
+async function startRespuestasLocasGame(roomId: string): Promise<void> {
+  const memory = getRoom(roomId);
+  if (!memory || !memory.gameState) return;
+  if (memory.gameState.current_minigame !== "respuestas_locas") return;
+
+  clearRoomTimer(roomId);
+  clearGameSyncState(roomId);
+
+  const prompts = getRespuestasPrompts();
+  const ids = Array.from(memory.players.keys());
+  const totalRounds = Math.max(
+    1,
+    memory.room.config.repeticiones.respuestas_locas
+  );
+  const payload = createRespuestasPayload(totalRounds);
+  memory.gameState.payload_json = payload as any;
+  memory.gameState.current_round = 1;
+  memory.gameState.phase = "minigame";
+  memory.gameState.timer_ends_at = undefined;
+
+  if (ids.length === 0 || prompts.length === 0) {
+    payload.phase = "ended";
+    payload.completed = true;
+    await endRespuestasLocas(roomId);
+    return;
+  }
+
+  void persistGameState(roomId);
+  setRoomTimer(roomId, RESPUESTAS_FIRST_DELAY_MS, () => {
+    startRespuestasRound(roomId, 1);
+  });
+}
+
+function startRespuestasRound(roomId: string, round: number): void {
+  const ctx = getRespuestasContext(roomId);
+  if (!ctx) return;
+  const { memory, gameState, payload } = ctx;
+
+  clearRoomTimer(roomId);
+  clearGameSyncState(roomId);
+
+  if (round > payload.totalRounds || memory.players.size === 0) {
+    void endRespuestasLocas(roomId);
+    return;
+  }
+  const prompts = getRespuestasPrompts();
+  const prompt = pickRespuestasPrompt(prompts, payload);
+  if (!prompt) {
+    void endRespuestasLocas(roomId);
+    return;
+  }
+
+  const now = Date.now();
+  payload.phase = "answering";
+  payload.round = round;
+  payload.prompt = prompt;
+  payload.answers = {};
+  payload.answerIds = {};
+  payload.ballot = [];
+  payload.votes = {};
+  payload.questionStartedAt = now;
+  payload.timerEndsAt = new Date(now + RESPUESTAS_ANSWER_MS).toISOString();
+  payload.completed = false;
+
+  gameState.current_round = round;
+  gameState.phase = "minigame";
+  gameState.timer_ends_at = payload.timerEndsAt;
+  void persistGameState(roomId);
+
+  io.to(roomId).emit("game:roundStart", {
+    minigame: "respuestas_locas",
+    round,
+    totalRounds: payload.totalRounds,
+  });
+  io.to(roomId).emit("game:question", {
+    ...buildRespuestasQuestionEvent(payload, RESPUESTAS_ANSWER_MS),
+    total_players: memory.players.size,
+    submitted_count: 0,
+  });
+
+  const promptId = prompt.id;
+  const deadlineIso = payload.timerEndsAt;
+  setRoomTimer(roomId, RESPUESTAS_ANSWER_MS, () => {
+    const timeoutCtx = getRespuestasContext(roomId);
+    if (!timeoutCtx) return;
+    const timeoutPayload = timeoutCtx.payload;
+    if (timeoutPayload.phase !== "answering") return;
+    if (timeoutPayload.prompt?.id !== promptId) return;
+    if (timeoutPayload.timerEndsAt !== deadlineIso) return;
+    finishRespuestasAnswering(roomId);
+  });
+}
+
+function finishRespuestasAnswering(roomId: string): void {
+  clearRoomTimer(roomId);
+  const ctx = getRespuestasContext(roomId);
+  if (!ctx) return;
+  const { memory, gameState, payload } = ctx;
+  if (payload.phase !== "answering") return;
+
+  const playerIds = Array.from(memory.players.keys());
+  fillMissingRespuestasAnswers(payload, playerIds);
+  payload.timerEndsAt = undefined;
+  gameState.timer_ends_at = undefined;
+  void persistGameState(roomId);
+  startRespuestasVoting(roomId);
+}
+
+function startRespuestasVoting(roomId: string): void {
+  const ctx = getRespuestasContext(roomId);
+  if (!ctx) return;
+  const { memory, gameState, payload } = ctx;
+  const playerIds = Array.from(memory.players.keys());
+  buildRespuestasBallot(payload, playerIds);
+  payload.phase = "voting";
+
+  if (payload.ballot.length === 0) {
+    payload.timerEndsAt = undefined;
+    gameState.timer_ends_at = undefined;
+    void persistGameState(roomId);
+    resolveRespuestasVoting(roomId);
+    return;
+  }
+
+  const now = Date.now();
+  payload.timerEndsAt = new Date(now + RESPUESTAS_VOTE_MS).toISOString();
+  gameState.timer_ends_at = payload.timerEndsAt;
+  void persistGameState(roomId);
+  emitRespuestasVoteStart(roomId);
+
+  const deadlineIso = payload.timerEndsAt;
+  setRoomTimer(roomId, RESPUESTAS_VOTE_MS, () => {
+    const timeoutCtx = getRespuestasContext(roomId);
+    if (!timeoutCtx) return;
+    const timeoutPayload = timeoutCtx.payload;
+    if (timeoutPayload.phase !== "voting") return;
+    if (timeoutPayload.timerEndsAt !== deadlineIso) return;
+    resolveRespuestasVoting(roomId);
+  });
+}
+
+function resolveRespuestasVoting(roomId: string): void {
+  clearRoomTimer(roomId);
+  const ctx = getRespuestasContext(roomId);
+  if (!ctx) return;
+  const { memory, gameState, payload } = ctx;
+  if (payload.phase !== "voting") return;
+
+  const playerIds = Array.from(memory.players.keys());
+  const outcome = resolveRespuestasVotes(payload, playerIds);
+  for (const award of outcome.awarded) {
+    void saveScore(roomId, award.session_id, "respuestas_locas", award.points);
+  }
+
+  payload.phase = "reveal";
+  payload.timerEndsAt = undefined;
+  gameState.timer_ends_at = undefined;
+  if (!getRoom(roomId)) return;
+  void persistGameState(roomId);
+
+  const revealEvent = {
+    minigame: "respuestas_locas",
+    round: payload.round,
+    total_rounds: payload.totalRounds,
+    prompt_id: payload.prompt?.id ?? "",
+    enunciado: payload.prompt?.enunciado ?? "",
+    results: outcome.results,
+    votes_cast: outcome.votes_cast,
+    awarded: outcome.awarded,
+  };
+  respuestasRevealByRoom.set(roomId, {
+    event: revealEvent,
+    endsAt: Date.now() + RESPUESTAS_REVEAL_MS,
+  });
+  io.to(roomId).emit("game:reveal", revealEvent);
+
+  setRoomTimer(roomId, RESPUESTAS_REVEAL_MS, () => {
+    advanceRespuestasRound(roomId);
+  });
+}
+
+function advanceRespuestasRound(roomId: string): void {
+  const ctx = getRespuestasContext(roomId);
+  if (!ctx) return;
+  const { payload } = ctx;
+  if (payload.phase === "ended") return;
+  const next = (payload.round ?? 0) + 1;
+  if (next > payload.totalRounds) {
+    void endRespuestasLocas(roomId);
+    return;
+  }
+  startRespuestasRound(roomId, next);
+}
+
+function handleRespuestasPlayerLeft(roomId: string): void {
+  const ctx = getRespuestasContext(roomId);
+  if (!ctx) return;
+  const { memory, gameState, payload } = ctx;
+  if (payload.phase === "ended" || payload.phase === "reveal") return;
+
+  const playerIds = Array.from(memory.players.keys());
+  if (playerIds.length === 0) {
+    void endRespuestasLocas(roomId);
+    return;
+  }
+
+  if (payload.phase === "answering") {
+    if (
+      payload.prompt &&
+      playerIds.every((id) => hasAnswered(payload, id))
+    ) {
+      finishRespuestasAnswering(roomId);
+    }
+    return;
+  }
+
+  if (payload.phase === "voting") {
+    if (payload.ballot.length === 0) {
+      clearRoomTimer(roomId);
+      payload.timerEndsAt = undefined;
+      gameState.timer_ends_at = undefined;
+      resolveRespuestasVoting(roomId);
+      return;
+    }
+    const allVoted = playerIds.every((id) =>
+      Object.prototype.hasOwnProperty.call(payload.votes ?? {}, id)
+    );
+    if (allVoted) {
+      clearRoomTimer(roomId);
+      payload.timerEndsAt = undefined;
+      gameState.timer_ends_at = undefined;
+      resolveRespuestasVoting(roomId);
+    }
+  }
+}
+
+async function endRespuestasLocas(roomId: string): Promise<void> {
+  clearRoomTimer(roomId);
+  const ctx = getRespuestasContext(roomId);
+  if (!ctx) return;
+  const { gameState, payload } = ctx;
+
+  payload.phase = "ended";
+  payload.completed = true;
+  payload.timerEndsAt = undefined;
+  gameState.timer_ends_at = undefined;
+  clearGameSyncState(roomId);
+  void persistGameState(roomId);
+
+  io.to(roomId).emit("game:minigameEnd", { minigame: "respuestas_locas" });
+
+  const players = await getLeaderboard(roomId);
+  if (!getRoom(roomId)) return;
+  io.to(roomId).emit("game:leaderboard", {
+    players,
+    duration_ms: LEADERBOARD_MS,
+  });
+
+  setRoomTimer(roomId, LEADERBOARD_MS, () => {
+    void advanceAfterLeaderboard(roomId);
+  });
+}
+
 async function startMinigameFlow(roomId: string): Promise<void> {
   const memory = getRoom(roomId);
   if (!memory || !memory.gameState) return;
@@ -1623,6 +2031,8 @@ async function startMinigameFlow(roomId: string): Promise<void> {
     await startPapaCalienteGame(roomId);
   } else if (minigame === "combostreak") {
     await startComboStreakGame(roomId);
+  } else if (minigame === "respuestas_locas") {
+    await startRespuestasLocasGame(roomId);
   }
 }
 
@@ -1709,6 +2119,51 @@ function emitCurrentGameSync(socket: Socket, roomId: string): void {
   if (!socket.connected) return;
 
   const memory = getRoom(roomId);
+
+  if (memory?.gameState?.current_minigame === "respuestas_locas") {
+    const rctx = getRespuestasContext(roomId);
+    if (!rctx) return;
+    const { payload } = rctx;
+    const sid = (socket.data as any)?.sessionId as string | undefined;
+
+    if (payload.phase === "answering" && payload.prompt) {
+      const now = Date.now();
+      const endsAt = payload.timerEndsAt
+        ? Date.parse(payload.timerEndsAt)
+        : (payload.questionStartedAt ?? now) + RESPUESTAS_ANSWER_MS;
+      const remainingMs = Math.max(0, endsAt - now);
+      if (remainingMs <= 0) return;
+      const playerIds = Array.from(rctx.memory.players.keys());
+      const submitted = playerIds.filter((id) =>
+        hasAnswered(payload, id)
+      ).length;
+      socket.emit("game:roundStart", {
+        minigame: "respuestas_locas",
+        round: payload.round,
+        totalRounds: payload.totalRounds,
+      });
+      socket.emit("game:question", {
+        ...buildRespuestasQuestionEvent(payload, remainingMs),
+        total_players: playerIds.length,
+        submitted_count: submitted,
+        has_answered: Boolean(sid && hasAnswered(payload, sid)),
+      });
+      return;
+    }
+
+    if (payload.phase === "voting") {
+      emitRespuestasVoteStart(roomId, socket);
+      return;
+    }
+
+    if (payload.phase === "reveal") {
+      const reveal = respuestasRevealByRoom.get(roomId);
+      if (reveal && Date.now() <= reveal.endsAt + 500) {
+        socket.emit("game:reveal", reveal.event);
+      }
+    }
+    return;
+  }
 
   if (memory?.gameState?.current_minigame === "combostreak") {
     const cctx = getComboContext(roomId);
@@ -1838,6 +2293,9 @@ function getActiveTurnId(memory: RoomMemory): string | null {
   const gameState = memory.gameState;
   if (!gameState) return null;
   const payload: any = gameState.payload_json;
+  if (gameState.current_minigame === "respuestas_locas") {
+    return null;
+  }
   if (
     gameState.current_minigame === "combostreak" &&
     typeof payload?.activePlayerId === "string"
@@ -2106,6 +2564,52 @@ io.on("connection", (socket) => {
         return;
       }
 
+      if (memory.gameState.current_minigame === "respuestas_locas") {
+        const rctx = getRespuestasContext(roomId);
+        if (!rctx) {
+          callback({ error: "No hay pregunta activa" });
+          return;
+        }
+        const { payload } = rctx;
+        const playerId = (socket.data as any).sessionId ?? socket.id;
+        if (!rctx.memory.players.has(playerId)) {
+          callback({ error: "No estás en la partida" });
+          return;
+        }
+        if (payload.phase !== "answering" || !payload.prompt) {
+          callback({ error: "No hay pregunta activa" });
+          return;
+        }
+        if (hasAnswered(payload, playerId)) {
+          callback({ error: "Ya respondiste" });
+          return;
+        }
+        const result = submitRespuestasAnswer(
+          payload,
+          playerId,
+          typeof data?.answer === "string" ? data.answer : ""
+        );
+        if (!result.ok) {
+          callback({ error: result.error });
+          return;
+        }
+        void persistGameState(roomId);
+        const playerIds = Array.from(rctx.memory.players.keys());
+        const submitted = playerIds.filter((id) =>
+          hasAnswered(payload, id)
+        ).length;
+        io.to(roomId).emit("game:answerUpdate", {
+          submitted,
+          total: playerIds.length,
+        });
+        const allAnswered = submitted >= playerIds.length;
+        callback({ ok: true });
+        if (allAnswered) {
+          finishRespuestasAnswering(roomId);
+        }
+        return;
+      }
+
       if (memory.gameState.current_minigame === "combostreak") {
         const cctx = getComboContext(roomId);
         if (!cctx) {
@@ -2262,7 +2766,56 @@ io.on("connection", (socket) => {
         return;
       }
 
-      // Para Impostor y Respuestas locas - se implementa en F2
+      const memory = getRoom(roomId);
+      if (!memory || !memory.gameState) {
+        callback({ error: "No hay partida activa" });
+        return;
+      }
+
+      if (memory.gameState.current_minigame === "respuestas_locas") {
+        const rctx = getRespuestasContext(roomId);
+        if (!rctx) {
+          callback({ error: "No hay votación activa" });
+          return;
+        }
+        const { payload } = rctx;
+        const playerId = (socket.data as any).sessionId ?? socket.id;
+        if (!rctx.memory.players.has(playerId)) {
+          callback({ error: "No estás en la partida" });
+          return;
+        }
+        if (payload.phase !== "voting") {
+          callback({ error: "No hay votación activa" });
+          return;
+        }
+        const answerId =
+          typeof data?.answer_id === "string" ? data.answer_id : "";
+        const result = submitRespuestasVote(payload, playerId, answerId);
+        if (!result.ok) {
+          callback({ error: result.error });
+          return;
+        }
+        void persistGameState(roomId);
+        const playerIds = Array.from(rctx.memory.players.keys());
+        const votedCount = countRespuestasVotes(payload, playerIds);
+        io.to(roomId).emit("game:voteUpdate", {
+          voted_count: votedCount,
+          total_voters: playerIds.length,
+        });
+        const allVoted = playerIds.every((id) =>
+          Object.prototype.hasOwnProperty.call(payload.votes ?? {}, id)
+        );
+        callback({ ok: true });
+        if (allVoted) {
+          clearRoomTimer(roomId);
+          payload.timerEndsAt = undefined;
+          rctx.gameState.timer_ends_at = undefined;
+          resolveRespuestasVoting(roomId);
+        }
+        return;
+      }
+
+      // Para Impostor - se implementa en F2
       callback({ ok: true, message: "Voto registrado (F2)" });
     } catch (err: any) {
       callback({ error: err.message });

@@ -169,6 +169,9 @@ export interface ServerToClientEvents {
   "game:timeout": (data: any) => void;
   "game:reveal": (data: any) => void;
   "game:potatoPassed": (data: any) => void;
+  "game:answerUpdate": (data: any) => void;
+  "game:voteStart": (data: any) => void;
+  "game:voteUpdate": (data: any) => void;
   "game:leaderboard": (data: any) => void;
   "game:minigameEnd": (data: any) => void;
   "game:tiebreak": (data: any) => void;
