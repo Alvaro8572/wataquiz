@@ -163,7 +163,7 @@ export function Lobby() {
     if (!isHost) return;
     const meta = MINIGAMES.find((m) => m.key === key)!;
     const current = Number(repeticiones[key] ?? meta.min);
-    const next = Math.min(5, Math.max(meta.min, current + delta));
+    const next = Math.min(25, Math.max(meta.min, current + delta));
     if (next === current) return;
     const nextReps = { ...repeticiones, [key]: next };
     emitConfig({
@@ -335,7 +335,7 @@ export function Lobby() {
                     <button
                       className="stepper-btn"
                       onClick={() => updateRep(m.key, 1)}
-                      disabled={value >= 5}
+                      disabled={value >= 25}
                       aria-label={`Sumar una repetición de ${m.label}`}
                     >
                       +
@@ -385,7 +385,7 @@ export function Lobby() {
 
           <p className="config-note">
             {isHost
-              ? "Preguntas y Papa caliente son obligatorios (mín. 1, máx. 5). Los demás arrancan apagados: subilos para sumarlos a la partida. Papa caliente siempre va último."
+              ? "Preguntas y Papa caliente son obligatorios (mín. 1, máx. 25). Los demás arrancan apagados: subilos para sumarlos a la partida. Papa caliente siempre va último."
               : "El anfitrión es quien configura los minijuegos y las rondas."}
           </p>
 

@@ -54,6 +54,9 @@ const io = new SocketIOServer<ClientToServerEvents, ServerToClientEvents>(httpSe
     methods: ["GET", "POST"],
     credentials: true,
   },
+  // Detectar antes desconexiones de móviles/redes inestables (default ~45s).
+  pingInterval: 10000,
+  pingTimeout: 8000,
 });
 
 /* ------------------------------------------------------------------ */
