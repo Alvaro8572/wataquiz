@@ -14,6 +14,7 @@ Al desplegar el Blueprint, Render pide `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_K
 - Salas + Lobby (código 6 alfanuméricos, toggle público/privado, 3–10 jugadores, nickname sin espacios 12 chars case-insensitive, avatar de 8 fotos).
 - Preguntas (contrarreloj, 15s, ruleta temática→subtemática, 4 opciones, bonus velocidad).
 - ComboStreak (orden aleatorio, categoría por ronda, racha de hasta 5 preguntas con tiempos 15→12→9→6→4s y multiplicador 1x→1.8x; audio incluido; fallo/timeout conserva puntos).
+- Respuestas locas (texto libre 45s, respuestas cortas, votación anónima por ronda sin poder votar la propia, +3 pts por voto recibido; sin filtro de toxicidad).
 - Papa caliente (último en pie +5, cronómetro general de 30s → al llegar a 0 se elimina el de la papa y se reinicia; nueva papa si quedan ≥2).
 - Leaderboard acumulado tras cada minigame.
 - Muerte súbita (solo empate final, eliminación uno a uno).
