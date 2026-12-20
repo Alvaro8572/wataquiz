@@ -53,8 +53,12 @@ interface AppState {
   // Sala
   room: Room | null;
   players: RoomPlayer[];
+  offlineIds: string[];
   setRoom: (room: Room | null) => void;
   setPlayers: (players: RoomPlayer[]) => void;
+  setOfflineIds: (ids: string[]) => void;
+  markPlayerOffline: (sessionId: string) => void;
+  markPlayerOnline: (sessionId: string) => void;
   addPlayer: (player: RoomPlayer) => void;
   removePlayer: (sessionId: string) => void;
 
@@ -82,6 +86,21 @@ interface AppState {
   // UI
   error: string | null;
   setError: (error: string | null) => void;
+  serverRestarting: boolean;
+  serverRestartMessage: string | null;
+  setServerRestarting: (restarting: boolean, message?: string | null) => void;
+  versionMismatch: {
+    message: string;
+    server_build: string;
+    client_build: string | null;
+  } | null;
+  setVersionMismatch: (
+    mismatch: {
+      message: string;
+      server_build: string;
+      client_build: string | null;
+    } | null
+  ) => void;
 }
 
 export const useStore = create<AppState>()(
@@ -95,8 +114,20 @@ export const useStore = create<AppState>()(
       // Sala
       room: null,
       players: [],
+      offlineIds: [],
       setRoom: (room) => set({ room }),
       setPlayers: (players) => set({ players }),
+      setOfflineIds: (ids) => set({ offlineIds: ids }),
+      markPlayerOffline: (sessionId) =>
+        set((state) =>
+          state.offlineIds.includes(sessionId)
+            ? state
+            : { offlineIds: [...state.offlineIds, sessionId] }
+        ),
+      markPlayerOnline: (sessionId) =>
+        set((state) => ({
+          offlineIds: state.offlineIds.filter((id) => id !== sessionId),
+        })),
       addPlayer: (player) =>
         set((state) =>
           state.players.some((p) => p.session_id === player.session_id)
@@ -106,6 +137,7 @@ export const useStore = create<AppState>()(
       removePlayer: (sessionId) =>
         set((state) => ({
           players: state.players.filter((p) => p.session_id !== sessionId),
+          offlineIds: state.offlineIds.filter((id) => id !== sessionId),
         })),
 
       // Juego
@@ -127,6 +159,15 @@ export const useStore = create<AppState>()(
       // UI
       error: null,
       setError: (error) => set({ error }),
+      serverRestarting: false,
+      serverRestartMessage: null,
+      setServerRestarting: (restarting, message = null) =>
+        set({
+          serverRestarting: restarting,
+          serverRestartMessage: restarting ? message : null,
+        }),
+      versionMismatch: null,
+      setVersionMismatch: (versionMismatch) => set({ versionMismatch }),
     }),
     {
       name: "wataquiz-session",

@@ -19,7 +19,7 @@ services:
   - type: web
     name: wataquiz-client
     runtime: static
-    buildCommand: pnpm install --frozen-lockfile --filter @wataquiz/client --filter @wataquiz/shared && pnpm --filter @wataquiz/client build
+    buildCommand: export VITE_BUILD_ID=$RENDER_GIT_COMMIT && pnpm install --frozen-lockfile --filter @wataquiz/client --filter @wataquiz/shared && pnpm --filter @wataquiz/client build
     staticPublishPath: ./apps/client/dist
     autoDeployTrigger: commit
     envVars:

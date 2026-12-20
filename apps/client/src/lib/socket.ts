@@ -4,6 +4,56 @@ import { useStore } from "../store";
 let socket: Socket | null = null;
 let lifecycleBound = false;
 let reconnectInFlight = false;
+let reconnectRetryTimer: ReturnType<typeof setTimeout> | null = null;
+let reconnectAttempts = 0;
+
+const CLIENT_BUILD_ID =
+  typeof __APP_BUILD_ID__ !== "undefined" && __APP_BUILD_ID__
+    ? String(__APP_BUILD_ID__)
+    : "dev";
+
+const RECONNECT_RETRY_DELAY_MS = 1000;
+const MAX_TRANSIENT_RECONNECT_ATTEMPTS = 30;
+
+function clearReconnectRetry(): void {
+  if (reconnectRetryTimer) {
+    clearTimeout(reconnectRetryTimer);
+    reconnectRetryTimer = null;
+  }
+}
+
+function scheduleReconnectRetry(target: Socket): void {
+  if (reconnectRetryTimer) return;
+  if (reconnectAttempts >= MAX_TRANSIENT_RECONNECT_ATTEMPTS) return;
+  reconnectAttempts++;
+  reconnectRetryTimer = setTimeout(() => {
+    reconnectRetryTimer = null;
+    if (socket === target && target.connected) {
+      void attemptReconnect(target);
+    }
+  }, RECONNECT_RETRY_DELAY_MS);
+}
+
+function maybeAutoReloadForVersionMismatch(serverBuild: string): void {
+  const phase = useStore.getState().phase;
+  const canAutoReload =
+    phase === "menu" ||
+    phase === "creating" ||
+    phase === "joining" ||
+    phase === "lobby";
+  if (!canAutoReload) return;
+  if (typeof window === "undefined" || typeof sessionStorage === "undefined") {
+    return;
+  }
+  const key = `wq-version-reload:${serverBuild || "unknown"}`;
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, String(Date.now()));
+  } catch {
+    return;
+  }
+  window.location.reload();
+}
 
 function serverBaseUrl(): string {
   return (import.meta.env.VITE_SOCKET_URL || "http://localhost:4000").replace(
@@ -36,6 +86,7 @@ function emitWithAck(
 
 function applyReconnectState(res: any): void {
   const st = useStore.getState();
+  st.setServerRestarting(false);
 
   if (res.session) {
     st.setSession({
@@ -97,25 +148,39 @@ function applyReconnectState(res: any): void {
   }
 }
 
-function handleReconnectError(message: string): void {
-  if (
-    message !== "Sesión no encontrada" &&
-    message !== "La sesión ya no está en la sala"
-  ) {
+function handleReconnectError(message: string, target: Socket): void {
+  const st = useStore.getState();
+  const terminal =
+    message === "Sesión no encontrada" ||
+    message === "La sesión ya no está en la sala";
+
+  if (!terminal) {
+    // Transient errors (hydration/Supabase/timeout) must not reset the session.
+    scheduleReconnectRetry(target);
     return;
   }
-  const st = useStore.getState();
+
+  if (st.serverRestarting) {
+    // During a server restart the old room/session read may still be warming up.
+    scheduleReconnectRetry(target);
+    return;
+  }
+
+  reconnectAttempts = 0;
+  clearReconnectRetry();
   const session = st.session;
   if (session) {
     st.setSession({ ...session, room_id: null, connected: false });
   }
   st.setRoom(null);
   st.setPlayers([]);
+  st.setOfflineIds([]);
   st.setLeaderboard([]);
   st.setCurrentMinigame(null);
   st.setCurrentTurn(null);
   st.setTurnOrder([]);
   st.setPhase("menu");
+  st.setServerRestarting(false);
   st.setError("La sala ya no está disponible");
 }
 
@@ -140,11 +205,17 @@ async function attemptReconnect(target: Socket): Promise<void> {
     if (socket !== target) return;
     const current = useStore.getState();
     if (current.session?.id !== sessionId) return;
-    if (!res) return; // timeout: keep session; next automatic connect retries
-    if (res.error) {
-      handleReconnectError(String(res.error));
+    if (!res) {
+      // Timeout: keep the session and retry while still connected.
+      scheduleReconnectRetry(target);
       return;
     }
+    if (res.error) {
+      handleReconnectError(String(res.error), target);
+      return;
+    }
+    reconnectAttempts = 0;
+    clearReconnectRetry();
     applyReconnectState(res);
   } finally {
     reconnectInFlight = false;
@@ -153,7 +224,41 @@ async function attemptReconnect(target: Socket): Promise<void> {
 
 function bindSocket(s: Socket): void {
   s.on("connect", () => {
-    void attemptReconnect(s);
+    const st = useStore.getState();
+    if (st.session?.id && st.session?.room_id) {
+      void attemptReconnect(s);
+    } else {
+      st.setServerRestarting(false);
+      if (st.error === "Se cortó la conexión con el servidor") {
+        st.setError(null);
+      }
+    }
+  });
+
+  s.on("disconnect", () => {
+    clearReconnectRetry();
+  });
+
+  s.on("server:restarting", (data: any) => {
+    const message =
+      typeof data?.message === "string" && data.message.trim()
+        ? data.message
+        : "Actualizando servidor… reconectando";
+    useStore.getState().setServerRestarting(true, message);
+  });
+
+  s.on("server:versionMismatch", (data: any) => {
+    const mismatch = {
+      message:
+        typeof data?.message === "string" && data.message.trim()
+          ? data.message
+          : "Hay una nueva versión del juego",
+      server_build: String(data?.server_build ?? ""),
+      client_build:
+        typeof data?.client_build === "string" ? data.client_build : null,
+    };
+    useStore.getState().setVersionMismatch(mismatch);
+    maybeAutoReloadForVersionMismatch(mismatch.server_build);
   });
 
   if (typeof window !== "undefined" && !lifecycleBound) {
@@ -184,6 +289,7 @@ export function getSocket(): Socket {
     const url = import.meta.env.VITE_SOCKET_URL || "http://localhost:4000";
     const created = io(url, {
       transports: ["websocket", "polling"],
+      auth: { buildId: CLIENT_BUILD_ID },
     });
     socket = created;
     bindSocket(created);

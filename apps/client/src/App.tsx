@@ -29,15 +29,36 @@ function ComingSoon({ title }: { title: string }) {
 export default function App() {
   const phase = useStore((state) => state.phase);
   const currentMinigame = useStore((state) => state.currentMinigame);
+  const serverRestarting = useStore((state) => state.serverRestarting);
+  const serverRestartMessage = useStore((state) => state.serverRestartMessage);
+  const versionMismatch = useStore((state) => state.versionMismatch);
 
   // Sincronización de sala en cualquier pantalla (lobby, pregunta, final):
   // si alguien sale desde el teléfono, su salida se refleja al instante.
   useEffect(() => {
     const socket = getSocket();
+    const onPlayerOffline = (data: any) => {
+      if (typeof data?.session_id === "string") {
+        useStore.getState().markPlayerOffline(data.session_id);
+      }
+    };
+    const onPlayerOnline = (data: any) => {
+      if (typeof data?.session_id === "string") {
+        useStore.getState().markPlayerOnline(data.session_id);
+      }
+    };
     const onPlayerLeft = (data: any) => {
       const st = useStore.getState();
+      if (data?.session_id) {
+        st.markPlayerOnline(data.session_id);
+      }
       if (Array.isArray(data?.players)) {
         st.setPlayers(data.players);
+        const validIds = new Set(data.players.map((p: any) => p.session_id));
+        const remainingOffline = useStore
+          .getState()
+          .offlineIds.filter((id) => validIds.has(id));
+        st.setOfflineIds(remainingOffline);
       } else if (data?.session_id) {
         st.removePlayer(data.session_id);
       }
@@ -53,6 +74,8 @@ export default function App() {
     };
     const onPlayerReconnected = (data: any) => {
       const st = useStore.getState();
+      const sid = data?.player?.session_id ?? data?.session?.id;
+      if (typeof sid === "string") st.markPlayerOnline(sid);
       if (Array.isArray(data?.players)) {
         st.setPlayers(data.players);
       }
@@ -64,47 +87,155 @@ export default function App() {
       const st = useStore.getState();
       st.setRoom(data?.room ?? null);
       st.setPlayers(data?.players ?? []);
+      st.setOfflineIds([]);
       st.setLeaderboard([]);
       st.setCurrentMinigame(null);
       st.setCurrentTurn(null);
       st.setPhase("lobby");
     };
     socket.on("room:playerLeft", onPlayerLeft);
+    socket.on("room:playerOffline", onPlayerOffline);
+    socket.on("room:playerOnline", onPlayerOnline);
     socket.on("room:playerJoined", onPlayerJoined);
     socket.on("player:reconnected", onPlayerReconnected);
     socket.on("game:rematchLobby", onRematchLobby);
     return () => {
       socket.off("room:playerLeft", onPlayerLeft);
+      socket.off("room:playerOffline", onPlayerOffline);
+      socket.off("room:playerOnline", onPlayerOnline);
       socket.off("room:playerJoined", onPlayerJoined);
       socket.off("player:reconnected", onPlayerReconnected);
       socket.off("game:rematchLobby", onRematchLobby);
     };
   }, []);
 
-  switch (phase) {
-    case "menu":
-    case "creating":
-    case "joining":
-      return <Menu />;
-    case "lobby":
-    case "countdown":
-      return <Lobby />;
-    case "minigame":
-    case "round":
-    case "reveal":
-      if (currentMinigame === "preguntas") return <Preguntas />;
-      if (currentMinigame === "papa_caliente") return <PapaCalienteGame />;
-      if (currentMinigame === "combostreak") return <ComboStreakGame />;
-      if (currentMinigame === "respuestas_locas") return <RespuestasLocasGame />;
-      if (currentMinigame === "impostor") return <ImpostorGame />;
-      return <ComingSoon title={currentMinigame ?? "Minijuego"} />;
-    case "leaderboard":
-      return <LeaderboardScreen />;
-    case "tiebreak":
-      return <ComingSoon title="Muerte súbita" />;
-    case "ended":
-      return <LeaderboardScreen ended />;
-    default:
-      return <Menu />;
-  }
+  const renderScreen = () => {
+    switch (phase) {
+      case "menu":
+      case "creating":
+      case "joining":
+        return <Menu />;
+      case "lobby":
+      case "countdown":
+        return <Lobby />;
+      case "minigame":
+      case "round":
+      case "reveal":
+        if (currentMinigame === "preguntas") return <Preguntas />;
+        if (currentMinigame === "papa_caliente") return <PapaCalienteGame />;
+        if (currentMinigame === "combostreak") return <ComboStreakGame />;
+        if (currentMinigame === "respuestas_locas")
+          return <RespuestasLocasGame />;
+        if (currentMinigame === "impostor") return <ImpostorGame />;
+        return <ComingSoon title={currentMinigame ?? "Minijuego"} />;
+      case "leaderboard":
+        return <LeaderboardScreen />;
+      case "tiebreak":
+        return <ComingSoon title="Muerte súbita" />;
+      case "ended":
+        return <LeaderboardScreen ended />;
+      default:
+        return <Menu />;
+    }
+  };
+
+  return (
+    <>
+      {renderScreen()}
+      {serverRestarting && (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 9998,
+            background: "rgba(8, 12, 24, 0.82)",
+            backdropFilter: "blur(3px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 20,
+            textAlign: "center",
+            color: "#fff",
+          }}
+        >
+          <div
+            style={{
+              maxWidth: 420,
+              width: "100%",
+              borderRadius: 18,
+              padding: "26px 22px",
+              background: "rgba(20, 28, 48, 0.96)",
+              border: "1px solid rgba(255,255,255,0.14)",
+              boxShadow: "0 18px 50px rgba(0,0,0,0.45)",
+            }}
+          >
+            <div style={{ fontSize: 34, marginBottom: 8 }}>🔄</div>
+            <h2 style={{ margin: 0, fontSize: 21 }}>
+              {serverRestartMessage ?? "Actualizando servidor… reconectando"}
+            </h2>
+            <p style={{ margin: "10px 0 0", opacity: 0.8, fontSize: 14 }}>
+              Tu partida se conserva. Esperá unos segundos.
+            </p>
+          </div>
+        </div>
+      )}
+      {versionMismatch && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-label="Hay una nueva versión del juego"
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 10001,
+            background: "rgba(5, 8, 16, 0.92)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 20,
+            textAlign: "center",
+            color: "#fff",
+          }}
+        >
+          <div
+            style={{
+              maxWidth: 420,
+              width: "100%",
+              borderRadius: 18,
+              padding: "28px 22px",
+              background: "#141c30",
+              border: "1px solid rgba(255,255,255,0.16)",
+              boxShadow: "0 18px 50px rgba(0,0,0,0.5)",
+            }}
+          >
+            <div style={{ fontSize: 34, marginBottom: 8 }}>✨</div>
+            <h2 style={{ margin: 0, fontSize: 22 }}>
+              Hay una nueva versión del juego
+            </h2>
+            <p style={{ margin: "10px 0 18px", opacity: 0.82, fontSize: 14 }}>
+              Recargá para seguir con la versión actualizada.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              style={{
+                border: "none",
+                borderRadius: 12,
+                padding: "12px 22px",
+                fontSize: 16,
+                fontWeight: 700,
+                cursor: "pointer",
+                background: "#ffd166",
+                color: "#1a1a1a",
+              }}
+            >
+              Recargar
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
 }

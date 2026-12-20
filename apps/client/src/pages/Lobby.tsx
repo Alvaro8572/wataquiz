@@ -32,6 +32,7 @@ export function Lobby() {
   const {
     room,
     players,
+    offlineIds,
     session,
     setRoom,
     setPlayers,
@@ -272,7 +273,14 @@ export function Lobby() {
             {players.map((p) => (
               <div
                 key={p.session_id}
-                className={`player-card${p.is_host ? " host" : ""}`}
+                className={`player-card${p.is_host ? " host" : ""}${
+                  offlineIds.includes(p.session_id) ? " offline" : ""
+                }`}
+                style={
+                  offlineIds.includes(p.session_id)
+                    ? { opacity: 0.55 }
+                    : undefined
+                }
               >
                 <img
                   src={avatarUrl(p.avatar_id)}
@@ -286,6 +294,7 @@ export function Lobby() {
                   <div className="player-name">
                     {p.nickname}
                     {p.session_id === session?.id ? " (vos)" : ""}
+                    {offlineIds.includes(p.session_id) ? " · sin conexión" : ""}
                   </div>
                   {p.is_host && (
                     <div className="player-tag">

@@ -9,6 +9,12 @@ Al desplegar el Blueprint, Render pide `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_K
 - App: `https://wataquiz-client.onrender.com`
 - Server: `https://wataquiz-server.onrender.com`
 
+### Resiliencia de deploy y cortes de conexión
+- **Grace period de desconexión**: un corte de transporte (socket `disconnect`) marca al jugador como offline (`room:playerOffline` / `room:playerOnline`) sin sacarlo de la sala ni tocar `players`, `scores`, `turn_order` o `payload_json`. Si reconecta dentro de la ventana (`DISCONNECT_GRACE_MS`, por defecto 25000 ms; configurable por entorno), se cancela la expulsión y recibe el sync de la fase actual. Al vencer la gracia se aplica la salida normal (`room:playerLeft`, limpieza de minijuego, host random y persistencia). Las salidas explícitas (`room:leave`, beacon `POST /leave` en `pagehide`/`beforeunload`) y el cambio de sala siguen siendo inmediatos. Un jugador offline no puede responder/votar/chatear.
+- **Pausa y reanudación tras restart**: ante `SIGTERM`/`SIGINT`, el server persiste en `game_state.payload_json` un snapshot JSON-safe `resume` (`minigame`, `phase`, `remainingMs`, `savedAt` y datos/sync de la fase), emite `server:restarting { message, retry_ms }` y espera la cola de persistencia antes de cerrar. El proceso nuevo rehidrata la sala y, al primer `player:reconnect`, reanuda los 5 minijuegos (`preguntas`, `impostor`, `respuestas_locas`, `combostreak`, `papa_caliente`) en la misma fase con el tiempo restante (si `remainingMs <= 0` reconcilia disparando el timeout/avance), conservando scores, eliminados, ronda, respuestas y votos, sin duplicar timers ni eventos. El cliente muestra el overlay "Actualizando servidor… reconectando", reintenta reconexiones transitorias y no vuelve al menú durante un restart; sesión inexistente o sala cerrada siguen siendo terminales.
+- **Handshake de versión**: el server expone su build (`RENDER_GIT_COMMIT` si existe; si no versión de `package.json` en producción o `dev` en local) y el cliente embebe el suyo (`VITE_BUILD_ID`/`RENDER_GIT_COMMIT` en build; fallback versión de `package.json`/`dev`) y lo envía en `socket.auth.buildId`. Si no coinciden, el server emite `server:versionMismatch` sin cortar la conexión y el cliente muestra el overlay bloqueante "Hay una nueva versión del juego" con botón "Recargar" (auto-recarga controlada en menú/lobby con protección anti-loop; en partida solo botón). En desarrollo local sin build id ambos son compatibles.
+- **Build en Render**: el `buildCommand` del cliente exporta `VITE_BUILD_ID=$RENDER_GIT_COMMIT`; el server lee `RENDER_GIT_COMMIT` del entorno. No requiere migración SQL.
+
 ## Alcance actual (F0 + F1 + ComboStreak + Respuestas locas + Impostor)
 - Infra: Render + Supabase + CI básico + ping anti-sueño.
 - Salas + Lobby (código 6 alfanuméricos, toggle público/privado, 3–10 jugadores, nickname sin espacios 12 chars case-insensitive, avatar de 8 fotos).
@@ -38,6 +44,7 @@ Ver `mvp.txt` + decisiones tomadas (guardadas en memoria del proyecto).
 ## Ambiente
 - `apps/client/.env.local` → `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
 - `apps/server/.env` → `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PORT`, `CORS_ORIGIN`
+- Opcionales: `DISCONNECT_GRACE_MS` (ventana de gracia en ms, default 25000), `VITE_BUILD_ID`/`RENDER_GIT_COMMIT` (identificador de build para el aviso de versión)
 
 ## Comandos
 - `pnpm install`
