@@ -149,6 +149,7 @@ export interface ClientToServerEvents {
   "room:start": (data: any, callback: (res: any) => void) => void;
   "game:answer": (data: any, callback: (res: any) => void) => void;
   "game:vote": (data: any, callback: (res: any) => void) => void;
+  "game:chat": (data: any, callback: (res: any) => void) => void;
   "player:reconnect": (data: any, callback: (res: any) => void) => void;
   "game:rematch": (data: any, callback: (res: any) => void) => void;
   "get:publicRooms": (callback: (res: any) => void) => void;
@@ -170,6 +171,8 @@ export interface ServerToClientEvents {
   "game:reveal": (data: any) => void;
   "game:potatoPassed": (data: any) => void;
   "game:answerUpdate": (data: any) => void;
+  "game:discussionStart": (data: any) => void;
+  "game:chatMessage": (data: any) => void;
   "game:voteStart": (data: any) => void;
   "game:voteUpdate": (data: any) => void;
   "game:leaderboard": (data: any) => void;

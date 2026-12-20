@@ -947,8 +947,14 @@ function removeFromGameState(gameState: GameState, sessionId: SessionId): void {
     }
   }
 
-  // Impostor: limpiar respuesta y voto del jugador que sale, y votos hacia él.
+  // Impostor: limpiar respuesta y voto del jugador que sale, votos hacia él
+  // y sacarlo de la lista de jugadores vivos.
   if (gameState.current_minigame === "impostor") {
+    if (Array.isArray(payload.aliveIds)) {
+      payload.aliveIds = payload.aliveIds.filter(
+        (id: unknown) => id !== sessionId
+      );
+    }
     if (
       payload.answers &&
       typeof payload.answers === "object" &&

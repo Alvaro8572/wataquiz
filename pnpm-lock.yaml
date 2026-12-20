@@ -51,6 +51,9 @@ importers:
 
   apps/server:
     dependencies:
+      '@2toad/profanity':
+        specifier: ^3.3.0
+        version: 3.3.0
       '@supabase/supabase-js':
         specifier: ^2.39.0
         version: 2.120.1
@@ -94,6 +97,10 @@ importers:
         version: 5.9.3
 
 packages:
+
+  '@2toad/profanity@3.3.0':
+    resolution: {integrity: sha512-hBptHbB6Regs5AgtHiLr/WfgHRh6ZGdA9EexOWU14n2eNjQekvK9/gg18iFUYvL2WrNb4X3Ci0bzgzJXhzmpNQ==}
+    engines: {node: '>=12'}
 
   '@babel/code-frame@7.29.20':
     resolution: {integrity: sha512-ftjFDL2cqMzvvK/x59SijatQjZM4E3T3bPdE7SyLerjEKvoVwQ6KZHGNqadPM75GWCIWNf6oH5HhF+0zP1bVIA==}
@@ -994,6 +1001,8 @@ packages:
         optional: true
 
 snapshots:
+
+  '@2toad/profanity@3.3.0': {}
 
   '@babel/code-frame@7.29.20':
     dependencies:

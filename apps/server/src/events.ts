@@ -89,12 +89,15 @@ import {
   submitImpostorVote,
   countImpostorVotes,
   resolveImpostorVotes,
+  appendImpostorChatMessage,
   IMPOSTOR_ANSWER_MS,
+  IMPOSTOR_DISCUSSION_MS,
   IMPOSTOR_VOTE_MS,
   IMPOSTOR_REVEAL_MS,
+  IMPOSTOR_CHAT_MAX_LENGTH,
   type ImpostorPayload,
   type ImpostorQuestion,
-  type ImpostorVotingOutcome,
+  type ImpostorRoundOutcome,
 } from "./games/impostor";
 import { createTiebreak, processTiebreakAnswer } from "./games/leaderboard";
 
@@ -2081,19 +2084,37 @@ function getImpostorContext(roomId: string): ImpostorContext | null {
 
   const raw = memory.gameState.payload_json as any;
   if (!raw || typeof raw !== "object") return null;
+  if (!Array.isArray(raw.aliveIds)) {
+    raw.aliveIds = Array.from(memory.players.keys());
+  }
   if (!Array.isArray(raw.usedQuestionIds)) raw.usedQuestionIds = [];
   if (!raw.answers || typeof raw.answers !== "object") raw.answers = {};
   if (!raw.votes || typeof raw.votes !== "object") raw.votes = {};
-  if (typeof raw.round !== "number") raw.round = 1;
-  if (typeof raw.totalRounds !== "number") {
-    raw.totalRounds = Math.max(1, memory.room.config.repeticiones.impostor);
+  if (!Array.isArray(raw.chatLog)) raw.chatLog = [];
+  if (!raw.chatLastAt || typeof raw.chatLastAt !== "object") {
+    raw.chatLastAt = {};
   }
+  if (typeof raw.round !== "number") raw.round = 1;
+  if (typeof raw.crewCount !== "number") {
+    raw.crewCount = Math.max(0, memory.players.size - 1);
+  }
+  raw.aliveIds = raw.aliveIds.filter(
+    (id: unknown): id is string =>
+      typeof id === "string" && memory.players.has(id)
+  );
 
   return {
     memory,
     gameState: memory.gameState,
     payload: raw as ImpostorPayload,
   };
+}
+
+function getImpostorAliveIds(
+  memory: RoomMemory,
+  payload: ImpostorPayload
+): string[] {
+  return payload.aliveIds.filter((id) => memory.players.has(id));
 }
 
 function buildImpostorQuestionEvent(
@@ -2110,7 +2131,6 @@ function buildImpostorQuestionEvent(
     return {
       minigame: "impostor",
       round: payload.round,
-      totalRounds: payload.totalRounds,
       id: payload.question?.id ?? "",
       is_impostor: true,
       fake_answer: payload.fakeAnswer ?? "",
@@ -2126,7 +2146,6 @@ function buildImpostorQuestionEvent(
   return {
     minigame: "impostor",
     round: payload.round,
-    totalRounds: payload.totalRounds,
     is_impostor: false,
     id: question?.id ?? "",
     tematica: question?.tematica ?? "",
@@ -2154,12 +2173,14 @@ function emitImpostorQuestion(roomId: string, onlySocket?: Socket): void {
     ? Date.parse(payload.timerEndsAt)
     : now + IMPOSTOR_ANSWER_MS;
   const remainingMs = Math.max(0, endsAt - now);
-  const playerIds = Array.from(memory.players.keys());
-  const submitted = countImpostorSubmitted(payload, playerIds);
+  const aliveIds = getImpostorAliveIds(memory, payload);
+  const aliveSet = new Set(aliveIds);
+  const submitted = countImpostorSubmitted(payload, aliveIds);
 
   const sendTo = (sock: Socket) => {
     const sid = (sock.data as any)?.sessionId as string | undefined;
     if (!sid || !memory.players.has(sid)) return;
+    if (!aliveSet.has(sid)) return;
     sock.emit(
       "game:question",
       buildImpostorQuestionEvent(
@@ -2167,7 +2188,7 @@ function emitImpostorQuestion(roomId: string, onlySocket?: Socket): void {
         sid,
         remainingMs,
         submitted,
-        playerIds.length
+        aliveIds.length
       )
     );
   };
@@ -2181,27 +2202,66 @@ function emitImpostorQuestion(roomId: string, onlySocket?: Socket): void {
   }
 }
 
+function emitImpostorDiscussionStart(
+  roomId: string,
+  onlySocket?: Socket
+): void {
+  const ctx = getImpostorContext(roomId);
+  if (!ctx) return;
+  const { memory, payload } = ctx;
+  const aliveIds = getImpostorAliveIds(memory, payload);
+  const aliveSet = new Set(aliveIds);
+  const now = Date.now();
+  const endsAt = payload.timerEndsAt
+    ? Date.parse(payload.timerEndsAt)
+    : now + IMPOSTOR_DISCUSSION_MS;
+  const remainingMs = Math.max(0, endsAt - now);
+  const event = {
+    minigame: "impostor",
+    round: payload.round,
+    alive_ids: aliveIds,
+    players: Array.from(memory.players.keys()).map((id) => ({
+      session_id: id,
+      answer: payload.answers[id] ?? "",
+      alive: aliveSet.has(id),
+    })),
+    timer_ms: remainingMs,
+    chat: payload.chatLog ?? [],
+    max_length: IMPOSTOR_CHAT_MAX_LENGTH,
+  };
+  if (onlySocket) {
+    onlySocket.emit("game:discussionStart", event);
+    return;
+  }
+  for (const sock of io.sockets.sockets.values()) {
+    if (getSocketRoom(sock) === roomId) {
+      sock.emit("game:discussionStart", event);
+    }
+  }
+}
+
 function emitImpostorVoteStart(roomId: string, onlySocket?: Socket): void {
   const ctx = getImpostorContext(roomId);
   if (!ctx) return;
   const { memory, payload } = ctx;
+  const aliveIds = getImpostorAliveIds(memory, payload);
+  const aliveSet = new Set(aliveIds);
   const now = Date.now();
   const endsAt = payload.timerEndsAt
     ? Date.parse(payload.timerEndsAt)
     : now + IMPOSTOR_VOTE_MS;
   const remainingMs = Math.max(0, endsAt - now);
-  const playerIds = Array.from(memory.players.keys());
   const base = {
     minigame: "impostor",
     round: payload.round,
-    totalRounds: payload.totalRounds,
-    players: playerIds.map((id) => ({
+    players: aliveIds.map((id) => ({
       session_id: id,
       answer: payload.answers[id] ?? "",
     })),
     timer_ms: remainingMs,
-    voted_count: countImpostorVotes(payload, playerIds),
-    total_voters: playerIds.length,
+    voted_count: countImpostorVotes(payload, aliveIds),
+    total_voters: aliveIds.length,
+    chat: payload.chatLog ?? [],
   };
 
   const sendTo = (sock: Socket) => {
@@ -2210,7 +2270,7 @@ function emitImpostorVoteStart(roomId: string, onlySocket?: Socket): void {
     sock.emit("game:voteStart", {
       ...base,
       own_session_id: sid,
-      can_self_vote: sid === payload.impostorId,
+      can_vote: aliveSet.has(sid),
       has_voted: Object.prototype.hasOwnProperty.call(
         payload.votes ?? {},
         sid
@@ -2237,17 +2297,15 @@ async function startImpostorGame(roomId: string): Promise<void> {
 
   const questions = getImpostorQuestions();
   const ids = Array.from(memory.players.keys());
-  const totalRounds = Math.max(
-    1,
-    memory.room.config.repeticiones.impostor
-  );
-  const payload = createImpostorPayload(totalRounds);
+  const payload = createImpostorPayload(ids);
+  const impostorId = pickImpostorId(ids);
+  if (impostorId) payload.impostorId = impostorId;
   memory.gameState.payload_json = payload as any;
   memory.gameState.current_round = 1;
   memory.gameState.phase = "minigame";
   memory.gameState.timer_ends_at = undefined;
 
-  if (ids.length < 2 || questions.length === 0) {
+  if (ids.length < 3 || !impostorId || questions.length === 0) {
     payload.phase = "ended";
     payload.completed = true;
     await endImpostor(roomId);
@@ -2268,15 +2326,18 @@ function startImpostorRound(roomId: string, round: number): void {
   clearRoomTimer(roomId);
   clearGameSyncState(roomId);
 
-  const playerIds = Array.from(memory.players.keys());
-  if (round > payload.totalRounds || playerIds.length < 2) {
+  const aliveIds = getImpostorAliveIds(memory, payload);
+  if (
+    aliveIds.length < 3 ||
+    !payload.impostorId ||
+    !memory.players.has(payload.impostorId)
+  ) {
     void endImpostor(roomId);
     return;
   }
   const questions = getImpostorQuestions();
   const question = pickImpostorQuestion(questions, payload.usedQuestionIds);
-  const impostorId = pickImpostorId(playerIds);
-  if (!question || !impostorId) {
+  if (!question) {
     void endImpostor(roomId);
     return;
   }
@@ -2292,13 +2353,15 @@ function startImpostorRound(roomId: string, round: number): void {
   payload.phase = "answering";
   payload.round = round;
   payload.question = question;
-  payload.impostorId = impostorId;
   payload.fakeAnswer = pickWrongAnswer(question);
   payload.answers = {};
   payload.votes = {};
+  payload.chatLog = [];
+  payload.chatLastAt = {};
   payload.questionStartedAt = now;
   payload.timerEndsAt = new Date(now + IMPOSTOR_ANSWER_MS).toISOString();
   payload.completed = false;
+  payload.aliveIds = aliveIds;
 
   gameState.current_round = round;
   gameState.phase = "minigame";
@@ -2308,7 +2371,7 @@ function startImpostorRound(roomId: string, round: number): void {
   io.to(roomId).emit("game:roundStart", {
     minigame: "impostor",
     round,
-    totalRounds: payload.totalRounds,
+    alive_ids: aliveIds,
   });
   emitImpostorQuestion(roomId);
 
@@ -2329,23 +2392,62 @@ function finishImpostorAnswering(roomId: string): void {
   clearRoomTimer(roomId);
   const ctx = getImpostorContext(roomId);
   if (!ctx) return;
-  const { memory, gameState, payload } = ctx;
+  const { gameState, payload } = ctx;
   if (payload.phase !== "answering") return;
 
-  const playerIds = Array.from(memory.players.keys());
-  fillMissingImpostorAnswers(payload, playerIds);
+  fillMissingImpostorAnswers(payload);
   payload.timerEndsAt = undefined;
   gameState.timer_ends_at = undefined;
   void persistGameState(roomId);
-  startImpostorVoting(roomId);
+  startImpostorDiscussion(roomId);
+}
+
+function startImpostorDiscussion(roomId: string): void {
+  const ctx = getImpostorContext(roomId);
+  if (!ctx) return;
+  const { memory, gameState, payload } = ctx;
+  const aliveIds = getImpostorAliveIds(memory, payload);
+  if (
+    aliveIds.length < 3 ||
+    !payload.impostorId ||
+    !memory.players.has(payload.impostorId)
+  ) {
+    void endImpostor(roomId);
+    return;
+  }
+
+  clearRoomTimer(roomId);
+  payload.phase = "discussion";
+  payload.chatLog = [];
+  payload.chatLastAt = {};
+  const now = Date.now();
+  payload.discussionStartedAt = now;
+  payload.timerEndsAt = new Date(now + IMPOSTOR_DISCUSSION_MS).toISOString();
+  gameState.timer_ends_at = payload.timerEndsAt;
+  void persistGameState(roomId);
+  emitImpostorDiscussionStart(roomId);
+
+  const deadlineIso = payload.timerEndsAt;
+  setRoomTimer(roomId, IMPOSTOR_DISCUSSION_MS, () => {
+    const timeoutCtx = getImpostorContext(roomId);
+    if (!timeoutCtx) return;
+    const timeoutPayload = timeoutCtx.payload;
+    if (timeoutPayload.phase !== "discussion") return;
+    if (timeoutPayload.timerEndsAt !== deadlineIso) return;
+    startImpostorVoting(roomId);
+  });
 }
 
 function startImpostorVoting(roomId: string): void {
   const ctx = getImpostorContext(roomId);
   if (!ctx) return;
   const { memory, gameState, payload } = ctx;
-  const playerIds = Array.from(memory.players.keys());
-  if (playerIds.length < 2) {
+  const aliveIds = getImpostorAliveIds(memory, payload);
+  if (
+    aliveIds.length < 3 ||
+    !payload.impostorId ||
+    !memory.players.has(payload.impostorId)
+  ) {
     void endImpostor(roomId);
     return;
   }
@@ -2372,18 +2474,18 @@ function startImpostorVoting(roomId: string): void {
 
 function revealImpostorRound(
   roomId: string,
-  outcome: ImpostorVotingOutcome | null,
+  outcome: ImpostorRoundOutcome | null,
   extras?: { impostorLeft?: boolean }
 ): void {
   clearRoomTimer(roomId);
   const ctx = getImpostorContext(roomId);
   if (!ctx) return;
   const { memory, gameState, payload } = ctx;
-  const playerIds = Array.from(memory.players.keys());
+  const aliveIds = getImpostorAliveIds(memory, payload);
   const impostorId = payload.impostorId ?? null;
   const results = outcome
     ? outcome.results
-    : playerIds.map((sessionId) => ({
+    : aliveIds.map((sessionId) => ({
         session_id: sessionId,
         answer: payload.answers[sessionId] ?? "",
         votes: 0,
@@ -2404,15 +2506,18 @@ function revealImpostorRound(
   if (!getRoom(roomId)) return;
   void persistGameState(roomId);
 
+  const gameOver = outcome ? outcome.game_over : true;
   const revealEvent = {
     minigame: "impostor",
     round: payload.round,
-    total_rounds: payload.totalRounds,
     correcta: payload.question?.correcta ?? "",
     impostor_id: impostorId,
     discovered: outcome ? outcome.discovered : false,
     votes_cast: outcome ? outcome.votes_cast : 0,
-    total_players: playerIds.length,
+    eliminated_id: outcome ? outcome.eliminated_id : null,
+    tie: outcome ? outcome.tie : false,
+    game_over: gameOver,
+    total_players: results.length,
     results,
     awarded,
     ...(extras?.impostorLeft ? { impostor_left: true } : {}),
@@ -2424,7 +2529,11 @@ function revealImpostorRound(
   io.to(roomId).emit("game:reveal", revealEvent);
 
   setRoomTimer(roomId, IMPOSTOR_REVEAL_MS, () => {
-    advanceImpostorRound(roomId);
+    if (gameOver) {
+      void endImpostor(roomId);
+    } else {
+      advanceImpostorRound(roomId);
+    }
   });
 }
 
@@ -2434,8 +2543,8 @@ function resolveImpostorVoting(roomId: string): void {
   if (!ctx) return;
   const { memory, payload } = ctx;
   if (payload.phase !== "voting") return;
-  const playerIds = Array.from(memory.players.keys());
-  const outcome = resolveImpostorVotes(payload, playerIds);
+  const aliveIds = getImpostorAliveIds(memory, payload);
+  const outcome = resolveImpostorVotes(payload, aliveIds);
   revealImpostorRound(roomId, outcome);
 }
 
@@ -2444,16 +2553,16 @@ function advanceImpostorRound(roomId: string): void {
   if (!ctx) return;
   const { memory, payload } = ctx;
   if (payload.phase === "ended") return;
-  if (memory.players.size < 2) {
+  const aliveIds = getImpostorAliveIds(memory, payload);
+  if (
+    aliveIds.length < 3 ||
+    !payload.impostorId ||
+    !memory.players.has(payload.impostorId)
+  ) {
     void endImpostor(roomId);
     return;
   }
-  const next = (payload.round ?? 0) + 1;
-  if (next > payload.totalRounds) {
-    void endImpostor(roomId);
-    return;
-  }
-  startImpostorRound(roomId, next);
+  startImpostorRound(roomId, (payload.round ?? 0) + 1);
 }
 
 function handleImpostorPlayerLeft(roomId: string): void {
@@ -2462,18 +2571,14 @@ function handleImpostorPlayerLeft(roomId: string): void {
   const { memory, gameState, payload } = ctx;
   if (payload.phase === "ended" || payload.phase === "reveal") return;
 
-  // The impostor left mid-round: close the round without points and move on.
-  if (
-    (payload.phase === "answering" || payload.phase === "voting") &&
-    payload.impostorId &&
-    !memory.players.has(payload.impostorId)
-  ) {
+  if (payload.impostorId && !memory.players.has(payload.impostorId)) {
+    // The impostor left mid-round: close the round without points and end.
     revealImpostorRound(roomId, null, { impostorLeft: true });
     return;
   }
 
-  const playerIds = Array.from(memory.players.keys());
-  if (playerIds.length < 2) {
+  const aliveIds = getImpostorAliveIds(memory, payload);
+  if (aliveIds.length <= 2) {
     void endImpostor(roomId);
     return;
   }
@@ -2481,15 +2586,17 @@ function handleImpostorPlayerLeft(roomId: string): void {
   if (payload.phase === "answering") {
     if (
       payload.question &&
-      playerIds.every((id) => hasAnsweredImpostor(payload, id))
+      aliveIds.every((id) => hasAnsweredImpostor(payload, id))
     ) {
       finishImpostorAnswering(roomId);
     }
     return;
   }
 
+  if (payload.phase === "discussion") return;
+
   if (payload.phase === "voting") {
-    const allVoted = playerIds.every((id) =>
+    const allVoted = aliveIds.every((id) =>
       Object.prototype.hasOwnProperty.call(payload.votes ?? {}, id)
     );
     if (allVoted) {
@@ -2635,22 +2742,24 @@ function emitCurrentGameSync(socket: Socket, roomId: string): void {
     const { payload } = ictx;
     if (payload.phase === "ended") return;
     const sid = (socket.data as any)?.sessionId as string | undefined;
+    const aliveIds = getImpostorAliveIds(ictx.memory, payload);
+    const aliveSet = new Set(aliveIds);
 
     socket.emit("game:roundStart", {
       minigame: "impostor",
       round: payload.round,
-      totalRounds: payload.totalRounds,
+      alive_ids: aliveIds,
     });
 
     if (payload.phase === "answering" && payload.question) {
+      if (!sid || !aliveSet.has(sid)) return;
       const now = Date.now();
       const endsAt = payload.timerEndsAt
         ? Date.parse(payload.timerEndsAt)
         : (payload.questionStartedAt ?? now) + IMPOSTOR_ANSWER_MS;
       const remainingMs = Math.max(0, endsAt - now);
       if (remainingMs > 0) {
-        const playerIds = Array.from(ictx.memory.players.keys());
-        const submitted = countImpostorSubmitted(payload, playerIds);
+        const submitted = countImpostorSubmitted(payload, aliveIds);
         socket.emit(
           "game:question",
           buildImpostorQuestionEvent(
@@ -2658,10 +2767,15 @@ function emitCurrentGameSync(socket: Socket, roomId: string): void {
             sid,
             remainingMs,
             submitted,
-            playerIds.length
+            aliveIds.length
           )
         );
       }
+      return;
+    }
+
+    if (payload.phase === "discussion") {
+      emitImpostorDiscussionStart(roomId, socket);
       return;
     }
 
@@ -3152,13 +3266,15 @@ io.on("connection", (socket) => {
           return;
         }
         void persistGameState(roomId);
-        const playerIds = Array.from(ictx.memory.players.keys());
-        const submitted = countImpostorSubmitted(payload, playerIds);
+        const aliveIds = getImpostorAliveIds(ictx.memory, payload);
+        const submitted = countImpostorSubmitted(payload, aliveIds);
         io.to(roomId).emit("game:answerUpdate", {
           submitted,
-          total: playerIds.length,
+          total: aliveIds.length,
         });
-        const allAnswered = submitted >= playerIds.length;
+        const allAnswered = aliveIds.every((id) =>
+          hasAnsweredImpostor(payload, id)
+        );
         callback({ ok: true });
         if (allAnswered) {
           finishImpostorAnswering(roomId);
@@ -3392,24 +3508,19 @@ io.on("connection", (socket) => {
         }
         const targetId =
           typeof data?.target_id === "string" ? data.target_id : "";
-        const playerIds = Array.from(ictx.memory.players.keys());
-        const result = submitImpostorVote(
-          payload,
-          playerId,
-          targetId,
-          playerIds
-        );
+        const aliveIds = getImpostorAliveIds(ictx.memory, payload);
+        const result = submitImpostorVote(payload, playerId, targetId);
         if (!result.ok) {
           callback({ error: result.error });
           return;
         }
         void persistGameState(roomId);
-        const votedCount = countImpostorVotes(payload, playerIds);
+        const votedCount = countImpostorVotes(payload, aliveIds);
         io.to(roomId).emit("game:voteUpdate", {
           voted_count: votedCount,
-          total_voters: playerIds.length,
+          total_voters: aliveIds.length,
         });
-        const allVoted = playerIds.every((id) =>
+        const allVoted = aliveIds.every((id) =>
           Object.prototype.hasOwnProperty.call(payload.votes ?? {}, id)
         );
         callback({ ok: true });
@@ -3466,6 +3577,59 @@ io.on("connection", (socket) => {
       }
 
       callback({ error: "El minijuego activo no permite votar" });
+    } catch (err: any) {
+      callback({ error: err.message });
+    }
+  });
+
+  /* ------------------------------------------------------------------ */
+  /*  Partida: chat de Impostor (solo discusión, censurado)             */
+  /* ------------------------------------------------------------------ */
+
+  socket.on("game:chat", async (data, callback) => {
+    try {
+      const roomId = getSocketRoom(socket);
+      if (!roomId) {
+        callback({ error: "No estás en una sala" });
+        return;
+      }
+
+      const memory = getRoom(roomId);
+      if (
+        !memory ||
+        !memory.gameState ||
+        memory.gameState.current_minigame !== "impostor"
+      ) {
+        callback({ error: "No hay chat activo" });
+        return;
+      }
+
+      const ictx = getImpostorContext(roomId);
+      if (!ictx) {
+        callback({ error: "No hay chat activo" });
+        return;
+      }
+      const playerId = (socket.data as any).sessionId ?? socket.id;
+      if (!ictx.memory.players.has(playerId)) {
+        callback({ error: "No estás en la partida" });
+        return;
+      }
+
+      const result = appendImpostorChatMessage(
+        ictx.payload,
+        playerId,
+        typeof data?.text === "string" ? data.text : ""
+      );
+      if (!result.ok) {
+        callback({ error: result.error });
+        return;
+      }
+
+      io.to(roomId).emit("game:chatMessage", {
+        minigame: "impostor",
+        message: result.message,
+      });
+      callback({ ok: true, message: result.message });
     } catch (err: any) {
       callback({ error: err.message });
     }

@@ -11,6 +11,7 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@2toad/profanity": "^3.3.0",
     "@supabase/supabase-js": "^2.39.0",
     "@wataquiz/shared": "workspace:*",
     "cors": "^2.8.5",
