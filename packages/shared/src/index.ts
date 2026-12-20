@@ -54,11 +54,11 @@ export type RoomStatus = z.infer<typeof RoomStatusSchema>;
 
 export const RoomConfigSchema = z.object({
   repeticiones: z.object({
-    preguntas: z.number().min(1).max(25),
+    preguntas: z.number().min(0).max(25),
     impostor: z.number().min(0).max(25),
     respuestas_locas: z.number().min(0).max(25),
     combostreak: z.number().min(0).max(25),
-    papa_caliente: z.number().min(1).max(25),
+    papa_caliente: z.number().min(0).max(25),
   }),
   orden: z.array(MinigameSchema).nonempty(),
 });

@@ -54,7 +54,7 @@ const MINIGAMES = [
   {
     icon: "🥔",
     name: "Papa caliente",
-    tag: "Siempre la última",
+    tag: "Explota · supervivencia",
     text: "Quien tiene la papa responde; si acierta se la pasa al siguiente y si falla explota y queda fuera de la ronda. El cronómetro general de la ronda dura 30 s y no se reinicia al pasar la papa.",
     score: "Último en pie: +5 pts",
   },
@@ -449,9 +449,8 @@ export function Menu() {
             <div className="plate">
               <span>🎨</span>
               <span>
-                Papa caliente siempre se juega última. Si el anfitrión configura
-                más de una ronda de cualquier minijuego, las reglas de esa
-                pieza se repiten al terminar.
+                Si el anfitrión configura más de una ronda de cualquier
+                minijuego, las reglas de esa pieza se repiten al terminar.
               </span>
             </div>
           </>

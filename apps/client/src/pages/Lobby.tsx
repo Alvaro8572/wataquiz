@@ -17,11 +17,11 @@ const MINIGAMES: Array<{
   icon: string;
   min: number;
 }> = [
-  { key: "preguntas", label: "Preguntas", icon: "🤔", min: 1 },
+  { key: "preguntas", label: "Preguntas", icon: "🤔", min: 0 },
   { key: "impostor", label: "Impostor", icon: "🎭", min: 0 },
   { key: "respuestas_locas", label: "Respuestas locas", icon: "😂", min: 0 },
   { key: "combostreak", label: "ComboStreak", icon: "🔥", min: 0 },
-  { key: "papa_caliente", label: "Papa caliente", icon: "🥔", min: 1 },
+  { key: "papa_caliente", label: "Papa caliente", icon: "🥔", min: 0 },
 ];
 
 const MINIGAME_LABEL: Record<string, string> = Object.fromEntries(
@@ -145,20 +145,22 @@ export function Lobby() {
     );
   };
 
-  /** Recalcula el orden: solo minijuegos activos (rep > 0), Papa caliente siempre último. */
+  /**
+   * Recalcula el orden: solo minijuegos activos (rep > 0). Conserva el orden
+   * actual de los activados y agrega al final los que recién se activaron.
+   * Ningún minijuego es obligatorio ni tiene posición fija.
+   */
   const normalizeOrden = (
     nextReps: Record<string, number>,
     currentOrden: string[]
   ): string[] => {
-    const list = currentOrden.filter((m) => m !== "papa_caliente");
-    const enabled = list.filter((m) => (nextReps[m] ?? 0) > 0);
+    const enabled = currentOrden.filter((m) => (nextReps[m] ?? 0) > 0);
     for (const m of MINIGAMES) {
-      if (m.key === "papa_caliente") continue;
       if ((nextReps[m.key] ?? 0) > 0 && !enabled.includes(m.key)) {
         enabled.push(m.key);
       }
     }
-    return [...enabled, "papa_caliente"];
+    return enabled;
   };
 
   const updateRep = (key: MinigameKey, delta: number) => {
@@ -176,17 +178,16 @@ export function Lobby() {
   };
 
   const moveGame = (key: string, dir: -1 | 1) => {
-    if (!isHost || key === "papa_caliente") return;
-    const movable = orden.filter((m) => m !== "papa_caliente");
-    const idx = movable.indexOf(key);
+    if (!isHost) return;
+    const idx = orden.indexOf(key);
     const target = idx + dir;
-    if (idx === -1 || target < 0 || target >= movable.length) return;
-    const nextMovable = [...movable];
-    [nextMovable[idx], nextMovable[target]] = [
-      nextMovable[target],
-      nextMovable[idx],
+    if (idx === -1 || target < 0 || target >= orden.length) return;
+    const nextOrden = [...orden];
+    [nextOrden[idx], nextOrden[target]] = [
+      nextOrden[target],
+      nextOrden[idx],
     ];
-    emitConfig({ ...config, orden: [...nextMovable, "papa_caliente"] });
+    emitConfig({ ...config, orden: nextOrden });
   };
 
   const handleCopyCode = async () => {
@@ -366,12 +367,12 @@ export function Lobby() {
             <span className="config-name">Orden de minijuegos</span>
             <div className="orden-list">
               {orden.map((m, i) => {
-                const movableCount = orden.filter((x) => x !== "papa_caliente").length;
+                const movableCount = orden.length;
                 return (
                   <div className="orden-item" key={m}>
                     <span className="orden-num">{i + 1}</span>
                     <span className="chip">{MINIGAME_LABEL[m] ?? m}</span>
-                    {isHost && m !== "papa_caliente" && (
+                    {isHost && (
                       <span className="orden-moves">
                         <button
                           className="orden-move-btn"
@@ -399,7 +400,7 @@ export function Lobby() {
 
           <p className="config-note">
             {isHost
-              ? "Preguntas y Papa caliente son obligatorios (mín. 1, máx. 25). Los demás arrancan apagados: subilos para sumarlos a la partida. Papa caliente siempre va último."
+              ? "Todos los minijuegos son opcionales (0 a 25 rondas). Subí las rondas para activarlos y usá las flechas para ordenarlos; no hay minijuegos obligatorios ni posiciones fijas."
               : "El anfitrión es quien configura los minijuegos y las rondas."}
           </p>
 

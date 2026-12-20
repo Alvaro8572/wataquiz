@@ -755,10 +755,11 @@ const PLAYABLE_MINIGAMES: ReadonlySet<Minigame> = new Set<Minigame>([
 ]);
 
 /**
- * Reglas del `orden`: sin duplicados, todos implementados y `papa_caliente`
- * presente y al final. Duplicados hacen que `advanceAfterLeaderboard`
- * (orden.indexOf) bucee en el mismo minijuego; un minijuego no implementado
- * primero deja la sala colgada en startGame/startMinigameFlow.
+ * Reglas del `orden`: sin duplicados y solo minijuegos implementados.
+ * Duplicados hacen que `advanceAfterLeaderboard` (orden.indexOf) bucee en el
+ * mismo minijuego; un minijuego no implementado deja la sala colgada en
+ * startGame/startMinigameFlow. El orden y la presencia de cada minijuego son
+ * libres (el host decide qué juega y en qué orden).
  */
 function assertValidOrden(config: RoomConfig): void {
   if (new Set(config.orden).size !== config.orden.length) {
@@ -768,12 +769,6 @@ function assertValidOrden(config: RoomConfig): void {
     if (!PLAYABLE_MINIGAMES.has(minigame)) {
       throw new Error(`Minijuego no disponible: ${minigame}`);
     }
-  }
-  if (!config.orden.includes("papa_caliente")) {
-    throw new Error("Papa caliente debe estar en el orden");
-  }
-  if (config.orden[config.orden.length - 1] !== "papa_caliente") {
-    throw new Error("Papa caliente debe ser el último");
   }
 }
 
@@ -1409,12 +1404,6 @@ export async function updateRoomConfig(
   if (!memory || memory.room.status !== "lobby") return false;
 
   // Validar reglas del config
-  if (config.repeticiones.preguntas < 1) {
-    throw new Error("Preguntas debe ser al menos 1");
-  }
-  if (config.repeticiones.papa_caliente < 1) {
-    throw new Error("Papa caliente debe ser al menos 1");
-  }
   assertValidOrden(config);
 
   memory.room.config = config;
