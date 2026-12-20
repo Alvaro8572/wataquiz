@@ -32,6 +32,8 @@ export default function App() {
   const serverRestarting = useStore((state) => state.serverRestarting);
   const serverRestartMessage = useStore((state) => state.serverRestartMessage);
   const versionMismatch = useStore((state) => state.versionMismatch);
+  const connectionStatus = useStore((state) => state.connectionStatus);
+  const session = useStore((state) => state.session);
 
   // Sincronización de sala en cualquier pantalla (lobby, pregunta, final):
   // si alguien sale desde el teléfono, su salida se refleja al instante.
@@ -142,6 +144,15 @@ export default function App() {
   return (
     <>
       {renderScreen()}
+      {connectionStatus === "reconnecting" &&
+        session?.room_id &&
+        !serverRestarting &&
+        !versionMismatch && (
+          <div className="conn-banner" role="status" aria-live="polite">
+            <span className="conn-banner-spinner" aria-hidden="true" />
+            <span>Conectando al servidor…</span>
+          </div>
+        )}
       {serverRestarting && (
         <div
           role="status"

@@ -87,6 +87,7 @@ function emitWithAck(
 function applyReconnectState(res: any): void {
   const st = useStore.getState();
   st.setServerRestarting(false);
+  st.setConnectionStatus("connected");
 
   if (res.session) {
     st.setSession({
@@ -181,6 +182,7 @@ function handleReconnectError(message: string, target: Socket): void {
   st.setTurnOrder([]);
   st.setPhase("menu");
   st.setServerRestarting(false);
+  st.setConnectionStatus("connected");
   st.setError("La sala ya no está disponible");
 }
 
@@ -226,9 +228,12 @@ function bindSocket(s: Socket): void {
   s.on("connect", () => {
     const st = useStore.getState();
     if (st.session?.id && st.session?.room_id) {
+      // Hay sala: el cartel se queda en "reconnecting" hasta que
+      // applyReconnectState restaura el estado (player:reconnect OK).
       void attemptReconnect(s);
     } else {
       st.setServerRestarting(false);
+      st.setConnectionStatus("connected");
       if (st.error === "Se cortó la conexión con el servidor") {
         st.setError(null);
       }
@@ -237,6 +242,9 @@ function bindSocket(s: Socket): void {
 
   s.on("disconnect", () => {
     clearReconnectRetry();
+    // Socket.io se reconecta solo; marcamos "reconnecting" para que el cartel
+    // aparezca mientras se recupera la conexión.
+    useStore.getState().setConnectionStatus("reconnecting");
   });
 
   s.on("server:restarting", (data: any) => {
@@ -281,6 +289,26 @@ function bindSocket(s: Socket): void {
     };
     window.addEventListener("pagehide", leaveOnExit);
     window.addEventListener("beforeunload", leaveOnExit);
+
+    // Al despertar por inactividad (pantalla apagada / app en segundo plano) el
+    // WebSocket suele quedar caído y el backoff de socket.io puede tardar. Si
+    // hay una sala, mostramos el cartel "conectando al servidor" y empujamos la
+    // reconexión en vez de dejar la UI colgada sin feedback.
+    const onVisibilityChange = () => {
+      if (typeof document === "undefined") return;
+      if (document.visibilityState !== "visible") return;
+      const st = useStore.getState();
+      const current = socket;
+      if (!current || !st.session?.room_id) return;
+      if (current.connected) return;
+      st.setConnectionStatus("reconnecting");
+      try {
+        current.connect();
+      } catch {
+        /* ignore */
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
   }
 }
 

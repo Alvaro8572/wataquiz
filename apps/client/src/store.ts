@@ -101,6 +101,11 @@ interface AppState {
       client_build: string | null;
     } | null
   ) => void;
+
+  // Conexión con el servidor (cartel "conectando" al reconectar, p. ej. al
+  // despertar por inactividad). No se persiste: es efímero.
+  connectionStatus: "connected" | "reconnecting";
+  setConnectionStatus: (status: "connected" | "reconnecting") => void;
 }
 
 export const useStore = create<AppState>()(
@@ -168,6 +173,9 @@ export const useStore = create<AppState>()(
         }),
       versionMismatch: null,
       setVersionMismatch: (versionMismatch) => set({ versionMismatch }),
+
+      connectionStatus: "connected",
+      setConnectionStatus: (connectionStatus) => set({ connectionStatus }),
     }),
     {
       name: "wataquiz-session",

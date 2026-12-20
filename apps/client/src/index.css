@@ -876,6 +876,58 @@ a {
   opacity: 1;
 }
 
+/* ---------- Connection banner (reconnect tras inactividad) ---------- */
+.conn-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 16px;
+  padding-top: calc(10px + env(safe-area-inset-top));
+  background: linear-gradient(
+    135deg,
+    rgba(30, 41, 59, 0.97),
+    rgba(15, 23, 42, 0.97)
+  );
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: connSlideDown 0.25s var(--ease) both;
+}
+.conn-banner-spinner {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(148, 163, 184, 0.3);
+  border-top-color: var(--accent-3);
+  animation: connSpin 0.8s linear infinite;
+}
+@keyframes connSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes connSlideDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
 /* ---------- Waiting dots ---------- */
 .dots {
   display: inline-flex;
