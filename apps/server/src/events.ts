@@ -315,6 +315,12 @@ function processSessionLeave(sessionId: string): void {
   if (result.remaining.length > 0 && result.impostorPlayerLeft) {
     handleImpostorPlayerLeft(result.roomId);
   }
+  if (result.remaining.length > 0 && result.preguntasActiveLeft) {
+    handlePreguntasPlayerLeft(result.roomId);
+  }
+  if (result.remaining.length > 0 && result.papaHolderLeft) {
+    handlePapaPlayerLeft(result.roomId);
+  }
 
   const rematch = rematchStates.get(result.roomId);
   if (rematch && result.remaining.length > 0) {
@@ -1010,6 +1016,29 @@ function advanceTurn(roomId: string): void {
   startRoulette(roomId);
 }
 
+/**
+ * El jugador activo de Preguntas se fue: su turno queda huérfano porque la
+ * pregunta se emitió con su `turn` y el nuevo activo nunca la recibe. Se
+ * reinicia la ruleta para el nuevo jugador activo en vez de dejar que el
+ * timeout penalice al equivocado.
+ */
+function handlePreguntasPlayerLeft(roomId: string): void {
+  const ctx = getPreguntasContext(roomId);
+  if (!ctx) return;
+  const { payload } = ctx;
+  if (payload.phase === "ended" || payload.completed) return;
+  // Sólo interviene si el turno estaba en curso. En "reveal" la respuesta ya
+  // se registró y el reveal sigue su curso normal.
+  if (payload.phase !== "question" && payload.phase !== "roulette") return;
+  const activePlayerId = getActivePlayerId(ctx);
+  if (!activePlayerId) {
+    void endPreguntas(roomId);
+    return;
+  }
+  clearRoomTimer(roomId);
+  startRoulette(roomId);
+}
+
 async function startPreguntasGame(roomId: string): Promise<void> {
   const memory = getRoom(roomId);
   if (!memory || !memory.gameState) return;
@@ -1329,6 +1358,38 @@ function askPapaQuestion(roomId: string): void {
     if (timeoutPayload.timerEndsAt !== deadlineIso) return;
     void resolvePapaAnswer(roomId, { answer: "", timedOut: true });
   });
+}
+
+/**
+ * El holder de Papa caliente se fue con la papa durante una pregunta. El nuevo
+ * holder (ya reasignado por removeFromGameState) nunca recibió la pregunta
+ * porque el evento en curso lleva el `turn` del que se fue: su cliente lo
+ * bloquea y el timeout lo elimina injustamente. Se re-emite la pregunta al
+ * nuevo holder con el tiempo restante del reloj compartido.
+ */
+function handlePapaPlayerLeft(roomId: string): void {
+  const ctx = getPapaContext(roomId);
+  if (!ctx) return;
+  const { memory, payload } = ctx;
+  if (payload.phase === "ended" || payload.roundOver) return;
+  if (payload.phase !== "question" || !payload.currentQuestion) return;
+  const holderId = getPapaHolderId(payload);
+  if (!holderId || !memory.players.has(holderId)) return;
+  const now = Date.now();
+  const endsAt = payload.timerEndsAt ? Date.parse(payload.timerEndsAt) : NaN;
+  const remainingMs = Number.isFinite(endsAt)
+    ? Math.max(0, endsAt - now)
+    : PAPA_QUESTION_MS;
+  if (remainingMs <= 0) return; // el reloj ya venció; dejar que resuelva el timeout
+  io.to(roomId).emit(
+    "game:question",
+    buildPapaQuestionEvent(
+      payload.currentQuestion,
+      holderId,
+      payload.round,
+      remainingMs
+    )
+  );
 }
 
 async function resolvePapaAnswer(
@@ -3893,6 +3954,13 @@ io.on("connection", (socket) => {
         callback({ error: "No estás en una sala" });
         return;
       }
+      // Solo el anfitrión puede cambiar la configuración.
+      const sessionId = (socket.data as any).sessionId as string | undefined;
+      const memory = getRoom(roomId);
+      if (!memory || !sessionId || memory.room.host_id !== sessionId) {
+        callback({ error: "Solo el anfitrión puede cambiar la configuración" });
+        return;
+      }
 
       const parsed = RoomConfigSchema.safeParse(data.config);
       if (!parsed.success) {
@@ -3900,12 +3968,17 @@ io.on("connection", (socket) => {
         return;
       }
 
-      await updateRoomConfig(roomId, parsed.data);
-
-      const memory = getRoom(roomId);
-      if (memory) {
-        io.to(roomId).emit("room:configUpdated", { config: parsed.data });
+      // updateRoomConfig devuelve false si la sala ya no está en lobby:
+      // en ese caso no se aplicó el cambio y no debe re-emitirse la config.
+      const applied = await updateRoomConfig(roomId, parsed.data);
+      if (!applied) {
+        callback({
+          error: "La configuración solo se puede cambiar en el lobby",
+        });
+        return;
       }
+
+      io.to(roomId).emit("room:configUpdated", { config: parsed.data });
 
       callback({ ok: true });
     } catch (err: any) {
@@ -3922,6 +3995,17 @@ io.on("connection", (socket) => {
       const roomId = getSocketRoom(socket);
       if (!roomId) {
         callback({ error: "No estás en una sala" });
+        return;
+      }
+      // Solo el anfitrión puede iniciar la partida.
+      const sessionId = (socket.data as any).sessionId as string | undefined;
+      const startMemory = getRoom(roomId);
+      if (
+        !startMemory ||
+        !sessionId ||
+        startMemory.room.host_id !== sessionId
+      ) {
+        callback({ error: "Solo el anfitrión puede iniciar la partida" });
         return;
       }
 

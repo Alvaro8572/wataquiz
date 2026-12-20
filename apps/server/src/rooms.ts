@@ -740,6 +740,44 @@ export function hydrateRoomByCode(code: string): Promise<RoomMemory | null> {
 }
 
 /* ------------------------------------------------------------------ */
+/*  Validación de config de sala                                      */
+/* ------------------------------------------------------------------ */
+
+// Minijuegos con flujo implementado en el servidor. `muerte_subita` existe en
+// el enum compartido pero todavía no tiene implementación, así que no se
+// permite en el orden de una partida.
+const PLAYABLE_MINIGAMES: ReadonlySet<Minigame> = new Set<Minigame>([
+  "preguntas",
+  "papa_caliente",
+  "combostreak",
+  "respuestas_locas",
+  "impostor",
+]);
+
+/**
+ * Reglas del `orden`: sin duplicados, todos implementados y `papa_caliente`
+ * presente y al final. Duplicados hacen que `advanceAfterLeaderboard`
+ * (orden.indexOf) bucee en el mismo minijuego; un minijuego no implementado
+ * primero deja la sala colgada en startGame/startMinigameFlow.
+ */
+function assertValidOrden(config: RoomConfig): void {
+  if (new Set(config.orden).size !== config.orden.length) {
+    throw new Error("El orden no puede repetir minijuegos");
+  }
+  for (const minigame of config.orden) {
+    if (!PLAYABLE_MINIGAMES.has(minigame)) {
+      throw new Error(`Minijuego no disponible: ${minigame}`);
+    }
+  }
+  if (!config.orden.includes("papa_caliente")) {
+    throw new Error("Papa caliente debe estar en el orden");
+  }
+  if (config.orden[config.orden.length - 1] !== "papa_caliente") {
+    throw new Error("Papa caliente debe ser el último");
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /*  Crear sala                                                        */
 /* ------------------------------------------------------------------ */
 
@@ -750,6 +788,7 @@ export async function createRoom(
   config: RoomConfig,
   socketId: string
 ): Promise<{ room: Room; session: UserSession; player: RoomPlayer }> {
+  assertValidOrden(config);
   const sessionId = generateSessionId();
   const roomId = `room_${Date.now()}`;
   const code = generateRoomCode();
@@ -932,6 +971,32 @@ export interface LeaveRoomResult {
   comboActiveLeft: boolean;
   respuestasPlayerLeft: boolean;
   impostorPlayerLeft: boolean;
+  preguntasActiveLeft: boolean;
+  papaHolderLeft: boolean;
+}
+
+/** Jugador activo de Preguntas (turn_order[currentPlayerIndex]) o null. */
+function getPreguntasActivePlayerId(gameState: GameState): string | null {
+  const payload = gameState.payload_json as any;
+  if (!payload || typeof payload !== "object") return null;
+  const idx = payload.currentPlayerIndex;
+  if (typeof idx !== "number") return null;
+  return gameState.turn_order[idx] ?? null;
+}
+
+/** Holder actual de Papa caliente (passOrder[currentHolderIndex]) o null. */
+function getPapaHolderPlayerId(gameState: GameState): string | null {
+  const payload = gameState.payload_json as any;
+  if (
+    !payload ||
+    typeof payload !== "object" ||
+    !Array.isArray(payload.passOrder)
+  ) {
+    return null;
+  }
+  const idx = payload.currentHolderIndex;
+  if (typeof idx !== "number") return null;
+  return payload.passOrder[idx] ?? null;
 }
 
 /** Quita al jugador del estado de partida en curso sin romper turnos/índices. */
@@ -1024,12 +1089,15 @@ function removeFromGameState(gameState: GameState, sessionId: SessionId): void {
     }
   }
 
-  // Preguntas: índice del jugador activo dentro de turn_order
+  // Preguntas: índice del jugador activo dentro de turn_order.
+  // Sólo se decrementa cuando sale un jugador ANTERIOR al activo. Si sale el
+  // propio jugador activo, el índice queda igual y tras el splice apunta al
+  // SIGUIENTE jugador (el turno le pasa a él), no al anterior.
   if (typeof payload.currentPlayerIndex === "number") {
     if (turnOrder.length === 0) {
       payload.currentPlayerIndex = 0;
     } else {
-      if (removedIndex !== -1 && removedIndex <= payload.currentPlayerIndex) {
+      if (removedIndex !== -1 && removedIndex < payload.currentPlayerIndex) {
         payload.currentPlayerIndex = Math.max(0, payload.currentPlayerIndex - 1);
       }
       payload.currentPlayerIndex = Math.min(
@@ -1077,6 +1145,16 @@ export function leaveRoom(sessionId: SessionId): LeaveRoomResult | null {
       memory.gameState?.current_minigame === "respuestas_locas";
     const impostorPlayerLeft =
       memory.gameState?.current_minigame === "impostor";
+    // Preguntas / Papa caliente: importa que se haya ido al jugador ACTIVO o al
+    // holder (no a un espectador), así el handler sólo re-emite cuando toca.
+    const preguntasActiveLeft =
+      memory.gameState != null &&
+      memory.gameState.current_minigame === "preguntas" &&
+      getPreguntasActivePlayerId(memory.gameState) === sessionId;
+    const papaHolderLeft =
+      memory.gameState != null &&
+      memory.gameState.current_minigame === "papa_caliente" &&
+      getPapaHolderPlayerId(memory.gameState) === sessionId;
 
     memory.players.delete(sessionId);
     // Limpiar puntajes del jugador que se fue
@@ -1140,6 +1218,8 @@ export function leaveRoom(sessionId: SessionId): LeaveRoomResult | null {
         comboActiveLeft,
         respuestasPlayerLeft,
         impostorPlayerLeft,
+        preguntasActiveLeft,
+        papaHolderLeft,
       };
     }
 
@@ -1191,6 +1271,8 @@ export function leaveRoom(sessionId: SessionId): LeaveRoomResult | null {
       comboActiveLeft,
       respuestasPlayerLeft,
       impostorPlayerLeft,
+      preguntasActiveLeft,
+      papaHolderLeft,
     };
   }
 
@@ -1333,12 +1415,7 @@ export async function updateRoomConfig(
   if (config.repeticiones.papa_caliente < 1) {
     throw new Error("Papa caliente debe ser al menos 1");
   }
-  if (!config.orden.includes("papa_caliente")) {
-    throw new Error("Papa caliente debe estar en el orden");
-  }
-  if (config.orden[config.orden.length - 1] !== "papa_caliente") {
-    throw new Error("Papa caliente debe ser el último");
-  }
+  assertValidOrden(config);
 
   memory.room.config = config;
   await enqueueRoomUpsert(memory.room);
@@ -1398,14 +1475,25 @@ export async function startGame(roomId: RoomId): Promise<GameState | null> {
 /* ------------------------------------------------------------------ */
 
 export async function getPublicRooms(): Promise<Room[]> {
-  const { data } = await supabase
+  const result = await supabase
     .from("rooms")
     .select("*")
     .eq("is_private", false)
     .eq("status", "lobby")
     .order("created_at", { ascending: false });
+  assertNoError("rooms.select", result);
 
-  return (data || []) as Room[];
+  const rows: any[] = (result as any).data ?? [];
+  return rows.map((row) => ({
+    id: row.id as RoomId,
+    code: row.code,
+    host_id: row.host_id,
+    is_private: Boolean(row.is_private),
+    max_players: Number(row.max_players ?? 10),
+    config: parseRoomConfig(row.config_json),
+    status: row.status as Room["status"],
+    created_at: asIsoString(row.created_at),
+  }));
 }
 
 /* ------------------------------------------------------------------ */
