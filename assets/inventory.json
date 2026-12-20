@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-19",
-  "totalFiles": 183,
+  "updated": "2026-12-20",
+  "totalFiles": 196,
   "categories": {
     "audio_menu": {
       "path": "assets/audio/",
@@ -58,12 +58,12 @@
     },
     "anime": {
       "path": "assets/questions/anime/",
-      "count": 42,
+      "count": 47,
       "desglose": {
         "pokemon": 14,
         "my-hero-academia": 9,
-        "jujutsu-kaisen": 9,
-        "demon-slayer": 10,
+        "jujutsu-kaisen": 10,
+        "demon-slayer": 14,
         "uma-musume": 0,
         "blue-lock": 0
       },
@@ -88,12 +88,22 @@
       "estado": "parcial"
     },
     "memes": {
-      "path": "assets/questions/memes/video-or-image/",
-      "count": 3,
+      "path": "assets/questions/memes/",
+      "count": 9,
+      "desglose": {
+        "video-or-image": 8,
+        "audio": 1
+      },
       "files": [
         "coffin-dance.gif",
         "doge.png",
-        "vine-boom.gif"
+        "vine-boom.gif",
+        "nyan-cat.gif",
+        "mambo-machitan.gif",
+        "maxwell-the-cat.gif",
+        "oiia-cat.gif",
+        "social-credit.gif",
+        "roblox-death-sound-effect.mp3"
       ],
       "faltantes": [
         "Más memes video/audio (5s, repetir 1 vez)"
@@ -102,12 +112,12 @@
     },
     "musica": {
       "path": "assets/questions/musica/",
-      "count": 42,
+      "count": 44,
       "desglose": {
-        "musica-clasica": 7,
+        "musica-clasica": 8,
         "phonk": 10,
         "pop": 10,
-        "reggaeton": 8,
+        "reggaeton": 9,
         "rock": 7
       },
       "faltantes": [
