@@ -103,7 +103,7 @@ import {
   type ImpostorQuestion,
   type ImpostorRoundOutcome,
 } from "./games/impostor";
-import { createTiebreak, processTiebreakAnswer } from "./games/leaderboard";
+import { TIEBREAK_CONFIG } from "./games/leaderboard";
 
 dotenv.config();
 
@@ -716,11 +716,148 @@ async function advanceAfterLeaderboard(roomId: string): Promise<void> {
     return;
   }
 
-  // No quedan minijuegos implementados: termina la partida.
+  // No quedan minijuegos implementados: si hay empate en el primer puesto se
+  // juega muerte súbita; si no, termina la partida.
+  const tiedForFirst = getTiedForFirstSessionIds(memory);
+  if (tiedForFirst.length >= 2) {
+    await startTiebreak(roomId);
+    return;
+  }
+  await endGameWithLeaderboard(roomId);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Fin de partida + Muerte súbita (tiebreak)                          */
+/* ------------------------------------------------------------------ */
+
+// Pausa entre ronda y ronda de la muerte súbita, espera para mostrar al
+// ganador antes del game:end final, y respiro antes de la 1ª pregunta para que
+// el cliente cambie de fase y monte la pantalla.
+const TIEBREAK_START_DELAY_MS = 1500;
+const TIEBREAK_ROUND_DELAY_MS = 1200;
+const TIEBREAK_WINNER_MS = 3500;
+
+interface TiebreakPayload {
+  phase: "question" | "ended";
+  tiedPlayers: string[]; // participantes (JSON-safe)
+  eliminated: string[]; // eliminados (JSON-safe)
+  round: number; // 0-based
+  currentQuestion?: Question;
+  answers: Record<string, string>; // respuesta de esta ronda por jugador
+  timerEndsAt?: string;
+  questionStartedAt?: number;
+  usedQuestionIds: string[];
+  winner?: string;
+}
+
+let tiebreakBankCache: ReturnType<typeof loadEligibleBank> | null = null;
+function getTiebreakBank(): ReturnType<typeof loadEligibleBank> {
+  if (!tiebreakBankCache) tiebreakBankCache = loadEligibleBank();
+  return tiebreakBankCache;
+}
+
+interface TiebreakContext {
+  memory: RoomMemory;
+  gameState: GameState;
+  payload: TiebreakPayload;
+}
+
+function getTiebreakContext(roomId: string): TiebreakContext | null {
+  const memory = getRoom(roomId);
+  if (!memory || !memory.gameState) return null;
+  if (memory.gameState.current_minigame !== "muerte_subita") return null;
+  const raw = memory.gameState.payload_json as any;
+  if (!raw || typeof raw !== "object" || !Array.isArray(raw.tiedPlayers)) {
+    return null;
+  }
+  if (!raw.answers || typeof raw.answers !== "object") raw.answers = {};
+  if (!Array.isArray(raw.eliminated)) raw.eliminated = [];
+  if (!Array.isArray(raw.usedQuestionIds)) raw.usedQuestionIds = [];
+  if (typeof raw.round !== "number") raw.round = 0;
+  if (typeof raw.phase !== "string") raw.phase = "question";
+  return { memory, gameState: memory.gameState, payload: raw as TiebreakPayload };
+}
+
+/** ids de los jugadores empatados en el máximo puntaje acumulado. */
+function getTiedForFirstSessionIds(memory: RoomMemory): string[] {
+  const totals = new Map<string, number>();
+  memory.players.forEach((p) => totals.set(p.session_id, 0));
+  memory.scores.forEach((s) => {
+    const current = totals.get(s.session_id);
+    if (current !== undefined) totals.set(s.session_id, current + s.points);
+  });
+  if (totals.size === 0) return [];
+  let max = -Infinity;
+  totals.forEach((score) => {
+    if (score > max) max = score;
+  });
+  const tied: string[] = [];
+  totals.forEach((score, sessionId) => {
+    if (score === max) tied.push(sessionId);
+  });
+  return tied;
+}
+
+function getTiebreakRemaining(payload: TiebreakPayload): string[] {
+  return payload.tiedPlayers.filter((id) => !payload.eliminated.includes(id));
+}
+
+/** 10s, 8s, 6s, 4s, 2s… con piso de 2s (TIEBREAK_CONFIG). */
+function tiebreakTimeMs(round: number): number {
+  const ms =
+    (TIEBREAK_CONFIG.timerSeconds - round * TIEBREAK_CONFIG.timeDecrement) *
+    1000;
+  return Math.max(2000, ms);
+}
+
+/** Leaderboard final con el ganador de la muerte súbita primero (rango #1). */
+function buildFinalLeaderboard(
+  memory: RoomMemory,
+  winnerId?: string
+): Array<{ nickname: string; avatar_id: string; score: number; rank: number }> {
+  const totals = new Map<
+    string,
+    { session_id: string; nickname: string; avatar_id: string; score: number }
+  >();
+  memory.players.forEach((p) =>
+    totals.set(p.session_id, {
+      session_id: p.session_id,
+      nickname: p.nickname,
+      avatar_id: p.avatar_id,
+      score: 0,
+    })
+  );
+  memory.scores.forEach((s) => {
+    const entry = totals.get(s.session_id);
+    if (entry) entry.score += s.points;
+  });
+  const entries = Array.from(totals.values()).sort((a, b) => b.score - a.score);
+  if (winnerId) {
+    const idx = entries.findIndex((e) => e.session_id === winnerId);
+    if (idx > 0) {
+      const [winner] = entries.splice(idx, 1);
+      entries.unshift(winner);
+    }
+  }
+  return entries.map((e, i) => ({
+    nickname: e.nickname,
+    avatar_id: e.avatar_id,
+    score: e.score,
+    rank: i + 1,
+  }));
+}
+
+/** Marca la partida terminada y emite el game:end final (con revancha). */
+async function endGameWithLeaderboard(
+  roomId: string,
+  winnerId?: string
+): Promise<void> {
+  const memory = getRoom(roomId);
+  if (!memory || !memory.gameState) return;
   memory.room.status = "finished";
-  gameState.phase = "ended";
+  memory.gameState.phase = "ended";
   await persistRoomAndGameState(roomId);
-  const players = await getLeaderboard(roomId);
+  const players = buildFinalLeaderboard(memory, winnerId);
   if (!getRoom(roomId)) return;
   io.to(roomId).emit("game:end", {
     players,
@@ -731,6 +868,226 @@ async function advanceAfterLeaderboard(roomId: string): Promise<void> {
       ends_at: null,
       duration_ms: REMATCH_WINDOW_MS,
     },
+  });
+}
+
+async function startTiebreak(roomId: string): Promise<void> {
+  const memory = getRoom(roomId);
+  if (!memory || !memory.gameState) return;
+  const tiedPlayers = getTiedForFirstSessionIds(memory);
+  if (tiedPlayers.length < 2) {
+    // Sin empate real: termina la partida normalmente.
+    await endGameWithLeaderboard(roomId);
+    return;
+  }
+  const gameState = memory.gameState;
+  clearRoomTimer(roomId);
+  clearGameSyncState(roomId);
+  gameState.current_minigame = "muerte_subita";
+  gameState.current_round = 1;
+  gameState.phase = "tiebreak";
+  gameState.timer_ends_at = undefined;
+  const payload: TiebreakPayload = {
+    phase: "question",
+    tiedPlayers,
+    eliminated: [],
+    round: 0,
+    answers: {},
+    usedQuestionIds: [],
+  };
+  gameState.payload_json = payload as any;
+  await persistGameState(roomId);
+  io.to(roomId).emit("game:tiebreak", {
+    stage: "start",
+    tied_players: tiedPlayers,
+    eliminated: [],
+    total_players: tiedPlayers.length,
+  });
+  setRoomTimer(roomId, TIEBREAK_START_DELAY_MS, () => {
+    void askTiebreakQuestion(roomId);
+  });
+}
+
+async function askTiebreakQuestion(roomId: string): Promise<void> {
+  const ctx = getTiebreakContext(roomId);
+  if (!ctx) return;
+  const { gameState, payload } = ctx;
+  if (payload.phase === "ended") return;
+  const remaining = getTiebreakRemaining(payload);
+  if (remaining.length <= 1) {
+    finishTiebreak(roomId, remaining[0]);
+    return;
+  }
+  const used = new Set(payload.usedQuestionIds);
+  const selection = pickRouletteSelection(getTiebreakBank(), used);
+  payload.usedQuestionIds = Array.from(used);
+  if (!selection) {
+    // Banco agotado de forma inesperada: corta sin ganador decisivo.
+    finishTiebreak(roomId, undefined);
+    return;
+  }
+  const question = selection.question;
+  payload.currentQuestion = question;
+  payload.phase = "question";
+  payload.answers = {};
+  payload.questionStartedAt = Date.now();
+  const timeMs = tiebreakTimeMs(payload.round);
+  payload.timerEndsAt = new Date(payload.questionStartedAt + timeMs).toISOString();
+  gameState.timer_ends_at = payload.timerEndsAt;
+  void persistGameState(roomId);
+
+  io.to(roomId).emit("game:tiebreak", {
+    stage: "question",
+    round: payload.round + 1,
+    id: question.id,
+    tematica: question.tematica,
+    subtematica: question.subtematica,
+    tipo: question.tipo,
+    enunciado: question.enunciado,
+    opciones: shuffleQuestionOptions(question),
+    media_url: question.media_url,
+    media_type: question.media_type,
+    timer_ms: timeMs,
+    players: remaining,
+    tied_players: payload.tiedPlayers,
+    eliminated: payload.eliminated,
+  });
+
+  const questionId = question.id;
+  const deadlineIso = payload.timerEndsAt;
+  setRoomTimer(roomId, timeMs, () => {
+    const timeoutCtx = getTiebreakContext(roomId);
+    if (!timeoutCtx) return;
+    const p = timeoutCtx.payload;
+    if (p.phase !== "question") return;
+    if (p.currentQuestion?.id !== questionId) return;
+    if (p.timerEndsAt !== deadlineIso) return;
+    resolveTiebreakTimeout(roomId);
+  });
+}
+
+/** Elimina a un jugador; devuelve si la muerte súbita terminó y el ganador. */
+function eliminateTiebreakPlayer(
+  payload: TiebreakPayload,
+  playerId: string
+): { gameOver: boolean; winner?: string } {
+  if (!payload.eliminated.includes(playerId)) payload.eliminated.push(playerId);
+  const remaining = getTiebreakRemaining(payload);
+  if (remaining.length <= 1) {
+    payload.winner = remaining[0];
+    payload.phase = "ended";
+    return { gameOver: true, winner: payload.winner };
+  }
+  return { gameOver: false };
+}
+
+/** Respuesta de un jugador empatado (llamada desde game:answer). */
+function submitTiebreakAnswer(
+  roomId: string,
+  playerId: string,
+  rawAnswer: string
+): { ok: true; correct: boolean } | { ok: false; error: string } {
+  const ctx = getTiebreakContext(roomId);
+  if (!ctx) return { ok: false, error: "No hay pregunta activa" };
+  const { payload } = ctx;
+  if (payload.phase !== "question" || !payload.currentQuestion) {
+    return { ok: false, error: "No hay pregunta activa" };
+  }
+  const remaining = getTiebreakRemaining(payload);
+  if (!remaining.includes(playerId)) {
+    return { ok: false, error: "Ya no estás en la muerte súbita" };
+  }
+  if (Object.prototype.hasOwnProperty.call(payload.answers, playerId)) {
+    return { ok: false, error: "Ya respondiste" };
+  }
+  const answer = rawAnswer.trim();
+  if (!payload.currentQuestion.opciones.includes(answer)) {
+    return { ok: false, error: "Respuesta inválida" };
+  }
+  const correct = answer === payload.currentQuestion.correcta;
+  payload.answers[playerId] = answer;
+  void persistGameState(roomId);
+
+  if (!correct) {
+    const result = eliminateTiebreakPlayer(payload, playerId);
+    void persistGameState(roomId);
+    io.to(roomId).emit("game:tiebreak", {
+      stage: "eliminated",
+      eliminated: [playerId],
+      reason: "wrong",
+      remaining: getTiebreakRemaining(payload),
+    });
+    if (result.gameOver) {
+      finishTiebreak(roomId, result.winner);
+    }
+    return { ok: true, correct: false };
+  }
+
+  // Correcta: si todos los restantes acertaron, pasa la ronda.
+  const nowRemaining = getTiebreakRemaining(payload);
+  const correcta = payload.currentQuestion.correcta;
+  const allCorrect = nowRemaining.every(
+    (id) => payload.answers[id] === correcta
+  );
+  if (allCorrect && nowRemaining.length >= 2) {
+    clearRoomTimer(roomId);
+    payload.round += 1;
+    setRoomTimer(roomId, TIEBREAK_ROUND_DELAY_MS, () => {
+      void askTiebreakQuestion(roomId);
+    });
+  }
+  return { ok: true, correct: true };
+}
+
+/** Se acabó el tiempo: quedan fuera los que no acertaron. */
+function resolveTiebreakTimeout(roomId: string): void {
+  const ctx = getTiebreakContext(roomId);
+  if (!ctx) return;
+  const { payload } = ctx;
+  if (payload.phase !== "question" || !payload.currentQuestion) return;
+  const remaining = getTiebreakRemaining(payload);
+  const correcta = payload.currentQuestion.correcta;
+  const failed = remaining.filter((id) => payload.answers[id] !== correcta);
+  for (const id of failed) {
+    if (!payload.eliminated.includes(id)) payload.eliminated.push(id);
+  }
+  const nowRemaining = getTiebreakRemaining(payload);
+  void persistGameState(roomId);
+  io.to(roomId).emit("game:tiebreak", {
+    stage: "eliminated",
+    eliminated: failed,
+    reason: "timeout",
+    remaining: nowRemaining,
+  });
+  if (nowRemaining.length <= 1) {
+    finishTiebreak(roomId, nowRemaining[0]);
+    return;
+  }
+  // Quedan 2+: sigue la ronda siguiente con menos tiempo.
+  clearRoomTimer(roomId);
+  payload.round += 1;
+  setRoomTimer(roomId, TIEBREAK_ROUND_DELAY_MS, () => {
+    void askTiebreakQuestion(roomId);
+  });
+}
+
+/** Cierra la muerte súbita: anuncia al ganador y emite el game:end final. */
+function finishTiebreak(roomId: string, winnerId: string | undefined): void {
+  clearRoomTimer(roomId);
+  const ctx = getTiebreakContext(roomId);
+  if (ctx) {
+    ctx.payload.phase = "ended";
+    ctx.payload.winner = winnerId;
+    ctx.payload.timerEndsAt = undefined;
+    ctx.gameState.timer_ends_at = undefined;
+    void persistGameState(roomId);
+  }
+  io.to(roomId).emit("game:tiebreak", {
+    stage: "winner",
+    winner: winnerId ?? null,
+  });
+  setRoomTimer(roomId, TIEBREAK_WINNER_MS, () => {
+    void endGameWithLeaderboard(roomId, winnerId);
   });
 }
 
@@ -3545,6 +3902,52 @@ async function resumeRoomAfterRestart(roomId: string): Promise<void> {
     return;
   }
 
+  if (gameState.current_minigame === "muerte_subita") {
+    const tctx = getTiebreakContext(roomId);
+    if (!tctx) {
+      await fallbackRoomToLobby(roomId, memory);
+      return;
+    }
+    const { payload } = tctx;
+    if (payload.phase === "ended") {
+      runOrScheduleResumeTimer(roomId, remainingMs, () => {
+        void endGameWithLeaderboard(roomId, payload.winner);
+      });
+      return;
+    }
+    if (payload.phase === "question" && payload.currentQuestion) {
+      const resumeMs = Number.isFinite(remainingMs)
+        ? remainingMs
+        : tiebreakTimeMs(payload.round);
+      if (resumeMs <= 0) {
+        resolveTiebreakTimeout(roomId);
+        return;
+      }
+      const deadlineIso = new Date(Date.now() + resumeMs).toISOString();
+      payload.timerEndsAt = deadlineIso;
+      gameState.timer_ends_at = deadlineIso;
+      void persistGameState(roomId);
+      broadcastRoomGameSync(roomId);
+      const questionId = payload.currentQuestion.id;
+      setRoomTimer(roomId, resumeMs, () => {
+        const current = getTiebreakContext(roomId);
+        if (!current) return;
+        const p = current.payload;
+        if (
+          p.phase !== "question" ||
+          p.currentQuestion?.id !== questionId ||
+          p.timerEndsAt !== deadlineIso
+        ) {
+          return;
+        }
+        resolveTiebreakTimeout(roomId);
+      });
+      return;
+    }
+    broadcastRoomGameSync(roomId);
+    return;
+  }
+
   await fallbackRoomToLobby(roomId, memory);
 }
 
@@ -3555,11 +3958,15 @@ function deriveReconnectPhase(
   | "countdown"
   | "minigame"
   | "leaderboard"
+  | "tiebreak"
   | "ended" {
   if (memory.room.status === "lobby") return "lobby";
   if (memory.room.status === "countdown") return "countdown";
   if (memory.room.status === "finished") return "ended";
   if (memory.room.status === "playing") {
+    if (memory.gameState?.current_minigame === "muerte_subita") {
+      return "tiebreak";
+    }
     const payload: any = memory.gameState?.payload_json;
     if (
       memory.gameState &&
@@ -3743,6 +4150,59 @@ function emitCurrentGameSync(socket: Socket, roomId: string): void {
       const reveal = papaRevealByRoom.get(roomId);
       if (reveal && Date.now() <= reveal.endsAt + 500) {
         socket.emit("game:reveal", reveal.event);
+      }
+    }
+    return;
+  }
+
+  if (memory?.gameState?.current_minigame === "muerte_subita") {
+    const tctx = getTiebreakContext(roomId);
+    if (!tctx) return;
+    const { payload } = tctx;
+    const sid = (socket.data as any)?.sessionId as string | undefined;
+    const remaining = getTiebreakRemaining(payload);
+    if (payload.phase === "ended") {
+      socket.emit("game:tiebreak", {
+        stage: "winner",
+        winner: payload.winner ?? null,
+      });
+      return;
+    }
+    // Eliminado o no participante: sólo ve el estado, no la pregunta.
+    if (!sid || !remaining.includes(sid)) {
+      socket.emit("game:tiebreak", {
+        stage: "start",
+        tied_players: payload.tiedPlayers,
+        eliminated: payload.eliminated,
+        remaining,
+        spectator: true,
+      });
+      return;
+    }
+    if (payload.currentQuestion) {
+      const question = payload.currentQuestion;
+      const now = Date.now();
+      const endsAt = payload.timerEndsAt
+        ? Date.parse(payload.timerEndsAt)
+        : (payload.questionStartedAt ?? now) + tiebreakTimeMs(payload.round);
+      const remainingMs = Math.max(0, endsAt - now);
+      if (remainingMs > 0) {
+        socket.emit("game:tiebreak", {
+          stage: "question",
+          round: payload.round + 1,
+          id: question.id,
+          tematica: question.tematica,
+          subtematica: question.subtematica,
+          tipo: question.tipo,
+          enunciado: question.enunciado,
+          opciones: shuffleQuestionOptions(question),
+          media_url: question.media_url,
+          media_type: question.media_type,
+          timer_ms: remainingMs,
+          players: remaining,
+          tied_players: payload.tiedPlayers,
+          eliminated: payload.eliminated,
+        });
       }
     }
     return;
@@ -4293,6 +4753,30 @@ io.on("connection", (socket) => {
           winner: result.winner,
           roundOver: result.roundOver,
         });
+        return;
+      }
+
+      if (memory.gameState.current_minigame === "muerte_subita") {
+        const tctx = getTiebreakContext(roomId);
+        if (!tctx) {
+          callback({ error: "No hay pregunta activa" });
+          return;
+        }
+        const playerId = (socket.data as any).sessionId ?? socket.id;
+        if (!tctx.memory.players.has(playerId)) {
+          callback({ error: "No estás en la partida" });
+          return;
+        }
+        const result = submitTiebreakAnswer(
+          roomId,
+          playerId,
+          typeof data?.answer === "string" ? data.answer : ""
+        );
+        if (!result.ok) {
+          callback({ error: result.error });
+          return;
+        }
+        callback({ ok: true, correct: result.correct });
         return;
       }
 

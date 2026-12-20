@@ -7,6 +7,7 @@ import { ComboStreakGame } from "./pages/ComboStreak";
 import { RespuestasLocasGame } from "./pages/RespuestasLocas";
 import { ImpostorGame } from "./pages/Impostor";
 import { LeaderboardScreen } from "./pages/Leaderboard";
+import { TiebreakGame } from "./pages/Tiebreak";
 import { useStore } from "./store";
 import { getSocket } from "./lib/socket";
 
@@ -111,6 +112,21 @@ export default function App() {
     };
   }, []);
 
+  // Cuando arranca la muerte súbita (empate en el primer puesto), pasamos a la
+  // fase tiebreak para mostrar la pantalla correspondiente.
+  useEffect(() => {
+    const socket = getSocket();
+    const onTiebreakStart = (data: any) => {
+      if (data?.stage === "start") {
+        useStore.getState().setPhase("tiebreak");
+      }
+    };
+    socket.on("game:tiebreak", onTiebreakStart);
+    return () => {
+      socket.off("game:tiebreak", onTiebreakStart);
+    };
+  }, []);
+
   const renderScreen = () => {
     switch (phase) {
       case "menu":
@@ -133,7 +149,7 @@ export default function App() {
       case "leaderboard":
         return <LeaderboardScreen />;
       case "tiebreak":
-        return <ComingSoon title="Muerte súbita" />;
+        return <TiebreakGame />;
       case "ended":
         return <LeaderboardScreen ended />;
       default:

@@ -130,6 +130,9 @@ function applyReconnectState(res: any): void {
     case "minigame":
       st.setPhase("minigame");
       break;
+    case "tiebreak":
+      st.setPhase("tiebreak");
+      break;
     case "leaderboard":
       if (Array.isArray(res.leaderboard)) st.setLeaderboard(res.leaderboard);
       st.setPhase("leaderboard");
