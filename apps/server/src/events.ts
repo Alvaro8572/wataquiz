@@ -76,6 +76,26 @@ import {
   type RespuestasLocasPayload,
   type RespuestasPrompt,
 } from "./games/respuestas-locas";
+import {
+  createImpostorPayload,
+  collectImpostorQuestions,
+  pickImpostorQuestion,
+  pickImpostorId,
+  pickWrongAnswer,
+  submitImpostorAnswer,
+  hasAnsweredImpostor,
+  countImpostorSubmitted,
+  fillMissingImpostorAnswers,
+  submitImpostorVote,
+  countImpostorVotes,
+  resolveImpostorVotes,
+  IMPOSTOR_ANSWER_MS,
+  IMPOSTOR_VOTE_MS,
+  IMPOSTOR_REVEAL_MS,
+  type ImpostorPayload,
+  type ImpostorQuestion,
+  type ImpostorVotingOutcome,
+} from "./games/impostor";
 import { createTiebreak, processTiebreakAnswer } from "./games/leaderboard";
 
 dotenv.config();
@@ -155,6 +175,9 @@ function processSessionLeave(sessionId: string): void {
   if (result.remaining.length > 0 && result.respuestasPlayerLeft) {
     handleRespuestasPlayerLeft(result.roomId);
   }
+  if (result.remaining.length > 0 && result.impostorPlayerLeft) {
+    handleImpostorPlayerLeft(result.roomId);
+  }
 
   const rematch = rematchStates.get(result.roomId);
   if (rematch && result.remaining.length > 0) {
@@ -233,12 +256,15 @@ const COMBO_FIRST_ROUND_DELAY_MS = 600;
 // Respuestas locas timings: first mount delay and reveal after voting.
 const RESPUESTAS_FIRST_DELAY_MS = 600;
 const RESPUESTAS_REVEAL_MS = 5000;
+// Impostor timings: first mount delay before round 1.
+const IMPOSTOR_FIRST_DELAY_MS = 600;
 // Minijuegos con flujo completo en el servidor; el resto se saltea hasta implementarse.
 const IMPLEMENTED_MINIGAMES = new Set<string>([
   "preguntas",
   "papa_caliente",
   "combostreak",
   "respuestas_locas",
+  "impostor",
 ]);
 
 interface RematchState {
@@ -318,12 +344,19 @@ interface RespuestasRevealSyncState {
 }
 const respuestasRevealByRoom = new Map<string, RespuestasRevealSyncState>();
 
+interface ImpostorRevealSyncState {
+  event: any;
+  endsAt: number;
+}
+const impostorRevealByRoom = new Map<string, ImpostorRevealSyncState>();
+
 function clearGameSyncState(roomId: string): void {
   rouletteStateByRoom.delete(roomId);
   revealStateByRoom.delete(roomId);
   papaRevealByRoom.delete(roomId);
   comboRevealByRoom.delete(roomId);
   respuestasRevealByRoom.delete(roomId);
+  impostorRevealByRoom.delete(roomId);
 }
 
 function broadcastRematchUpdate(
@@ -478,7 +511,8 @@ async function advanceAfterLeaderboard(roomId: string): Promise<void> {
     next === "preguntas" ||
     next === "papa_caliente" ||
     next === "combostreak" ||
-    next === "respuestas_locas"
+    next === "respuestas_locas" ||
+    next === "impostor"
   ) {
     clearRoomTimer(roomId);
     clearGameSyncState(roomId);
@@ -2021,6 +2055,479 @@ async function endRespuestasLocas(roomId: string): Promise<void> {
   });
 }
 
+/* ------------------------------------------------------------------ */
+/*  Impostor: flujo completo                                          */
+/* ------------------------------------------------------------------ */
+
+let impostorQuestionsCache: ImpostorQuestion[] | null = null;
+
+function getImpostorQuestions(): ImpostorQuestion[] {
+  if (!impostorQuestionsCache) {
+    impostorQuestionsCache = collectImpostorQuestions(loadEligibleBank());
+  }
+  return impostorQuestionsCache;
+}
+
+interface ImpostorContext {
+  memory: RoomMemory;
+  gameState: GameState;
+  payload: ImpostorPayload;
+}
+
+function getImpostorContext(roomId: string): ImpostorContext | null {
+  const memory = getRoom(roomId);
+  if (!memory || !memory.gameState) return null;
+  if (memory.gameState.current_minigame !== "impostor") return null;
+
+  const raw = memory.gameState.payload_json as any;
+  if (!raw || typeof raw !== "object") return null;
+  if (!Array.isArray(raw.usedQuestionIds)) raw.usedQuestionIds = [];
+  if (!raw.answers || typeof raw.answers !== "object") raw.answers = {};
+  if (!raw.votes || typeof raw.votes !== "object") raw.votes = {};
+  if (typeof raw.round !== "number") raw.round = 1;
+  if (typeof raw.totalRounds !== "number") {
+    raw.totalRounds = Math.max(1, memory.room.config.repeticiones.impostor);
+  }
+
+  return {
+    memory,
+    gameState: memory.gameState,
+    payload: raw as ImpostorPayload,
+  };
+}
+
+function buildImpostorQuestionEvent(
+  payload: ImpostorPayload,
+  sessionId: string | undefined,
+  timerMs: number,
+  submittedCount: number,
+  totalPlayers: number
+) {
+  const isImpostor =
+    Boolean(sessionId) && sessionId === payload.impostorId;
+  if (isImpostor) {
+    // The impostor never sees the question, options, media or correct answer.
+    return {
+      minigame: "impostor",
+      round: payload.round,
+      totalRounds: payload.totalRounds,
+      id: payload.question?.id ?? "",
+      is_impostor: true,
+      fake_answer: payload.fakeAnswer ?? "",
+      timer_ms: timerMs,
+      has_answered: sessionId
+        ? hasAnsweredImpostor(payload, sessionId)
+        : false,
+      total_players: totalPlayers,
+      submitted_count: submittedCount,
+    };
+  }
+  const question = payload.question;
+  return {
+    minigame: "impostor",
+    round: payload.round,
+    totalRounds: payload.totalRounds,
+    is_impostor: false,
+    id: question?.id ?? "",
+    tematica: question?.tematica ?? "",
+    subtematica: question?.subtematica ?? "",
+    tipo: question?.tipo ?? "",
+    enunciado: question?.enunciado ?? "",
+    opciones: question ? shuffleQuestionOptions(question) : [],
+    media_url: question?.media_url ?? "",
+    media_type: question?.media_type ?? "",
+    timer_ms: timerMs,
+    has_answered: sessionId
+      ? hasAnsweredImpostor(payload, sessionId)
+      : false,
+    total_players: totalPlayers,
+    submitted_count: submittedCount,
+  };
+}
+
+function emitImpostorQuestion(roomId: string, onlySocket?: Socket): void {
+  const ctx = getImpostorContext(roomId);
+  if (!ctx) return;
+  const { memory, payload } = ctx;
+  const now = Date.now();
+  const endsAt = payload.timerEndsAt
+    ? Date.parse(payload.timerEndsAt)
+    : now + IMPOSTOR_ANSWER_MS;
+  const remainingMs = Math.max(0, endsAt - now);
+  const playerIds = Array.from(memory.players.keys());
+  const submitted = countImpostorSubmitted(payload, playerIds);
+
+  const sendTo = (sock: Socket) => {
+    const sid = (sock.data as any)?.sessionId as string | undefined;
+    if (!sid || !memory.players.has(sid)) return;
+    sock.emit(
+      "game:question",
+      buildImpostorQuestionEvent(
+        payload,
+        sid,
+        remainingMs,
+        submitted,
+        playerIds.length
+      )
+    );
+  };
+
+  if (onlySocket) {
+    sendTo(onlySocket);
+    return;
+  }
+  for (const sock of io.sockets.sockets.values()) {
+    if (getSocketRoom(sock) === roomId) sendTo(sock);
+  }
+}
+
+function emitImpostorVoteStart(roomId: string, onlySocket?: Socket): void {
+  const ctx = getImpostorContext(roomId);
+  if (!ctx) return;
+  const { memory, payload } = ctx;
+  const now = Date.now();
+  const endsAt = payload.timerEndsAt
+    ? Date.parse(payload.timerEndsAt)
+    : now + IMPOSTOR_VOTE_MS;
+  const remainingMs = Math.max(0, endsAt - now);
+  const playerIds = Array.from(memory.players.keys());
+  const base = {
+    minigame: "impostor",
+    round: payload.round,
+    totalRounds: payload.totalRounds,
+    players: playerIds.map((id) => ({
+      session_id: id,
+      answer: payload.answers[id] ?? "",
+    })),
+    timer_ms: remainingMs,
+    voted_count: countImpostorVotes(payload, playerIds),
+    total_voters: playerIds.length,
+  };
+
+  const sendTo = (sock: Socket) => {
+    const sid = (sock.data as any)?.sessionId as string | undefined;
+    if (!sid || !memory.players.has(sid)) return;
+    sock.emit("game:voteStart", {
+      ...base,
+      own_session_id: sid,
+      can_self_vote: sid === payload.impostorId,
+      has_voted: Object.prototype.hasOwnProperty.call(
+        payload.votes ?? {},
+        sid
+      ),
+    });
+  };
+
+  if (onlySocket) {
+    sendTo(onlySocket);
+    return;
+  }
+  for (const sock of io.sockets.sockets.values()) {
+    if (getSocketRoom(sock) === roomId) sendTo(sock);
+  }
+}
+
+async function startImpostorGame(roomId: string): Promise<void> {
+  const memory = getRoom(roomId);
+  if (!memory || !memory.gameState) return;
+  if (memory.gameState.current_minigame !== "impostor") return;
+
+  clearRoomTimer(roomId);
+  clearGameSyncState(roomId);
+
+  const questions = getImpostorQuestions();
+  const ids = Array.from(memory.players.keys());
+  const totalRounds = Math.max(
+    1,
+    memory.room.config.repeticiones.impostor
+  );
+  const payload = createImpostorPayload(totalRounds);
+  memory.gameState.payload_json = payload as any;
+  memory.gameState.current_round = 1;
+  memory.gameState.phase = "minigame";
+  memory.gameState.timer_ends_at = undefined;
+
+  if (ids.length < 2 || questions.length === 0) {
+    payload.phase = "ended";
+    payload.completed = true;
+    await endImpostor(roomId);
+    return;
+  }
+
+  void persistGameState(roomId);
+  setRoomTimer(roomId, IMPOSTOR_FIRST_DELAY_MS, () => {
+    startImpostorRound(roomId, 1);
+  });
+}
+
+function startImpostorRound(roomId: string, round: number): void {
+  const ctx = getImpostorContext(roomId);
+  if (!ctx) return;
+  const { memory, gameState, payload } = ctx;
+
+  clearRoomTimer(roomId);
+  clearGameSyncState(roomId);
+
+  const playerIds = Array.from(memory.players.keys());
+  if (round > payload.totalRounds || playerIds.length < 2) {
+    void endImpostor(roomId);
+    return;
+  }
+  const questions = getImpostorQuestions();
+  const question = pickImpostorQuestion(questions, payload.usedQuestionIds);
+  const impostorId = pickImpostorId(playerIds);
+  if (!question || !impostorId) {
+    void endImpostor(roomId);
+    return;
+  }
+  if (!payload.usedQuestionIds.includes(question.id)) {
+    payload.usedQuestionIds.push(question.id);
+  }
+  if (payload.usedQuestionIds.length >= questions.length) {
+    // Bag exhausted: next round starts a fresh shuffle.
+    payload.usedQuestionIds = [question.id];
+  }
+
+  const now = Date.now();
+  payload.phase = "answering";
+  payload.round = round;
+  payload.question = question;
+  payload.impostorId = impostorId;
+  payload.fakeAnswer = pickWrongAnswer(question);
+  payload.answers = {};
+  payload.votes = {};
+  payload.questionStartedAt = now;
+  payload.timerEndsAt = new Date(now + IMPOSTOR_ANSWER_MS).toISOString();
+  payload.completed = false;
+
+  gameState.current_round = round;
+  gameState.phase = "minigame";
+  gameState.timer_ends_at = payload.timerEndsAt;
+  void persistGameState(roomId);
+
+  io.to(roomId).emit("game:roundStart", {
+    minigame: "impostor",
+    round,
+    totalRounds: payload.totalRounds,
+  });
+  emitImpostorQuestion(roomId);
+
+  const questionId = question.id;
+  const deadlineIso = payload.timerEndsAt;
+  setRoomTimer(roomId, IMPOSTOR_ANSWER_MS, () => {
+    const timeoutCtx = getImpostorContext(roomId);
+    if (!timeoutCtx) return;
+    const timeoutPayload = timeoutCtx.payload;
+    if (timeoutPayload.phase !== "answering") return;
+    if (timeoutPayload.question?.id !== questionId) return;
+    if (timeoutPayload.timerEndsAt !== deadlineIso) return;
+    finishImpostorAnswering(roomId);
+  });
+}
+
+function finishImpostorAnswering(roomId: string): void {
+  clearRoomTimer(roomId);
+  const ctx = getImpostorContext(roomId);
+  if (!ctx) return;
+  const { memory, gameState, payload } = ctx;
+  if (payload.phase !== "answering") return;
+
+  const playerIds = Array.from(memory.players.keys());
+  fillMissingImpostorAnswers(payload, playerIds);
+  payload.timerEndsAt = undefined;
+  gameState.timer_ends_at = undefined;
+  void persistGameState(roomId);
+  startImpostorVoting(roomId);
+}
+
+function startImpostorVoting(roomId: string): void {
+  const ctx = getImpostorContext(roomId);
+  if (!ctx) return;
+  const { memory, gameState, payload } = ctx;
+  const playerIds = Array.from(memory.players.keys());
+  if (playerIds.length < 2) {
+    void endImpostor(roomId);
+    return;
+  }
+
+  clearRoomTimer(roomId);
+  payload.phase = "voting";
+  payload.votes = {};
+  const now = Date.now();
+  payload.timerEndsAt = new Date(now + IMPOSTOR_VOTE_MS).toISOString();
+  gameState.timer_ends_at = payload.timerEndsAt;
+  void persistGameState(roomId);
+  emitImpostorVoteStart(roomId);
+
+  const deadlineIso = payload.timerEndsAt;
+  setRoomTimer(roomId, IMPOSTOR_VOTE_MS, () => {
+    const timeoutCtx = getImpostorContext(roomId);
+    if (!timeoutCtx) return;
+    const timeoutPayload = timeoutCtx.payload;
+    if (timeoutPayload.phase !== "voting") return;
+    if (timeoutPayload.timerEndsAt !== deadlineIso) return;
+    resolveImpostorVoting(roomId);
+  });
+}
+
+function revealImpostorRound(
+  roomId: string,
+  outcome: ImpostorVotingOutcome | null,
+  extras?: { impostorLeft?: boolean }
+): void {
+  clearRoomTimer(roomId);
+  const ctx = getImpostorContext(roomId);
+  if (!ctx) return;
+  const { memory, gameState, payload } = ctx;
+  const playerIds = Array.from(memory.players.keys());
+  const impostorId = payload.impostorId ?? null;
+  const results = outcome
+    ? outcome.results
+    : playerIds.map((sessionId) => ({
+        session_id: sessionId,
+        answer: payload.answers[sessionId] ?? "",
+        votes: 0,
+        voted_for: null,
+        voted_for_impostor: false,
+        points: 0,
+      }));
+  const awarded = outcome ? outcome.awarded : [];
+  if (outcome) {
+    for (const award of awarded) {
+      void saveScore(roomId, award.session_id, "impostor", award.points);
+    }
+  }
+
+  payload.phase = "reveal";
+  payload.timerEndsAt = undefined;
+  gameState.timer_ends_at = undefined;
+  if (!getRoom(roomId)) return;
+  void persistGameState(roomId);
+
+  const revealEvent = {
+    minigame: "impostor",
+    round: payload.round,
+    total_rounds: payload.totalRounds,
+    correcta: payload.question?.correcta ?? "",
+    impostor_id: impostorId,
+    discovered: outcome ? outcome.discovered : false,
+    votes_cast: outcome ? outcome.votes_cast : 0,
+    total_players: playerIds.length,
+    results,
+    awarded,
+    ...(extras?.impostorLeft ? { impostor_left: true } : {}),
+  };
+  impostorRevealByRoom.set(roomId, {
+    event: revealEvent,
+    endsAt: Date.now() + IMPOSTOR_REVEAL_MS,
+  });
+  io.to(roomId).emit("game:reveal", revealEvent);
+
+  setRoomTimer(roomId, IMPOSTOR_REVEAL_MS, () => {
+    advanceImpostorRound(roomId);
+  });
+}
+
+function resolveImpostorVoting(roomId: string): void {
+  clearRoomTimer(roomId);
+  const ctx = getImpostorContext(roomId);
+  if (!ctx) return;
+  const { memory, payload } = ctx;
+  if (payload.phase !== "voting") return;
+  const playerIds = Array.from(memory.players.keys());
+  const outcome = resolveImpostorVotes(payload, playerIds);
+  revealImpostorRound(roomId, outcome);
+}
+
+function advanceImpostorRound(roomId: string): void {
+  const ctx = getImpostorContext(roomId);
+  if (!ctx) return;
+  const { memory, payload } = ctx;
+  if (payload.phase === "ended") return;
+  if (memory.players.size < 2) {
+    void endImpostor(roomId);
+    return;
+  }
+  const next = (payload.round ?? 0) + 1;
+  if (next > payload.totalRounds) {
+    void endImpostor(roomId);
+    return;
+  }
+  startImpostorRound(roomId, next);
+}
+
+function handleImpostorPlayerLeft(roomId: string): void {
+  const ctx = getImpostorContext(roomId);
+  if (!ctx) return;
+  const { memory, gameState, payload } = ctx;
+  if (payload.phase === "ended" || payload.phase === "reveal") return;
+
+  // The impostor left mid-round: close the round without points and move on.
+  if (
+    (payload.phase === "answering" || payload.phase === "voting") &&
+    payload.impostorId &&
+    !memory.players.has(payload.impostorId)
+  ) {
+    revealImpostorRound(roomId, null, { impostorLeft: true });
+    return;
+  }
+
+  const playerIds = Array.from(memory.players.keys());
+  if (playerIds.length < 2) {
+    void endImpostor(roomId);
+    return;
+  }
+
+  if (payload.phase === "answering") {
+    if (
+      payload.question &&
+      playerIds.every((id) => hasAnsweredImpostor(payload, id))
+    ) {
+      finishImpostorAnswering(roomId);
+    }
+    return;
+  }
+
+  if (payload.phase === "voting") {
+    const allVoted = playerIds.every((id) =>
+      Object.prototype.hasOwnProperty.call(payload.votes ?? {}, id)
+    );
+    if (allVoted) {
+      clearRoomTimer(roomId);
+      payload.timerEndsAt = undefined;
+      gameState.timer_ends_at = undefined;
+      resolveImpostorVoting(roomId);
+    }
+  }
+}
+
+async function endImpostor(roomId: string): Promise<void> {
+  clearRoomTimer(roomId);
+  const ctx = getImpostorContext(roomId);
+  if (!ctx) return;
+  const { gameState, payload } = ctx;
+
+  payload.phase = "ended";
+  payload.completed = true;
+  payload.timerEndsAt = undefined;
+  gameState.timer_ends_at = undefined;
+  clearGameSyncState(roomId);
+  void persistGameState(roomId);
+
+  io.to(roomId).emit("game:minigameEnd", { minigame: "impostor" });
+
+  const players = await getLeaderboard(roomId);
+  if (!getRoom(roomId)) return;
+  io.to(roomId).emit("game:leaderboard", {
+    players,
+    duration_ms: LEADERBOARD_MS,
+  });
+
+  setRoomTimer(roomId, LEADERBOARD_MS, () => {
+    void advanceAfterLeaderboard(roomId);
+  });
+}
+
 async function startMinigameFlow(roomId: string): Promise<void> {
   const memory = getRoom(roomId);
   if (!memory || !memory.gameState) return;
@@ -2033,6 +2540,8 @@ async function startMinigameFlow(roomId: string): Promise<void> {
     await startComboStreakGame(roomId);
   } else if (minigame === "respuestas_locas") {
     await startRespuestasLocasGame(roomId);
+  } else if (minigame === "impostor") {
+    await startImpostorGame(roomId);
   }
 }
 
@@ -2119,6 +2628,56 @@ function emitCurrentGameSync(socket: Socket, roomId: string): void {
   if (!socket.connected) return;
 
   const memory = getRoom(roomId);
+
+  if (memory?.gameState?.current_minigame === "impostor") {
+    const ictx = getImpostorContext(roomId);
+    if (!ictx) return;
+    const { payload } = ictx;
+    if (payload.phase === "ended") return;
+    const sid = (socket.data as any)?.sessionId as string | undefined;
+
+    socket.emit("game:roundStart", {
+      minigame: "impostor",
+      round: payload.round,
+      totalRounds: payload.totalRounds,
+    });
+
+    if (payload.phase === "answering" && payload.question) {
+      const now = Date.now();
+      const endsAt = payload.timerEndsAt
+        ? Date.parse(payload.timerEndsAt)
+        : (payload.questionStartedAt ?? now) + IMPOSTOR_ANSWER_MS;
+      const remainingMs = Math.max(0, endsAt - now);
+      if (remainingMs > 0) {
+        const playerIds = Array.from(ictx.memory.players.keys());
+        const submitted = countImpostorSubmitted(payload, playerIds);
+        socket.emit(
+          "game:question",
+          buildImpostorQuestionEvent(
+            payload,
+            sid,
+            remainingMs,
+            submitted,
+            playerIds.length
+          )
+        );
+      }
+      return;
+    }
+
+    if (payload.phase === "voting") {
+      emitImpostorVoteStart(roomId, socket);
+      return;
+    }
+
+    if (payload.phase === "reveal") {
+      const reveal = impostorRevealByRoom.get(roomId);
+      if (reveal && Date.now() <= reveal.endsAt + 500) {
+        socket.emit("game:reveal", reveal.event);
+      }
+    }
+    return;
+  }
 
   if (memory?.gameState?.current_minigame === "respuestas_locas") {
     const rctx = getRespuestasContext(roomId);
@@ -2293,7 +2852,10 @@ function getActiveTurnId(memory: RoomMemory): string | null {
   const gameState = memory.gameState;
   if (!gameState) return null;
   const payload: any = gameState.payload_json;
-  if (gameState.current_minigame === "respuestas_locas") {
+  if (
+    gameState.current_minigame === "respuestas_locas" ||
+    gameState.current_minigame === "impostor"
+  ) {
     return null;
   }
   if (
@@ -2564,6 +3126,46 @@ io.on("connection", (socket) => {
         return;
       }
 
+      if (memory.gameState.current_minigame === "impostor") {
+        const ictx = getImpostorContext(roomId);
+        if (!ictx) {
+          callback({ error: "No hay pregunta activa" });
+          return;
+        }
+        const { payload } = ictx;
+        const playerId = (socket.data as any).sessionId ?? socket.id;
+        if (!ictx.memory.players.has(playerId)) {
+          callback({ error: "No estás en la partida" });
+          return;
+        }
+        if (payload.phase !== "answering" || !payload.question) {
+          callback({ error: "No hay pregunta activa" });
+          return;
+        }
+        const result = submitImpostorAnswer(
+          payload,
+          playerId,
+          typeof data?.answer === "string" ? data.answer : ""
+        );
+        if (!result.ok) {
+          callback({ error: result.error });
+          return;
+        }
+        void persistGameState(roomId);
+        const playerIds = Array.from(ictx.memory.players.keys());
+        const submitted = countImpostorSubmitted(payload, playerIds);
+        io.to(roomId).emit("game:answerUpdate", {
+          submitted,
+          total: playerIds.length,
+        });
+        const allAnswered = submitted >= playerIds.length;
+        callback({ ok: true });
+        if (allAnswered) {
+          finishImpostorAnswering(roomId);
+        }
+        return;
+      }
+
       if (memory.gameState.current_minigame === "respuestas_locas") {
         const rctx = getRespuestasContext(roomId);
         if (!rctx) {
@@ -2772,6 +3374,54 @@ io.on("connection", (socket) => {
         return;
       }
 
+      if (memory.gameState.current_minigame === "impostor") {
+        const ictx = getImpostorContext(roomId);
+        if (!ictx) {
+          callback({ error: "No hay votación activa" });
+          return;
+        }
+        const { payload } = ictx;
+        const playerId = (socket.data as any).sessionId ?? socket.id;
+        if (!ictx.memory.players.has(playerId)) {
+          callback({ error: "No estás en la partida" });
+          return;
+        }
+        if (payload.phase !== "voting") {
+          callback({ error: "No hay votación activa" });
+          return;
+        }
+        const targetId =
+          typeof data?.target_id === "string" ? data.target_id : "";
+        const playerIds = Array.from(ictx.memory.players.keys());
+        const result = submitImpostorVote(
+          payload,
+          playerId,
+          targetId,
+          playerIds
+        );
+        if (!result.ok) {
+          callback({ error: result.error });
+          return;
+        }
+        void persistGameState(roomId);
+        const votedCount = countImpostorVotes(payload, playerIds);
+        io.to(roomId).emit("game:voteUpdate", {
+          voted_count: votedCount,
+          total_voters: playerIds.length,
+        });
+        const allVoted = playerIds.every((id) =>
+          Object.prototype.hasOwnProperty.call(payload.votes ?? {}, id)
+        );
+        callback({ ok: true });
+        if (allVoted) {
+          clearRoomTimer(roomId);
+          payload.timerEndsAt = undefined;
+          ictx.gameState.timer_ends_at = undefined;
+          resolveImpostorVoting(roomId);
+        }
+        return;
+      }
+
       if (memory.gameState.current_minigame === "respuestas_locas") {
         const rctx = getRespuestasContext(roomId);
         if (!rctx) {
@@ -2815,8 +3465,7 @@ io.on("connection", (socket) => {
         return;
       }
 
-      // Para Impostor - se implementa en F2
-      callback({ ok: true, message: "Voto registrado (F2)" });
+      callback({ error: "El minijuego activo no permite votar" });
     } catch (err: any) {
       callback({ error: err.message });
     }

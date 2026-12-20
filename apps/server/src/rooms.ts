@@ -882,6 +882,7 @@ export interface LeaveRoomResult {
   newHostId: SessionId | null;
   comboActiveLeft: boolean;
   respuestasPlayerLeft: boolean;
+  impostorPlayerLeft: boolean;
 }
 
 /** Quita al jugador del estado de partida en curso sin romper turnos/índices. */
@@ -946,6 +947,28 @@ function removeFromGameState(gameState: GameState, sessionId: SessionId): void {
     }
   }
 
+  // Impostor: limpiar respuesta y voto del jugador que sale, y votos hacia él.
+  if (gameState.current_minigame === "impostor") {
+    if (
+      payload.answers &&
+      typeof payload.answers === "object" &&
+      !Array.isArray(payload.answers) &&
+      !(payload.answers instanceof Map)
+    ) {
+      delete payload.answers[sessionId];
+    }
+    if (
+      payload.votes &&
+      typeof payload.votes === "object" &&
+      !Array.isArray(payload.votes)
+    ) {
+      delete payload.votes[sessionId];
+      for (const [voterId, targetId] of Object.entries(payload.votes)) {
+        if (targetId === sessionId) delete payload.votes[voterId];
+      }
+    }
+  }
+
   // Preguntas: índice del jugador activo dentro de turn_order
   if (typeof payload.currentPlayerIndex === "number") {
     if (turnOrder.length === 0) {
@@ -997,6 +1020,8 @@ export function leaveRoom(sessionId: SessionId): LeaveRoomResult | null {
       (memory.gameState.payload_json as any)?.activePlayerId === sessionId;
     const respuestasPlayerLeft =
       memory.gameState?.current_minigame === "respuestas_locas";
+    const impostorPlayerLeft =
+      memory.gameState?.current_minigame === "impostor";
 
     memory.players.delete(sessionId);
     // Limpiar puntajes del jugador que se fue
@@ -1059,6 +1084,7 @@ export function leaveRoom(sessionId: SessionId): LeaveRoomResult | null {
         newHostId: null,
         comboActiveLeft,
         respuestasPlayerLeft,
+        impostorPlayerLeft,
       };
     }
 
@@ -1109,6 +1135,7 @@ export function leaveRoom(sessionId: SessionId): LeaveRoomResult | null {
       newHostId,
       comboActiveLeft,
       respuestasPlayerLeft,
+      impostorPlayerLeft,
     };
   }
 
