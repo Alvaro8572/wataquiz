@@ -1,5 +1,8 @@
 import { Server as SocketIOServer, Socket } from "socket.io";
 import { createServer } from "http";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 import dotenv from "dotenv";
 import {
   ClientToServerEvents,
@@ -27,6 +30,7 @@ import {
   persistSessionConnected,
   persistSessionOffline,
   flushPersistence,
+  rooms as roomsStore,
   type RoomMemory,
 } from "./rooms";
 import {
@@ -106,6 +110,48 @@ dotenv.config();
 const PORT = Number(process.env.PORT ?? 4000);
 const CORS_ORIGIN = process.env.CORS_ORIGIN ?? "*";
 
+const EXPLICIT_BUILD_ID = (
+  process.env.RENDER_GIT_COMMIT ||
+  process.env.VITE_BUILD_ID ||
+  process.env.BUILD_ID ||
+  ""
+).trim();
+
+function resolveServerBuildId(): string {
+  if (EXPLICIT_BUILD_ID) return EXPLICIT_BUILD_ID;
+  // Local development stays compatible with a client without a build id.
+  if (process.env.NODE_ENV !== "production") return "dev";
+  try {
+    const pkgPath = path.resolve(
+      path.dirname(fileURLToPath(import.meta.url)),
+      "../package.json"
+    );
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8")) as {
+      version?: unknown;
+    };
+    if (typeof pkg.version === "string" && pkg.version.trim()) {
+      return pkg.version.trim();
+    }
+  } catch {
+    /* ignore */
+  }
+  return "dev";
+}
+
+const SERVER_BUILD_ID = resolveServerBuildId();
+
+function normalizeBuildId(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function isBuildCompatible(clientBuildId: string): boolean {
+  if (clientBuildId === SERVER_BUILD_ID) return true;
+  // Local development without a build id on either side.
+  if (SERVER_BUILD_ID === "dev" && !clientBuildId) return true;
+  if (!EXPLICIT_BUILD_ID && !clientBuildId) return true;
+  return false;
+}
+
 const httpServer = createServer();
 const io = new SocketIOServer<ClientToServerEvents, ServerToClientEvents>(httpServer, {
   cors: {
@@ -125,6 +171,90 @@ const io = new SocketIOServer<ClientToServerEvents, ServerToClientEvents>(httpSe
 // During SIGTERM/SIGINT we must not treat socket disconnects as players
 // leaving the room: the next server process will hydrate them from Supabase.
 let serverClosing = false;
+
+// Transport disconnects keep the player in the room for this grace window.
+// Configurable through DISCONNECT_GRACE_MS (tests use a short value).
+function resolveDisconnectGraceMs(): number {
+  const raw = process.env.DISCONNECT_GRACE_MS;
+  if (raw === undefined || raw === "") return 25000;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed < 0) return 25000;
+  return Math.floor(parsed);
+}
+const DISCONNECT_GRACE_MS = resolveDisconnectGraceMs();
+
+interface GraceTimerEntry {
+  timer: NodeJS.Timeout;
+  roomId: string;
+}
+const graceTimers = new Map<string, GraceTimerEntry>();
+const offlinePlayersByRoom = new Map<string, Set<string>>();
+
+function getOfflinePlayers(roomId: string): Set<string> {
+  let set = offlinePlayersByRoom.get(roomId);
+  if (!set) {
+    set = new Set<string>();
+    offlinePlayersByRoom.set(roomId, set);
+  }
+  return set;
+}
+
+function isSessionOffline(roomId: string, sessionId: string): boolean {
+  return offlinePlayersByRoom.get(roomId)?.has(sessionId) ?? false;
+}
+
+function clearGraceTimer(sessionId: string): void {
+  const entry = graceTimers.get(sessionId);
+  if (!entry) return;
+  clearTimeout(entry.timer);
+  graceTimers.delete(sessionId);
+}
+
+function clearRoomGraceTimers(roomId: string): void {
+  for (const [sessionId, entry] of Array.from(graceTimers.entries())) {
+    if (entry.roomId === roomId) {
+      clearTimeout(entry.timer);
+      graceTimers.delete(sessionId);
+    }
+  }
+  offlinePlayersByRoom.delete(roomId);
+}
+
+function clearAllGraceTimers(): void {
+  for (const entry of graceTimers.values()) clearTimeout(entry.timer);
+  graceTimers.clear();
+  offlinePlayersByRoom.clear();
+}
+
+function removeOfflinePlayer(roomId: string, sessionId: string): boolean {
+  const set = offlinePlayersByRoom.get(roomId);
+  if (!set || !set.delete(sessionId)) return false;
+  if (set.size === 0) offlinePlayersByRoom.delete(roomId);
+  return true;
+}
+
+function emitPlayerOffline(roomId: string, sessionId: string): void {
+  getOfflinePlayers(roomId).add(sessionId);
+  io.to(roomId).emit("room:playerOffline", { session_id: sessionId });
+}
+
+function emitPlayerOnline(roomId: string, sessionId: string): void {
+  if (!removeOfflinePlayer(roomId, sessionId)) return;
+  io.to(roomId).emit("room:playerOnline", { session_id: sessionId });
+}
+
+function scheduleGraceLeave(sessionId: string, roomId: string): void {
+  if (serverClosing) return;
+  clearGraceTimer(sessionId);
+  const timer = setTimeout(() => {
+    const current = graceTimers.get(sessionId);
+    if (!current || current.timer !== timer) return;
+    graceTimers.delete(sessionId);
+    if (serverClosing) return;
+    processSessionLeave(sessionId);
+  }, DISCONNECT_GRACE_MS);
+  graceTimers.set(sessionId, { timer, roomId });
+}
 
 function getSocketRoom(socket: Socket): string | undefined {
   return (socket.data as any).roomId;
@@ -154,8 +284,11 @@ function markSessionOffline(sessionId: string): void {
  * La persistencia de la salida queda encolada en rooms.ts (order-preserving).
  */
 function processSessionLeave(sessionId: string): void {
+  clearGraceTimer(sessionId);
   const result = leaveRoom(sessionId);
   if (!result) return;
+
+  removeOfflinePlayer(result.roomId, sessionId);
 
   // Si la sala quedó vacía y se cerró, no debe quedar ningún timer vivo.
   if (result.remaining.length === 0) {
@@ -163,6 +296,7 @@ function processSessionLeave(sessionId: string): void {
     clearRematchState(result.roomId);
     clearCountdown(result.roomId);
     clearGameSyncState(result.roomId);
+    clearRoomGraceTimers(result.roomId);
   }
 
   io.to(result.roomId).emit("room:playerLeft", {
@@ -224,14 +358,43 @@ function handlePlayerExit(socket: Socket): void {
   const sessionId = (socket.data as any).sessionId as string | undefined;
   clearSocketRoom(socket);
   if (!sessionId) return;
+  clearGraceTimer(sessionId);
   processSessionLeave(sessionId);
 }
 
 /** Salida por sendBeacon en pagehide: no depende de que el WebSocket alcance a cerrarse. */
 function handleSessionExitBeacon(sessionId: string): void {
   if (serverClosing) return;
+  clearGraceTimer(sessionId);
   clearSessionSockets(sessionId);
   processSessionLeave(sessionId);
+}
+
+function handlePlayerDisconnect(socket: Socket): void {
+  const sessionId = (socket.data as any).sessionId as string | undefined;
+  const roomId = getSocketRoom(socket);
+  if (serverClosing) {
+    // Shutdown/deploy: players remain in the room (room_players untouched);
+    // only mark the session offline best-effort.
+    if (sessionId) markSessionOffline(sessionId);
+    return;
+  }
+  clearSocketRoom(socket);
+  if (!sessionId || !roomId) return;
+  markSessionOffline(sessionId);
+
+  const memory = getRoom(roomId);
+  if (!memory || !memory.players.has(sessionId)) return;
+
+  // Another tab/socket may still be attached to the same session.
+  for (const sock of io.sockets.sockets.values()) {
+    if (sock !== socket && (sock.data as any)?.sessionId === sessionId) {
+      return;
+    }
+  }
+
+  emitPlayerOffline(roomId, sessionId);
+  scheduleGraceLeave(sessionId, roomId);
 }
 
 /* ------------------------------------------------------------------ */
@@ -438,12 +601,16 @@ async function resolveRematchVote(roomId: string): Promise<void> {
 }
 
 // Un único timer activo por sala: nunca se solapan etapas del minijuego.
-const roomTimers = new Map<string, NodeJS.Timeout>();
+interface RoomTimerEntry {
+  timeout: NodeJS.Timeout;
+  endsAt: number;
+}
+const roomTimers = new Map<string, RoomTimerEntry>();
 
 function clearRoomTimer(roomId: string): void {
   const existing = roomTimers.get(roomId);
   if (existing) {
-    clearTimeout(existing);
+    clearTimeout(existing.timeout);
     roomTimers.delete(roomId);
   }
 }
@@ -454,13 +621,23 @@ function setRoomTimer(
   callback: () => void
 ): void {
   clearRoomTimer(roomId);
-  const timer = setTimeout(() => {
-    if (roomTimers.get(roomId) === timer) {
+  const safeDelay = Math.max(0, delayMs);
+  const timeout = setTimeout(() => {
+    if (roomTimers.get(roomId)?.timeout === timeout) {
       roomTimers.delete(roomId);
     }
     callback();
-  }, delayMs);
-  roomTimers.set(roomId, timer);
+  }, safeDelay);
+  roomTimers.set(roomId, {
+    timeout,
+    endsAt: Date.now() + safeDelay,
+  });
+}
+
+function getRoomTimerRemainingMs(roomId: string): number | null {
+  const existing = roomTimers.get(roomId);
+  if (!existing) return null;
+  return Math.max(0, existing.endsAt - Date.now());
 }
 
 interface PreguntasContext {
@@ -685,47 +862,59 @@ function startRoulette(roomId: string): void {
     roomId,
     ROULETTE_TEMATICA_MS + ROULETTE_RESULT_HOLD_MS,
     () => {
-    const afterTematica = getPreguntasContext(roomId);
-    if (!afterTematica) return;
-    const p = afterTematica.payload;
-    if (p.phase !== "roulette") return;
-    if (p.selectedTematica !== selectedTematica) return;
-
-    // Si la subcategoría es vacía (ej. Memes), se omite esa etapa.
-    if (selectedSubtematica === "") {
-      emitQuestion(roomId);
-      return;
+      continueRouletteAfterTematica(
+        roomId,
+        selectedTematica,
+        selectedSubtematica
+      );
     }
+  );
+}
 
-    const turn = getActivePlayerId(afterTematica);
-    if (!turn) {
-      void endPreguntas(roomId);
-      return;
-    }
+function continueRouletteAfterTematica(
+  roomId: string,
+  selectedTematica: string,
+  selectedSubtematica: string
+): void {
+  const afterTematica = getPreguntasContext(roomId);
+  if (!afterTematica) return;
+  const p = afterTematica.payload;
+  if (p.phase !== "roulette") return;
+  if (p.selectedTematica !== selectedTematica) return;
 
-    const subtematicaEvent = {
-      stage: "subtematica" as const,
-      options: getSubtematicasForTematica(p.bank, selectedTematica),
-      selected: selectedSubtematica,
-      duration_ms: ROULETTE_SUBTEMATICA_MS,
-      turn,
-      round: p.repetition,
-      tematica: selectedTematica,
-    };
-    rouletteStateByRoom.set(roomId, {
-      event: subtematicaEvent,
-      startedAt: Date.now(),
-    });
-    io.to(roomId).emit("game:roulette", subtematicaEvent);
-
-    setRoomTimer(
-      roomId,
-      ROULETTE_SUBTEMATICA_MS + ROULETTE_RESULT_HOLD_MS,
-      () => {
-        emitQuestion(roomId);
-      }
-    );
+  // Si la subcategoría es vacía (ej. Memes), se omite esa etapa.
+  if (selectedSubtematica === "") {
+    emitQuestion(roomId);
+    return;
   }
+
+  const turn = getActivePlayerId(afterTematica);
+  if (!turn) {
+    void endPreguntas(roomId);
+    return;
+  }
+
+  const subtematicaEvent = {
+    stage: "subtematica" as const,
+    options: getSubtematicasForTematica(p.bank, selectedTematica),
+    selected: selectedSubtematica,
+    duration_ms: ROULETTE_SUBTEMATICA_MS,
+    turn,
+    round: p.repetition,
+    tematica: selectedTematica,
+  };
+  rouletteStateByRoom.set(roomId, {
+    event: subtematicaEvent,
+    startedAt: Date.now(),
+  });
+  io.to(roomId).emit("game:roulette", subtematicaEvent);
+
+  setRoomTimer(
+    roomId,
+    ROULETTE_SUBTEMATICA_MS + ROULETTE_RESULT_HOLD_MS,
+    () => {
+      emitQuestion(roomId);
+    }
   );
 }
 
@@ -2652,23 +2841,219 @@ async function startMinigameFlow(roomId: string): Promise<void> {
   }
 }
 
+interface ResumeSyncSnapshot {
+  roulette?: { event: any; remainingMs: number };
+  preguntasReveal?: { event: any; remainingMs: number };
+  papaReveal?: { event: any; remainingMs: number };
+  comboReveal?: { event: any; remainingMs: number };
+  respuestasReveal?: { event: any; remainingMs: number };
+  impostorReveal?: { event: any; remainingMs: number };
+}
+
+interface ResumeSnapshot {
+  minigame: string;
+  phase: string;
+  gamePhase?: string;
+  round?: number;
+  remainingMs: number;
+  savedAt: number;
+  sync?: ResumeSyncSnapshot;
+}
+
+const resumedRoomIds = new Set<string>();
+const resumeScheduledRooms = new Set<string>();
+
+function fallbackRemainingMs(payload: any, now: number): number | null {
+  if (typeof payload?.timerEndsAt === "string") {
+    const endsAt = Date.parse(payload.timerEndsAt);
+    if (Number.isFinite(endsAt)) return Math.max(0, endsAt - now);
+  }
+  return null;
+}
+
+function captureResumeSync(roomId: string, now: number): ResumeSyncSnapshot {
+  const sync: ResumeSyncSnapshot = {};
+
+  const roulette = rouletteStateByRoom.get(roomId);
+  if (roulette) {
+    sync.roulette = {
+      event: roulette.event,
+      remainingMs: Math.max(
+        0,
+        roulette.event.duration_ms - (now - roulette.startedAt)
+      ),
+    };
+  }
+  const preguntasReveal = revealStateByRoom.get(roomId);
+  if (preguntasReveal) {
+    sync.preguntasReveal = {
+      event: preguntasReveal.event,
+      remainingMs: Math.max(0, preguntasReveal.endsAt - now),
+    };
+  }
+  const papaReveal = papaRevealByRoom.get(roomId);
+  if (papaReveal) {
+    sync.papaReveal = {
+      event: papaReveal.event,
+      remainingMs: Math.max(0, papaReveal.endsAt - now),
+    };
+  }
+  const comboReveal = comboRevealByRoom.get(roomId);
+  if (comboReveal) {
+    sync.comboReveal = {
+      event: comboReveal.event,
+      remainingMs: Math.max(0, comboReveal.endsAt - now),
+    };
+  }
+  const respuestasReveal = respuestasRevealByRoom.get(roomId);
+  if (respuestasReveal) {
+    sync.respuestasReveal = {
+      event: respuestasReveal.event,
+      remainingMs: Math.max(0, respuestasReveal.endsAt - now),
+    };
+  }
+  const impostorReveal = impostorRevealByRoom.get(roomId);
+  if (impostorReveal) {
+    sync.impostorReveal = {
+      event: impostorReveal.event,
+      remainingMs: Math.max(0, impostorReveal.endsAt - now),
+    };
+  }
+  return sync;
+}
+
+function buildResumeSnapshot(
+  roomId: string,
+  memory: RoomMemory,
+  now = Date.now()
+): ResumeSnapshot | null {
+  if (memory.room.status !== "playing" || !memory.gameState) return null;
+  const gameState = memory.gameState;
+  const payload: any = gameState.payload_json;
+  const payloadPhase =
+    typeof payload?.phase === "string" ? payload.phase : gameState.phase;
+  const timerRemaining = getRoomTimerRemainingMs(roomId);
+  const remainingMs =
+    timerRemaining !== null
+      ? timerRemaining
+      : fallbackRemainingMs(payload, now) ?? 0;
+  const sync = captureResumeSync(roomId, now);
+  const hasSync = Object.keys(sync).length > 0;
+  return {
+    minigame: gameState.current_minigame,
+    phase: payloadPhase,
+    gamePhase: gameState.phase,
+    round: gameState.current_round,
+    remainingMs: Math.max(0, Math.round(remainingMs)),
+    savedAt: now,
+    ...(hasSync ? { sync } : {}),
+  };
+}
+
+function restoreResumeSync(
+  roomId: string,
+  sync: ResumeSyncSnapshot | undefined
+): void {
+  if (!sync || typeof sync !== "object") return;
+  const now = Date.now();
+  if (sync.roulette?.event) {
+    rouletteStateByRoom.set(roomId, {
+      event: {
+        ...sync.roulette.event,
+        duration_ms: Math.max(0, Number(sync.roulette.remainingMs) || 0),
+      },
+      startedAt: now,
+    });
+  }
+  if (sync.preguntasReveal?.event) {
+    revealStateByRoom.set(roomId, {
+      event: sync.preguntasReveal.event,
+      endsAt: now + Math.max(0, Number(sync.preguntasReveal.remainingMs) || 0),
+    });
+  }
+  if (sync.papaReveal?.event) {
+    papaRevealByRoom.set(roomId, {
+      event: sync.papaReveal.event,
+      endsAt: now + Math.max(0, Number(sync.papaReveal.remainingMs) || 0),
+    });
+  }
+  if (sync.comboReveal?.event) {
+    comboRevealByRoom.set(roomId, {
+      event: sync.comboReveal.event,
+      endsAt: now + Math.max(0, Number(sync.comboReveal.remainingMs) || 0),
+    });
+  }
+  if (sync.respuestasReveal?.event) {
+    respuestasRevealByRoom.set(roomId, {
+      event: sync.respuestasReveal.event,
+      endsAt:
+        now + Math.max(0, Number(sync.respuestasReveal.remainingMs) || 0),
+    });
+  }
+  if (sync.impostorReveal?.event) {
+    impostorRevealByRoom.set(roomId, {
+      event: sync.impostorReveal.event,
+      endsAt: now + Math.max(0, Number(sync.impostorReveal.remainingMs) || 0),
+    });
+  }
+}
+
+function broadcastRoomGameSync(roomId: string): void {
+  for (const sock of io.sockets.sockets.values()) {
+    if (getSocketRoom(sock) === roomId) emitCurrentGameSync(sock, roomId);
+  }
+}
+
+function runOrScheduleResumeTimer(
+  roomId: string,
+  remainingMs: number,
+  callback: () => void
+): void {
+  if (remainingMs <= 0) {
+    callback();
+    return;
+  }
+  setRoomTimer(roomId, remainingMs, callback);
+}
+
+async function fallbackRoomToLobby(
+  roomId: string,
+  memory: RoomMemory
+): Promise<void> {
+  memory.room.status = "lobby";
+  memory.gameState = null;
+  await persistRoomAndGameState(roomId);
+  io.to(roomId).emit("game:rematchLobby", {
+    room: memory.room,
+    players: Array.from(memory.players.values()),
+    host_id: memory.room.host_id,
+  });
+}
+
 /**
- * Returns a hydrated room to a safe, playable state after a server restart.
- * Scores, players, host and config are preserved; the current Preguntas
- * minigame restarts from round 1 with fresh timers instead of trying to
- * resume an interrupted question/timer.
+ * Resumes an interrupted minigame after a server restart using the persisted
+ * resume snapshot (same phase and remaining time). Legacy Preguntas rooms
+ * without a snapshot still restart from round 1 with fresh timers.
  */
 async function resumeRoomAfterRestart(roomId: string): Promise<void> {
   const memory = getRoom(roomId);
   if (!memory) return;
   if (memory.room.status !== "playing" || !memory.gameState) return;
+  if (resumedRoomIds.has(roomId)) return;
+  resumedRoomIds.add(roomId);
 
   clearRoomTimer(roomId);
   clearRematchState(roomId);
   clearGameSyncState(roomId);
   const gameState = memory.gameState;
+  const rawPayload: any = gameState.payload_json;
+  const snapshot: ResumeSnapshot | undefined =
+    rawPayload && typeof rawPayload === "object" ? rawPayload.resume : undefined;
+  if (rawPayload && typeof rawPayload === "object") {
+    delete rawPayload.resume;
+  }
 
-  if (gameState.current_minigame === "preguntas") {
+  if (gameState.current_minigame === "preguntas" && !snapshot) {
     const validTurnOrder = gameState.turn_order.filter((id) =>
       memory.players.has(id)
     );
@@ -2690,15 +3075,416 @@ async function resumeRoomAfterRestart(roomId: string): Promise<void> {
     return;
   }
 
-  // Fallback: cannot safely resume this minigame, return to lobby with scores.
-  memory.room.status = "lobby";
-  memory.gameState = null;
-  await persistRoomAndGameState(roomId);
-  io.to(roomId).emit("game:rematchLobby", {
-    room: memory.room,
-    players: Array.from(memory.players.values()),
-    host_id: memory.room.host_id,
-  });
+  restoreResumeSync(roomId, snapshot?.sync);
+  const now = Date.now();
+  const remainingMs =
+    snapshot && Number.isFinite(Number(snapshot.remainingMs))
+      ? Math.max(0, Number(snapshot.remainingMs))
+      : fallbackRemainingMs(rawPayload, now) ?? 0;
+
+  if (gameState.current_minigame === "impostor") {
+    const ictx = getImpostorContext(roomId);
+    if (!ictx) {
+      await fallbackRoomToLobby(roomId, memory);
+      return;
+    }
+    const { payload } = ictx;
+    if (payload.phase === "ended" || payload.completed) {
+      runOrScheduleResumeTimer(roomId, remainingMs, () => {
+        void advanceAfterLeaderboard(roomId);
+      });
+      return;
+    }
+    if (payload.phase === "reveal") {
+      const scheduleNext = () => {
+        const current = getImpostorContext(roomId);
+        if (!current || current.payload.phase !== "reveal") return;
+        const reveal = impostorRevealByRoom.get(roomId);
+        const gameOver = reveal
+          ? Boolean((reveal.event as any)?.game_over)
+          : true;
+        if (gameOver) void endImpostor(roomId);
+        else advanceImpostorRound(roomId);
+      };
+      if (remainingMs <= 0) {
+        scheduleNext();
+        return;
+      }
+      broadcastRoomGameSync(roomId);
+      setRoomTimer(roomId, remainingMs, scheduleNext);
+      return;
+    }
+    if (
+      payload.phase === "answering" ||
+      payload.phase === "discussion" ||
+      payload.phase === "voting"
+    ) {
+      const phase = payload.phase;
+      if (remainingMs <= 0) {
+        if (phase === "answering") finishImpostorAnswering(roomId);
+        else if (phase === "discussion") startImpostorVoting(roomId);
+        else resolveImpostorVoting(roomId);
+        return;
+      }
+      const deadlineIso = new Date(Date.now() + remainingMs).toISOString();
+      payload.timerEndsAt = deadlineIso;
+      gameState.timer_ends_at = deadlineIso;
+      void persistGameState(roomId);
+      broadcastRoomGameSync(roomId);
+      const questionId = payload.question?.id;
+      setRoomTimer(roomId, remainingMs, () => {
+        const current = getImpostorContext(roomId);
+        if (!current) return;
+        const p = current.payload;
+        if (p.phase !== phase || p.timerEndsAt !== deadlineIso) return;
+        if (phase === "answering") {
+          if (p.question?.id !== questionId) return;
+          finishImpostorAnswering(roomId);
+        } else if (phase === "discussion") {
+          startImpostorVoting(roomId);
+        } else {
+          resolveImpostorVoting(roomId);
+        }
+      });
+      return;
+    }
+    broadcastRoomGameSync(roomId);
+    return;
+  }
+
+  if (gameState.current_minigame === "respuestas_locas") {
+    const rctx = getRespuestasContext(roomId);
+    if (!rctx) {
+      await fallbackRoomToLobby(roomId, memory);
+      return;
+    }
+    const { payload } = rctx;
+    if (payload.phase === "ended") {
+      runOrScheduleResumeTimer(roomId, remainingMs, () => {
+        void advanceAfterLeaderboard(roomId);
+      });
+      return;
+    }
+    if (payload.phase === "answering") {
+      if (!payload.prompt) {
+        startRespuestasRound(roomId, Math.max(1, payload.round || 1));
+        return;
+      }
+      if (remainingMs <= 0) {
+        finishRespuestasAnswering(roomId);
+        return;
+      }
+      const deadlineIso = new Date(Date.now() + remainingMs).toISOString();
+      payload.timerEndsAt = deadlineIso;
+      gameState.timer_ends_at = deadlineIso;
+      void persistGameState(roomId);
+      broadcastRoomGameSync(roomId);
+      const promptId = payload.prompt.id;
+      setRoomTimer(roomId, remainingMs, () => {
+        const current = getRespuestasContext(roomId);
+        if (!current) return;
+        const p = current.payload;
+        if (
+          p.phase !== "answering" ||
+          p.prompt?.id !== promptId ||
+          p.timerEndsAt !== deadlineIso
+        ) {
+          return;
+        }
+        finishRespuestasAnswering(roomId);
+      });
+      return;
+    }
+    if (payload.phase === "voting") {
+      if (remainingMs <= 0) {
+        resolveRespuestasVoting(roomId);
+        return;
+      }
+      const deadlineIso = new Date(Date.now() + remainingMs).toISOString();
+      payload.timerEndsAt = deadlineIso;
+      gameState.timer_ends_at = deadlineIso;
+      void persistGameState(roomId);
+      broadcastRoomGameSync(roomId);
+      setRoomTimer(roomId, remainingMs, () => {
+        const current = getRespuestasContext(roomId);
+        if (!current) return;
+        if (
+          current.payload.phase !== "voting" ||
+          current.payload.timerEndsAt !== deadlineIso
+        ) {
+          return;
+        }
+        resolveRespuestasVoting(roomId);
+      });
+      return;
+    }
+    if (payload.phase === "reveal") {
+      if (remainingMs <= 0) {
+        advanceRespuestasRound(roomId);
+        return;
+      }
+      broadcastRoomGameSync(roomId);
+      setRoomTimer(roomId, remainingMs, () => {
+        const current = getRespuestasContext(roomId);
+        if (!current || current.payload.phase !== "reveal") return;
+        advanceRespuestasRound(roomId);
+      });
+      return;
+    }
+    return;
+  }
+
+  if (gameState.current_minigame === "combostreak") {
+    const cctx = getComboContext(roomId);
+    if (!cctx) {
+      await fallbackRoomToLobby(roomId, memory);
+      return;
+    }
+    const { payload } = cctx;
+    if (payload.phase === "ended") {
+      runOrScheduleResumeTimer(roomId, remainingMs, () => {
+        void advanceAfterLeaderboard(roomId);
+      });
+      return;
+    }
+    if (payload.phase === "category") {
+      if (remainingMs <= 0) {
+        askComboQuestion(roomId);
+        return;
+      }
+      broadcastRoomGameSync(roomId);
+      setRoomTimer(roomId, remainingMs, () => {
+        const current = getComboContext(roomId);
+        if (!current || current.payload.phase !== "category") return;
+        askComboQuestion(roomId);
+      });
+      return;
+    }
+    if (payload.phase === "question") {
+      if (!payload.currentQuestion) {
+        askComboQuestion(roomId);
+        return;
+      }
+      if (remainingMs <= 0) {
+        void resolveComboAnswer(roomId, { answer: "", timedOut: true });
+        return;
+      }
+      const deadlineIso = new Date(Date.now() + remainingMs).toISOString();
+      payload.timerEndsAt = deadlineIso;
+      gameState.timer_ends_at = deadlineIso;
+      void persistGameState(roomId);
+      broadcastRoomGameSync(roomId);
+      const questionId = payload.currentQuestion.id;
+      setRoomTimer(roomId, remainingMs, () => {
+        const current = getComboContext(roomId);
+        if (!current) return;
+        const p = current.payload;
+        if (
+          p.phase !== "question" ||
+          p.currentQuestion?.id !== questionId ||
+          p.timerEndsAt !== deadlineIso
+        ) {
+          return;
+        }
+        void resolveComboAnswer(roomId, { answer: "", timedOut: true });
+      });
+      return;
+    }
+    if (payload.phase === "reveal") {
+      const reveal = comboRevealByRoom.get(roomId);
+      const roundOver = reveal
+        ? Boolean((reveal.event as any)?.roundOver)
+        : Boolean(payload.roundOver);
+      const scheduleNext = () => {
+        const current = getComboContext(roomId);
+        if (!current || current.payload.phase !== "reveal") return;
+        if (roundOver) void advanceComboRound(roomId);
+        else askComboQuestion(roomId);
+      };
+      if (remainingMs <= 0) {
+        scheduleNext();
+        return;
+      }
+      broadcastRoomGameSync(roomId);
+      setRoomTimer(roomId, remainingMs, scheduleNext);
+      return;
+    }
+    return;
+  }
+
+  if (gameState.current_minigame === "papa_caliente") {
+    const pctx = getPapaContext(roomId);
+    if (!pctx) {
+      await fallbackRoomToLobby(roomId, memory);
+      return;
+    }
+    const { payload } = pctx;
+    if (payload.phase === "ended") {
+      runOrScheduleResumeTimer(roomId, remainingMs, () => {
+        void advanceAfterLeaderboard(roomId);
+      });
+      return;
+    }
+    if (!payload.phase || payload.phase === "waiting") {
+      if (remainingMs <= 0) {
+        askPapaQuestion(roomId);
+        return;
+      }
+      broadcastRoomGameSync(roomId);
+      setRoomTimer(roomId, remainingMs, () => {
+        const current = getPapaContext(roomId);
+        if (!current) return;
+        if (current.payload.phase && current.payload.phase !== "waiting") return;
+        askPapaQuestion(roomId);
+      });
+      return;
+    }
+    if (payload.phase === "question") {
+      if (!payload.currentQuestion) {
+        askPapaQuestion(roomId);
+        return;
+      }
+      if (remainingMs <= 0) {
+        void resolvePapaAnswer(roomId, { answer: "", timedOut: true });
+        return;
+      }
+      const deadlineIso = new Date(Date.now() + remainingMs).toISOString();
+      payload.timerEndsAt = deadlineIso;
+      gameState.timer_ends_at = deadlineIso;
+      void persistGameState(roomId);
+      broadcastRoomGameSync(roomId);
+      const questionId = payload.currentQuestion.id;
+      setRoomTimer(roomId, remainingMs, () => {
+        const current = getPapaContext(roomId);
+        if (!current) return;
+        const p = current.payload;
+        if (
+          p.phase !== "question" ||
+          p.currentQuestion?.id !== questionId ||
+          p.timerEndsAt !== deadlineIso
+        ) {
+          return;
+        }
+        void resolvePapaAnswer(roomId, { answer: "", timedOut: true });
+      });
+      return;
+    }
+    if (payload.phase === "reveal") {
+      const reveal = papaRevealByRoom.get(roomId);
+      const roundOver = reveal
+        ? Boolean((reveal.event as any)?.roundOver)
+        : Boolean(payload.roundOver);
+      const scheduleNext = () => {
+        const current = getPapaContext(roomId);
+        if (!current || current.payload.phase !== "reveal") return;
+        if (roundOver) void finishPapaRound(roomId);
+        else askPapaQuestion(roomId);
+      };
+      if (remainingMs <= 0) {
+        scheduleNext();
+        return;
+      }
+      broadcastRoomGameSync(roomId);
+      setRoomTimer(roomId, remainingMs, scheduleNext);
+      return;
+    }
+    return;
+  }
+
+  if (gameState.current_minigame === "preguntas") {
+    const pctx = getPreguntasContext(roomId);
+    if (!pctx) {
+      await fallbackRoomToLobby(roomId, memory);
+      return;
+    }
+    const { payload } = pctx;
+    if (payload.phase === "ended" || payload.completed) {
+      runOrScheduleResumeTimer(roomId, remainingMs, () => {
+        void advanceAfterLeaderboard(roomId);
+      });
+      return;
+    }
+    if (payload.phase === "question") {
+      if (!payload.currentQuestion) {
+        void endPreguntas(roomId);
+        return;
+      }
+      if (remainingMs <= 0) {
+        void resolveTurn(roomId, { answer: "", timedOut: true });
+        return;
+      }
+      const deadlineIso = new Date(Date.now() + remainingMs).toISOString();
+      payload.timerEndsAt = deadlineIso;
+      gameState.timer_ends_at = deadlineIso;
+      void persistGameState(roomId);
+      broadcastRoomGameSync(roomId);
+      const questionId = payload.currentQuestion.id;
+      setRoomTimer(roomId, remainingMs, () => {
+        const current = getPreguntasContext(roomId);
+        if (!current) return;
+        const p = current.payload;
+        if (
+          p.phase !== "question" ||
+          p.currentQuestion?.id !== questionId ||
+          p.timerEndsAt !== deadlineIso
+        ) {
+          return;
+        }
+        void resolveTurn(roomId, { answer: "", timedOut: true });
+      });
+      return;
+    }
+    if (payload.phase === "roulette") {
+      const roulette = rouletteStateByRoom.get(roomId);
+      if (!roulette) {
+        runOrScheduleResumeTimer(roomId, remainingMs, () => {
+          startRoulette(roomId);
+        });
+        return;
+      }
+      const stage = roulette.event.stage;
+      const selectedTematica = payload.selectedTematica ?? "";
+      const selectedSubtematica = payload.selectedSubtematica ?? "";
+      const scheduleNext = () => {
+        if (stage === "tematica") {
+          continueRouletteAfterTematica(
+            roomId,
+            selectedTematica,
+            selectedSubtematica
+          );
+        } else {
+          emitQuestion(roomId);
+        }
+      };
+      if (remainingMs <= 0) {
+        scheduleNext();
+        return;
+      }
+      broadcastRoomGameSync(roomId);
+      setRoomTimer(roomId, remainingMs, () => {
+        const current = getPreguntasContext(roomId);
+        if (!current || current.payload.phase !== "roulette") return;
+        scheduleNext();
+      });
+      return;
+    }
+    if (payload.phase === "reveal") {
+      if (remainingMs <= 0) {
+        advanceTurn(roomId);
+        return;
+      }
+      broadcastRoomGameSync(roomId);
+      setRoomTimer(roomId, remainingMs, () => {
+        const current = getPreguntasContext(roomId);
+        if (!current || current.payload.phase !== "reveal") return;
+        advanceTurn(roomId);
+      });
+      return;
+    }
+    return;
+  }
+
+  await fallbackRoomToLobby(roomId, memory);
 }
 
 function deriveReconnectPhase(
@@ -2999,6 +3785,19 @@ function getActiveTurnId(memory: RoomMemory): string | null {
 io.on("connection", (socket) => {
   console.log("Cliente conectado:", socket.id);
 
+  const clientBuildId = normalizeBuildId(
+    (socket.handshake.auth as any)?.buildId
+  );
+  if (!isBuildCompatible(clientBuildId)) {
+    // Warn without dropping the connection; the client shows a blocking
+    // reload overlay, and old bundles simply ignore the unknown event.
+    socket.emit("server:versionMismatch", {
+      message: "Hay una nueva versión del juego",
+      server_build: SERVER_BUILD_ID,
+      client_build: clientBuildId || null,
+    });
+  }
+
   socket.on("room:create", async (data, callback) => {
     try {
       const parsed = RoomConfigSchema.safeParse(data.config);
@@ -3231,6 +4030,13 @@ io.on("connection", (socket) => {
       const roomId = getSocketRoom(socket);
       if (!roomId) {
         callback({ error: "No estás en una sala" });
+        return;
+      }
+      const boundSessionId = (socket.data as any).sessionId as
+        | string
+        | undefined;
+      if (!boundSessionId || isSessionOffline(roomId, boundSessionId)) {
+        callback({ error: "No estás en la partida" });
         return;
       }
 
@@ -3483,6 +4289,13 @@ io.on("connection", (socket) => {
         callback({ error: "No estás en una sala" });
         return;
       }
+      const boundSessionId = (socket.data as any).sessionId as
+        | string
+        | undefined;
+      if (!boundSessionId || isSessionOffline(roomId, boundSessionId)) {
+        callback({ error: "No estás en la partida" });
+        return;
+      }
 
       const memory = getRoom(roomId);
       if (!memory || !memory.gameState) {
@@ -3593,6 +4406,13 @@ io.on("connection", (socket) => {
         callback({ error: "No estás en una sala" });
         return;
       }
+      const boundSessionId = (socket.data as any).sessionId as
+        | string
+        | undefined;
+      if (!boundSessionId || isSessionOffline(roomId, boundSessionId)) {
+        callback({ error: "No estás en la partida" });
+        return;
+      }
 
       const memory = getRoom(roomId);
       if (
@@ -3679,9 +4499,11 @@ io.on("connection", (socket) => {
       if (getSocketRoom(socket) && getSocketRoom(socket) !== memory.room.id) {
         handlePlayerExit(socket);
       }
+      clearGraceTimer(sessionId);
       detachOtherSockets(sessionId, socket);
       setSocketRoom(socket, memory.room.id);
       (socket.data as any).sessionId = sessionId;
+      emitPlayerOnline(memory.room.id, sessionId);
 
       const session = {
         ...sessionData,
@@ -3693,12 +4515,14 @@ io.on("connection", (socket) => {
 
       const resume = Boolean(memory.needsResume);
       if (resume) memory.needsResume = false;
-      const phase = resume ? "minigame" : deriveReconnectPhase(memory);
+      const targetRoomId = memory.room.id;
+      const resumePending =
+        resume || resumeScheduledRooms.has(targetRoomId);
+      const phase = deriveReconnectPhase(memory);
       const leaderboard =
         phase === "ended" || phase === "leaderboard"
           ? await getLeaderboard(memory.room.id)
           : undefined;
-      const targetRoomId = memory.room.id;
 
       callback({
         ok: true,
@@ -3722,10 +4546,13 @@ io.on("connection", (socket) => {
 
       if (resume) {
         // Give the client a tick to apply the ack state before game events.
+        resumeScheduledRooms.add(targetRoomId);
         setTimeout(() => {
-          void resumeRoomAfterRestart(targetRoomId);
+          void resumeRoomAfterRestart(targetRoomId).finally(() => {
+            resumeScheduledRooms.delete(targetRoomId);
+          });
         }, 50);
-      } else if (phase === "minigame") {
+      } else if (phase === "minigame" && !resumePending) {
         // A late reconnecting client may have missed roulette/question/reveal:
         // resend the current in-flight event once the UI is mounted.
         setTimeout(() => {
@@ -3742,15 +4569,7 @@ io.on("connection", (socket) => {
   /* ------------------------------------------------------------------ */
 
   socket.on("disconnect", () => {
-    const sessionId = (socket.data as any).sessionId as string | undefined;
-    if (serverClosing) {
-      // Shutdown/deploy: players remain in the room (room_players untouched);
-      // only mark the session offline best-effort.
-      if (sessionId) markSessionOffline(sessionId);
-      return;
-    }
-    // Cerrar navegador / cortar conexión = abandonar la sala y liberar el lugar.
-    handlePlayerExit(socket);
+    handlePlayerDisconnect(socket);
   });
 
   /* ------------------------------------------------------------------ */
@@ -3816,6 +4635,7 @@ httpServer.on("request", (req, res) => {
         ok: true,
         service: "wataquiz-server",
         version: process.env.npm_package_version ?? "0.1.0",
+        build: SERVER_BUILD_ID,
         uptimeSeconds: Math.round(process.uptime()),
         time: new Date().toISOString(),
       })
@@ -3833,6 +4653,9 @@ httpServer.listen(PORT, () => {
 
 let shutdownStarted = false;
 
+const SERVER_RESTART_MESSAGE = "Actualizando servidor… reconectando";
+const SERVER_RESTART_RETRY_MS = 2000;
+
 export async function gracefulShutdown(signal: string): Promise<void> {
   if (shutdownStarted) return;
   shutdownStarted = true;
@@ -3841,7 +4664,27 @@ export async function gracefulShutdown(signal: string): Promise<void> {
     `[shutdown] ${signal} recibido: cerrando sin eliminar jugadores de las salas...`
   );
 
-  // Stop every active timer so no minigame/countdown step runs mid-shutdown.
+  io.emit("server:restarting", {
+    message: SERVER_RESTART_MESSAGE,
+    retry_ms: SERVER_RESTART_RETRY_MS,
+  });
+
+  // Build and enqueue a JSON-safe resume snapshot for every playing room
+  // before timers are cleared, so the next process can resume the same phase.
+  const persistPromises: Promise<void>[] = [];
+  for (const [roomId, memory] of Array.from(roomsStore.entries())) {
+    if (memory.room.status !== "playing" || !memory.gameState) continue;
+    const snapshot = buildResumeSnapshot(roomId, memory);
+    if (!snapshot) continue;
+    memory.gameState.payload_json = {
+      ...(memory.gameState.payload_json as any),
+      resume: snapshot,
+    };
+    persistPromises.push(persistRoomAndGameState(roomId));
+  }
+
+  // Stop every active timer so no minigame/countdown/grace step runs mid-shutdown.
+  clearAllGraceTimers();
   for (const roomId of Array.from(roomTimers.keys())) clearRoomTimer(roomId);
   for (const roomId of Array.from(rematchStates.keys())) {
     clearRematchState(roomId);
@@ -3849,7 +4692,9 @@ export async function gracefulShutdown(signal: string): Promise<void> {
   for (const roomId of Array.from(countdownStates.keys())) clearCountdown(roomId);
 
   // Let queued persistence finish before the process exits.
-  await flushPersistence(2000);
+  await Promise.allSettled(persistPromises);
+  await flushPersistence(3000);
+  await new Promise<void>((resolve) => setTimeout(resolve, 120));
 
   await new Promise<void>((resolve) => {
     let done = false;

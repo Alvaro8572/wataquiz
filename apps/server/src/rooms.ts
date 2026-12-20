@@ -157,7 +157,7 @@ export function flushPersistence(timeoutMs = 2000): Promise<void> {
 
 /** Convierte Map/Set a JSON y descarta el banco de preguntas. */
 function toJsonSafe(value: unknown, depth = 0): unknown {
-  if (depth > 8) return undefined;
+  if (depth > 12) return undefined;
   if (value === null || value === undefined) return value;
   const type = typeof value;
   if (type === "string" || type === "number" || type === "boolean") {
@@ -192,42 +192,82 @@ function toJsonSafe(value: unknown, depth = 0): unknown {
 
 function deserializePayload(minigame: Minigame, raw: unknown): unknown {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return raw ?? {};
-  if (minigame !== "preguntas") return raw;
-
   const payload = raw as Record<string, any>;
-  if (typeof payload.phase !== "string") return raw;
+  const resume = payload.resume;
+  const withResume = (value: Record<string, unknown>) =>
+    resume !== undefined ? { ...value, resume } : value;
 
-  const bank = loadEligibleBank();
-  const answers = new Map<string, any>();
-  if (payload.answers && typeof payload.answers === "object") {
-    for (const [key, value] of Object.entries(payload.answers)) {
-      answers.set(key, value);
+  if (minigame === "preguntas") {
+    if (typeof payload.phase !== "string") return raw;
+
+    const bank = loadEligibleBank();
+    const answers = new Map<string, any>();
+    if (payload.answers && typeof payload.answers === "object") {
+      for (const [key, value] of Object.entries(payload.answers)) {
+        answers.set(key, value);
+      }
     }
-  }
-  const usedQuestionIds = new Set<string>(
-    Array.isArray(payload.usedQuestionIds)
-      ? payload.usedQuestionIds.filter(
-          (id: unknown): id is string => typeof id === "string"
-        )
-      : []
-  );
+    const usedQuestionIds = new Set<string>(
+      Array.isArray(payload.usedQuestionIds)
+        ? payload.usedQuestionIds.filter(
+            (id: unknown): id is string => typeof id === "string"
+          )
+        : []
+    );
 
-  return {
-    phase: payload.phase,
-    currentPlayerIndex: Number(payload.currentPlayerIndex ?? 0),
-    repetition: Number(payload.repetition ?? 1),
-    totalRepetitions: Number(payload.totalRepetitions ?? 1),
-    questionsAsked: Number(payload.questionsAsked ?? 0),
-    currentQuestion: payload.currentQuestion,
-    selectedTematica: payload.selectedTematica,
-    selectedSubtematica: payload.selectedSubtematica,
-    questionStartedAt: Number(payload.questionStartedAt ?? 0),
-    timerEndsAt: payload.timerEndsAt,
-    answers,
-    usedQuestionIds,
-    bank,
-    completed: Boolean(payload.completed),
-  };
+    return withResume({
+      ...payload,
+      phase: payload.phase,
+      currentPlayerIndex: Number(payload.currentPlayerIndex ?? 0),
+      repetition: Number(payload.repetition ?? 1),
+      totalRepetitions: Number(payload.totalRepetitions ?? 1),
+      questionsAsked: Number(payload.questionsAsked ?? 0),
+      currentQuestion: payload.currentQuestion,
+      selectedTematica: payload.selectedTematica,
+      selectedSubtematica: payload.selectedSubtematica,
+      questionStartedAt: Number(payload.questionStartedAt ?? 0),
+      timerEndsAt: payload.timerEndsAt,
+      answers,
+      usedQuestionIds,
+      bank,
+      completed: Boolean(payload.completed),
+    });
+  }
+
+  if (minigame === "papa_caliente") {
+    const eliminated = new Set<string>(
+      Array.isArray(payload.eliminated)
+        ? payload.eliminated.filter(
+            (id: unknown): id is string => typeof id === "string"
+          )
+        : []
+    );
+    const roundScores = new Map<string, number>();
+    if (
+      payload.roundScores &&
+      typeof payload.roundScores === "object" &&
+      !Array.isArray(payload.roundScores)
+    ) {
+      for (const [key, value] of Object.entries(payload.roundScores)) {
+        roundScores.set(key, Number(value ?? 0));
+      }
+    }
+    const usedQuestionIds = new Set<string>(
+      Array.isArray(payload.usedQuestionIds)
+        ? payload.usedQuestionIds.filter(
+            (id: unknown): id is string => typeof id === "string"
+          )
+        : []
+    );
+    return withResume({
+      ...payload,
+      eliminated,
+      roundScores,
+      usedQuestionIds,
+    });
+  }
+
+  return raw;
 }
 
 function serializeGameStateForRow(gameState: GameState) {
@@ -441,7 +481,9 @@ export async function fetchUserSession(
       "No se pudo leer la sesión desde Supabase:",
       err?.message ?? err
     );
-    return null;
+    // Distinguish transient Supabase failures from a missing session so the
+    // client can retry during a server restart instead of resetting to menu.
+    throw new Error("No se pudo leer la sesión");
   }
 }
 
@@ -603,9 +645,16 @@ async function hydrateFromRoomRow(row: any): Promise<RoomMemory | null> {
     roomChanged = true;
     gameStateChanged = true;
   } else if (room.status === "playing") {
+    const resumableMinigames = new Set<string>([
+      "preguntas",
+      "impostor",
+      "respuestas_locas",
+      "combostreak",
+      "papa_caliente",
+    ]);
     const resumable =
       Boolean(gameState) &&
-      gameState?.current_minigame === "preguntas" &&
+      resumableMinigames.has(String(gameState?.current_minigame ?? "")) &&
       players.size > 0;
     if (resumable) {
       needsResume = true;

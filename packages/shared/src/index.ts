@@ -161,6 +161,8 @@ export interface ServerToClientEvents {
   "room:joined": (data: any) => void;
   "room:playerJoined": (data: any) => void;
   "room:playerLeft": (data: any) => void;
+  "room:playerOffline": (data: any) => void;
+  "room:playerOnline": (data: any) => void;
   "room:configUpdated": (data: any) => void;
   countdown: (data: any) => void;
   "game:minigameStart": (data: any) => void;
@@ -183,6 +185,8 @@ export interface ServerToClientEvents {
   "game:rematchUpdate": (data: any) => void;
   "game:rematchLobby": (data: any) => void;
   "game:rematchClosed": (data: any) => void;
+  "server:restarting": (data: any) => void;
+  "server:versionMismatch": (data: any) => void;
   error: (data: any) => void;
 }
 
