@@ -5,6 +5,7 @@ import { Preguntas } from "./pages/Preguntas";
 import { PapaCalienteGame } from "./pages/PapaCaliente";
 import { ComboStreakGame } from "./pages/ComboStreak";
 import { RespuestasLocasGame } from "./pages/RespuestasLocas";
+import { ImpostorGame } from "./pages/Impostor";
 import { LeaderboardScreen } from "./pages/Leaderboard";
 import { useStore } from "./store";
 import { getSocket } from "./lib/socket";
@@ -95,6 +96,7 @@ export default function App() {
       if (currentMinigame === "papa_caliente") return <PapaCalienteGame />;
       if (currentMinigame === "combostreak") return <ComboStreakGame />;
       if (currentMinigame === "respuestas_locas") return <RespuestasLocasGame />;
+      if (currentMinigame === "impostor") return <ImpostorGame />;
       return <ComingSoon title={currentMinigame ?? "Minijuego"} />;
     case "leaderboard":
       return <LeaderboardScreen />;
