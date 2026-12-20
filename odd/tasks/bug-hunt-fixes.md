@@ -19,8 +19,9 @@ Fix the 6 verified bugs from the read-only bug hunt (server room/game flow + cli
 - T4 (S6): `getPublicRooms` row mapping + error handling — inline — done
 - T5 (S2): preguntas leave handler + `currentPlayerIndex` fix — inline — done
 - T6 (S3): papa caliente leave handler (re-emit to new holder) — inline — done
-- T7: typecheck + build + verification — inline — in progress
+- T7: typecheck + build + verification — inline — done
 
 ## Log
 
 - L1 (2026-12-20): User: "arreglalos" — fix the 6 bugs from the bug hunt. The prior request ("haz una bug hunt", read-only) produced these 6 verified bugs; this document tracks their fixes.
+- L2 (2026-12-20): Verification done by the main agent (the independent subagent died on a transport ECONNRESET, then was slow, so the user asked for it inline). Evidence: `pnpm typecheck` (shared+server+client) OK; `pnpm build` (client) OK; functional script replicating the pure logic of S2 (index fix) and S4 (assertValidOrden) → 19/19 checks pass (active-player leave → NEXT player, bystander leave leaves active untouched, last/only-player guarded, duplicates/muerte_subita/papa-not-last/papa-missing rejected, valid client configs accepted). Full-diff static review: S1–S6 all PASS. Known PRE-EXISTING edge cases (not regressions, left as-is): leaving during preguntas REVEAL can end the game early (questionsAsked vs shrunken totalQuestions); last turn_order player / holder leave reassigns to the last remaining player (imperfect distribution, pre-existing).
