@@ -1813,7 +1813,7 @@ async function resolvePapaAnswer(
 
   const aliveIds = getPapaAliveIds(payload);
 
-  // F1 rules: only the round winner scores (+5). Explosion bonus is disabled.
+  // F1 rules: only the round winner scores; explosion bonus is disabled.
   if (roundOver && winner) {
     awardPapaPoints(
       roomId,

@@ -43,7 +43,7 @@ Respuestas locas (3 × jugadores rondas): pregunta tipo "¿Por qué no viniste a
 
 ComboStreak (3 × jugadores rondas): orden aleatorio, categoría cambia por ronda. Tiempo decreciente 15→12→9→6→4 s. Si se agota, conserva puntos hasta esa pregunta. Puntos: 10 × multiplicador (1x, 1.2x, 1.4x, 1.6x, 1.8x). Dificultad = menor tiempo.
 
-La papa caliente (siempre última; 1 ronda salvo configuración; si hay más, se reinicia con todos): cronómetro 60 s; orden de pase sorteado al inicio; el jugador con la papa responde; si falla, explota y queda eliminado solo de esa ronda; si acierta, pasa al siguiente del orden; si se acaban los 60 s sin responder, pierde (eliminado de la ronda). Nueva papa a jugador aleatorio si quedan ≥2. Se juega hasta 1 ganador. Puntos: ganador 5; aguantar una explosión +3; eliminados 0. Solo suma al leaderboard, no determina el ganador.
+La papa caliente (siempre última; 1 ronda salvo configuración; si hay más, se reinicia con todos): cronómetro 60 s; orden de pase sorteado al inicio; el jugador con la papa responde; si falla, explota y queda eliminado solo de esa ronda; si acierta, pasa al siguiente del orden; si se acaban los 60 s sin responder, pierde (eliminado de la ronda). Nueva papa a jugador aleatorio si quedan ≥2. Se juega hasta 1 ganador. Puntos: ganador 20; aguantar una explosión +3; eliminados 0. Solo suma al leaderboard, no determina el ganador.
 
 Muerte súbita (desempate): preguntas contrarreloj con tiempo decreciente; el primero que falla pierde. Sin puntos.
 6. Puntuación (tabla final)
@@ -52,7 +52,7 @@ Preguntas	10 + bonus velocidad (máx +5)
 Impostor	Tripulantes aciertan: 10 c/u · Impostor no descubierto: 10 × nº tripulantes
 Respuestas locas	+3 por voto recibido (acumulado)
 ComboStreak	10 × multiplicador (1x–1.8x)
-Papa caliente	Ganador 5 · Aguantar explosión +3
+Papa caliente	Ganador 20 · Aguantar explosión +3
 Muerte súbita	Solo desempate, 0 pts
 
 Leaderboard tras cada minijuego mostrando acumulados hasta ese momento.

@@ -56,7 +56,7 @@ const MINIGAMES = [
     name: "Papa caliente",
     tag: "Explota · supervivencia",
     text: "Quien tiene la papa responde; si acierta se la pasa al siguiente y si falla explota y queda fuera de la ronda. El cronómetro general de la ronda dura 30 s y no se reinicia al pasar la papa.",
-    score: "Último en pie: +5 pts",
+    score: "Último en pie: +20 pts",
   },
 ];
 

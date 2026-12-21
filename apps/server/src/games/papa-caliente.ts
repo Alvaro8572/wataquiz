@@ -146,7 +146,7 @@ export function onTimerExpired(
 
 export const PAPA_CALIENTE_CONFIG = {
   timerSeconds: 30,
-  winnerPoints: 5,
+  winnerPoints: 20,
   // F1 rules decision: explosion bonus was removed; only the round winner scores.
   explosionPoints: 0,
 } as const;
