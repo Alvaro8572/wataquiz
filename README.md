@@ -25,6 +25,7 @@ Al desplegar el Blueprint, Render pide `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_K
 - Papa caliente (último en pie +20, cronómetro general de 30s → al llegar a 0 se elimina el de la papa y se reinicia; nueva papa si quedan ≥2).
 - Leaderboard acumulado tras cada minigame.
 - Muerte súbita (solo empate final, eliminación uno a uno).
+- Efectos de sonido (cuenta regresiva, acierto, error, explosión, tic de últimos segundos y ganador) con precarga, desbloqueo tras el primer gesto y volúmenes general/SFX persistentes desde el menú.
 
 ## Stack
 - Frontend: React + Vite + Socket.IO client + Zustand + Supabase JS.
