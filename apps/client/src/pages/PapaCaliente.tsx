@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useStore } from "../store";
 import { getSocket } from "../lib/socket";
 import { avatarUrl } from "../lib/avatars";
+import { playSfx, useTiempoTick } from "../lib/sfx";
 
 const OPTION_KEYS = ["A", "B", "C", "D"];
 const DEFAULT_TURN_MS = 30000;
@@ -162,6 +163,14 @@ export function PapaCalienteGame() {
     const onReveal = (data: PapaRevealEvent) => {
       setReveal(data);
       setAnswerLocked(true);
+      if (data.exploded) {
+        playSfx("explota");
+      }
+      if (data.roundOver && data.winner) {
+        playSfx("ganador", data.exploded ? 400 : 0);
+      } else if (!data.exploded) {
+        playSfx(data.correct ? "acierto" : "error");
+      }
       if (typeof data.timer_ms === "number") {
         setTimer(Math.max(0, Math.ceil(data.timer_ms / 1000)));
         setTotalTimer(Math.ceil(DEFAULT_TURN_MS / 1000));
@@ -244,6 +253,8 @@ export function PapaCalienteGame() {
     const playPromise = element.play();
     if (playPromise) playPromise.catch(() => {});
   }, [question]);
+
+  useTiempoTick(timer, Boolean(question) && !reveal?.roundOver);
 
   const sessionId = session?.id ?? null;
   const isHolder = Boolean(sessionId && holderId === sessionId);

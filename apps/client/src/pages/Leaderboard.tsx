@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { useStore } from "../store";
 import { avatarUrl } from "../lib/avatars";
 import { getSocket } from "../lib/socket";
+import { playSfx } from "../lib/sfx";
 
 type RematchState = {
   ready_ids: string[];
@@ -68,6 +69,7 @@ export function LeaderboardScreen({ ended = false }: { ended?: boolean }) {
         });
       }
       st.setPhase("ended");
+      playSfx("ganador");
     };
 
     const onRematchUpdate = (data: RematchState) => {

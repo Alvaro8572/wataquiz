@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useStore } from "../store";
 import { getSocket } from "../lib/socket";
 import { avatarUrl } from "../lib/avatars";
+import { playSfx, useTiempoTick } from "../lib/sfx";
 
 const OPTION_KEYS = ["A", "B", "C", "D"];
 const DEFAULT_TIMER_MS = 15000;
@@ -124,6 +125,7 @@ export function ComboStreakGame() {
     const onReveal = (data: ComboRevealEvent) => {
       setReveal(data);
       setAnswerLocked(true);
+      playSfx(data.correct ? "acierto" : "error");
     };
 
     const onLeaderboard = (data: any) => {
@@ -173,6 +175,8 @@ export function ComboStreakGame() {
     const playPromise = element.play();
     if (playPromise) playPromise.catch(() => {});
   }, [question]);
+
+  useTiempoTick(timer, Boolean(question) && !reveal);
 
   const sessionId = session?.id ?? null;
   const activeTurnId = question?.turn ?? roundMeta?.turn ?? null;

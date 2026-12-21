@@ -8,6 +8,7 @@ import {
 import { useStore } from "../store";
 import { getSocket } from "../lib/socket";
 import { avatarUrl } from "../lib/avatars";
+import { playSfx, useTiempoTick } from "../lib/sfx";
 
 const DEFAULT_ANSWER_MS = 20000;
 const DEFAULT_DISCUSSION_MS = 45000;
@@ -352,16 +353,26 @@ export function ImpostorGame() {
             points: Number(item?.points) || 0,
           }))
         : [];
+      const correcta = typeof data?.correcta === "string" ? data.correcta : "";
+      const impostorId =
+        typeof data?.impostor_id === "string" ? data.impostor_id : null;
+      const eliminatedId =
+        typeof data?.eliminated_id === "string" ? data.eliminated_id : null;
+      const myId = useStore.getState().session?.id ?? null;
+      const myResult = results.find((item) => item.session_id === myId);
+      if (eliminatedId) {
+        playSfx("explota");
+      } else if (myResult && myId !== impostorId) {
+        playSfx(myResult.answer === correcta ? "acierto" : "error");
+      }
       setRound(r);
       setRevealState({
         round: r,
-        correcta: typeof data?.correcta === "string" ? data.correcta : "",
-        impostorId:
-          typeof data?.impostor_id === "string" ? data.impostor_id : null,
+        correcta,
+        impostorId,
         discovered: Boolean(data?.discovered),
         votesCast: Number(data?.votes_cast) || 0,
-        eliminatedId:
-          typeof data?.eliminated_id === "string" ? data.eliminated_id : null,
+        eliminatedId,
         tie: Boolean(data?.tie),
         gameOver: Boolean(data?.game_over),
         results,
@@ -431,6 +442,14 @@ export function ImpostorGame() {
     const playPromise = el.play();
     if (playPromise) playPromise.catch(() => {});
   }, [question]);
+
+  useTiempoTick(
+    timer,
+    stage === "answering" ||
+      stage === "impostor" ||
+      stage === "discussion" ||
+      stage === "voting"
+  );
 
   // Keep the chat pinned to the newest message (internal scroll only).
   useEffect(() => {

@@ -10,6 +10,7 @@ import { LeaderboardScreen } from "./pages/Leaderboard";
 import { TiebreakGame } from "./pages/Tiebreak";
 import { useStore } from "./store";
 import { getSocket } from "./lib/socket";
+import { initSfx } from "./lib/sfx";
 
 function ComingSoon({ title }: { title: string }) {
   return (
@@ -35,6 +36,11 @@ export default function App() {
   const versionMismatch = useStore((state) => state.versionMismatch);
   const connectionStatus = useStore((state) => state.connectionStatus);
   const session = useStore((state) => state.session);
+
+  // Precarga los efectos de sonido y los desbloquea tras el primer gesto.
+  useEffect(() => {
+    initSfx();
+  }, []);
 
   // Sincronización de sala en cualquier pantalla (lobby, pregunta, final):
   // si alguien sale desde el teléfono, su salida se refleja al instante.

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "../store";
 import { getSocket } from "../lib/socket";
+import { playSfx, useTiempoTick } from "../lib/sfx";
 
 const OPTION_KEYS = ["A", "B", "C", "D"];
 
@@ -124,6 +125,7 @@ export function Preguntas() {
       setShowReveal(true);
       setRevealData(data);
       setAnswerLocked(true);
+      playSfx(data.correct ? "acierto" : "error");
     };
 
     const onLeaderboard = (data: any) => {
@@ -209,6 +211,8 @@ export function Preguntas() {
     const playPromise = el.play();
     if (playPromise) playPromise.catch(() => {});
   }, [question]);
+
+  useTiempoTick(timer, Boolean(question) && !showReveal);
 
   const sessionId = session?.id ?? null;
   const waitingIsMyTurn = Boolean(sessionId) && currentTurn === sessionId;

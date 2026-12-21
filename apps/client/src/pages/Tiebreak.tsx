@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "../store";
 import { getSocket } from "../lib/socket";
+import { playSfx, useTiempoTick } from "../lib/sfx";
 
 const OPTION_KEYS = ["A", "B", "C", "D"];
 
@@ -66,6 +67,7 @@ export function TiebreakGame() {
         setTotalTimer(secs);
       } else if (stage === "eliminated") {
         const ids = Array.isArray(data.eliminated) ? data.eliminated : [];
+        if (ids.length > 0) playSfx("explota");
         setEliminated((prev) => {
           const next = new Set(prev);
           for (const id of ids) next.add(id);
@@ -74,6 +76,7 @@ export function TiebreakGame() {
       } else if (stage === "winner") {
         setWinner(data.winner ?? null);
         setShowWinner(true);
+        playSfx("ganador");
       }
     };
 
@@ -112,6 +115,8 @@ export function TiebreakGame() {
     }
   }, [question]);
 
+  useTiempoTick(timer, Boolean(question) && !showWinner);
+
   const sessionId = session?.id ?? null;
   const isAlive = Boolean(
     sessionId && tiedPlayers.includes(sessionId) && !eliminated.includes(sessionId)
@@ -135,6 +140,10 @@ export function TiebreakGame() {
         setError(res.error);
         setAnswerLocked(false);
         setSelectedAnswer(null);
+        return;
+      }
+      if (typeof res?.correct === "boolean") {
+        playSfx(res.correct ? "acierto" : "error");
       }
     });
   };

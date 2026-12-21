@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useStore } from "../store";
 import { getSocket } from "../lib/socket";
 import { avatarUrl } from "../lib/avatars";
+import { playSfx } from "../lib/sfx";
 import { CopyIcon, CheckIcon, CloseIcon, CrownIcon } from "../components/Icons";
 
 type MinigameKey =
@@ -72,6 +73,9 @@ export function Lobby() {
     };
 
     const onCountdown = (data: any) => {
+      if (typeof data?.seconds === "number" && data.seconds > 0) {
+        playSfx("cuenta");
+      }
       setCountdown(data.seconds);
       useStore.getState().setPhase("countdown");
     };
