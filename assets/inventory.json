@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-20",
-  "totalFiles": 196,
+  "updated": "2026-12-21",
+  "totalFiles": 202,
   "categories": {
     "audio_menu": {
       "path": "assets/audio/",
@@ -15,6 +15,20 @@
         "Late-Indie-Café.mp3",
         "Warm-Fiano-if.mp3",
         "Warm-Fiano-Motif.mp3"
+      ],
+      "estado": "ok"
+    },
+    "audio_sfx": {
+      "path": "assets/audio/sfx/",
+      "count": 6,
+      "description": "Efectos de sonido del juego",
+      "files": [
+        "cuenta.mp3",
+        "acierto.mp3",
+        "error.mp3",
+        "explota.mp3",
+        "tiempo.mp3",
+        "ganador.mp3"
       ],
       "estado": "ok"
     },
