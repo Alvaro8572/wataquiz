@@ -5036,30 +5036,42 @@ io.on("connection", (socket) => {
         return;
       }
 
-      const sessionData = await fetchUserSession(sessionId);
-      if (!sessionData) {
-        callback({ error: "Sesión no encontrada" });
-        return;
-      }
-      if (!sessionData.room_id) {
-        callback({ error: "La sesión ya no está en la sala" });
-        return;
-      }
+      // Prefer room state already in RAM so short disconnects recover even if
+      // Supabase is slow/unavailable; fall back to persisted data after a
+      // server restart (when memory was lost).
+      const requestedRoomId =
+        typeof data?.room_id === "string" ? data.room_id : "";
+      let memory = requestedRoomId ? getRoom(requestedRoomId) : undefined;
+      if (!memory || !memory.players.has(sessionId)) {
+        const sessionData = await fetchUserSession(sessionId);
+        if (!sessionData) {
+          callback({ error: "Sesión no encontrada" });
+          return;
+        }
+        if (!sessionData.room_id) {
+          callback({ error: "La sesión ya no está en la sala" });
+          return;
+        }
 
-      const roomId = sessionData.room_id;
-      let memory = getRoom(roomId);
-      if (!memory) {
-        // Server restarted/deployed: rebuild room, players, scores and gameState.
-        memory = (await hydrateRoomById(roomId)) ?? undefined;
-      }
-      if (!memory) {
-        callback({ error: "La sesión ya no está en la sala" });
-        return;
+        const roomId = sessionData.room_id;
+        memory = getRoom(roomId);
+        if (!memory) {
+          // Server restarted/deployed: rebuild room, players, scores and gameState.
+          memory = (await hydrateRoomById(roomId)) ?? undefined;
+        }
+        if (!memory) {
+          callback({ error: "La sesión ya no está en la sala" });
+          return;
+        }
+        if (!memory.players.has(sessionId)) {
+          // Removed by leave/disconnect/rematch before the restart.
+          callback({ error: "La sesión ya no está en la sala" });
+          return;
+        }
       }
 
       const player = memory.players.get(sessionId);
       if (!player) {
-        // Removed by leave/disconnect/rematch before the restart.
         callback({ error: "La sesión ya no está en la sala" });
         return;
       }
@@ -5074,10 +5086,13 @@ io.on("connection", (socket) => {
       emitPlayerOnline(memory.room.id, sessionId);
 
       const session = {
-        ...sessionData,
+        id: sessionId,
+        nickname: player.nickname,
+        avatar_id: player.avatar_id,
         socket_id: socket.id,
         room_id: memory.room.id,
         connected: true,
+        score: 0,
       };
       void persistSessionConnected(sessionId, socket.id);
 

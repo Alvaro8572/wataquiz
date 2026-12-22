@@ -3,9 +3,11 @@ import { useStore } from "../store";
 
 let socket: Socket | null = null;
 let lifecycleBound = false;
-let reconnectInFlight = false;
+// Increments on every socket connect/disconnect so late acks or retry timers
+// from a previous connection attempt are ignored.
+let connectionEpoch = 0;
+let reconnectInFlightEpoch: number | null = null;
 let reconnectRetryTimer: ReturnType<typeof setTimeout> | null = null;
-let reconnectAttempts = 0;
 
 const CLIENT_BUILD_ID =
   typeof __APP_BUILD_ID__ !== "undefined" && __APP_BUILD_ID__
@@ -13,7 +15,6 @@ const CLIENT_BUILD_ID =
     : "dev";
 
 const RECONNECT_RETRY_DELAY_MS = 1000;
-const MAX_TRANSIENT_RECONNECT_ATTEMPTS = 30;
 
 function clearReconnectRetry(): void {
   if (reconnectRetryTimer) {
@@ -22,13 +23,15 @@ function clearReconnectRetry(): void {
   }
 }
 
-function scheduleReconnectRetry(target: Socket): void {
+function scheduleReconnectRetry(target: Socket, epoch: number): void {
   if (reconnectRetryTimer) return;
-  if (reconnectAttempts >= MAX_TRANSIENT_RECONNECT_ATTEMPTS) return;
-  reconnectAttempts++;
   reconnectRetryTimer = setTimeout(() => {
     reconnectRetryTimer = null;
-    if (socket === target && target.connected) {
+    if (
+      socket === target &&
+      target.connected &&
+      connectionEpoch === epoch
+    ) {
       void attemptReconnect(target);
     }
   }, RECONNECT_RETRY_DELAY_MS);
@@ -152,7 +155,11 @@ function applyReconnectState(res: any): void {
   }
 }
 
-function handleReconnectError(message: string, target: Socket): void {
+function handleReconnectError(
+  message: string,
+  target: Socket,
+  epoch: number
+): void {
   const st = useStore.getState();
   const terminal =
     message === "Sesión no encontrada" ||
@@ -160,17 +167,16 @@ function handleReconnectError(message: string, target: Socket): void {
 
   if (!terminal) {
     // Transient errors (hydration/Supabase/timeout) must not reset the session.
-    scheduleReconnectRetry(target);
+    scheduleReconnectRetry(target, epoch);
     return;
   }
 
   if (st.serverRestarting) {
     // During a server restart the old room/session read may still be warming up.
-    scheduleReconnectRetry(target);
+    scheduleReconnectRetry(target, epoch);
     return;
   }
 
-  reconnectAttempts = 0;
   clearReconnectRetry();
   const session = st.session;
   if (session) {
@@ -191,7 +197,8 @@ function handleReconnectError(message: string, target: Socket): void {
 
 async function attemptReconnect(target: Socket): Promise<void> {
   if (!target.connected || socket !== target) return;
-  if (reconnectInFlight) return;
+  const epoch = connectionEpoch;
+  if (reconnectInFlightEpoch === epoch) return;
 
   const st = useStore.getState();
   const sessionId = st.session?.id;
@@ -199,7 +206,7 @@ async function attemptReconnect(target: Socket): Promise<void> {
   if (!sessionId || !roomId) return;
   if (st.phase === "creating" || st.phase === "joining") return;
 
-  reconnectInFlight = true;
+  reconnectInFlightEpoch = epoch;
   try {
     const res = await emitWithAck(
       target,
@@ -207,36 +214,39 @@ async function attemptReconnect(target: Socket): Promise<void> {
       { session_id: sessionId, room_id: roomId },
       6000
     );
-    if (socket !== target) return;
+    if (socket !== target || connectionEpoch !== epoch) return;
     const current = useStore.getState();
     if (current.session?.id !== sessionId) return;
     if (!res) {
       // Timeout: keep the session and retry while still connected.
-      scheduleReconnectRetry(target);
+      scheduleReconnectRetry(target, epoch);
       return;
     }
     if (res.error) {
-      handleReconnectError(String(res.error), target);
+      handleReconnectError(String(res.error), target, epoch);
       return;
     }
-    reconnectAttempts = 0;
     clearReconnectRetry();
     applyReconnectState(res);
   } finally {
-    reconnectInFlight = false;
+    if (reconnectInFlightEpoch === epoch) {
+      reconnectInFlightEpoch = null;
+    }
   }
 }
 
 function bindSocket(s: Socket): void {
   s.on("connect", () => {
+    connectionEpoch++;
+    clearReconnectRetry();
     const st = useStore.getState();
+    // El socket ya está conectado: el cartel "Conectando al servidor…" debe
+    // desaparecer aunque la resincronización de la sala siga en curso o falle.
+    st.setConnectionStatus("connected");
     if (st.session?.id && st.session?.room_id) {
-      // Hay sala: el cartel se queda en "reconnecting" hasta que
-      // applyReconnectState restaura el estado (player:reconnect OK).
       void attemptReconnect(s);
     } else {
       st.setServerRestarting(false);
-      st.setConnectionStatus("connected");
       if (st.error === "Se cortó la conexión con el servidor") {
         st.setError(null);
       }
@@ -244,6 +254,7 @@ function bindSocket(s: Socket): void {
   });
 
   s.on("disconnect", () => {
+    connectionEpoch++;
     clearReconnectRetry();
     // Socket.io se reconecta solo; marcamos "reconnecting" para que el cartel
     // aparezca mientras se recupera la conexión.
