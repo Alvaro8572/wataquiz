@@ -61,6 +61,9 @@ export const RoomConfigSchema = z.object({
     papa_caliente: z.number().min(0).max(25),
   }),
   orden: z.array(MinigameSchema).nonempty(),
+  // Selected question-bank tematicas. Optional for legacy persisted rooms:
+  // omitted means every eligible category is allowed.
+  tematicas: z.array(z.string().min(1)).min(1).optional(),
 });
 export type RoomConfig = z.infer<typeof RoomConfigSchema>;
 
@@ -153,6 +156,7 @@ export interface ClientToServerEvents {
   "player:reconnect": (data: any, callback: (res: any) => void) => void;
   "game:rematch": (data: any, callback: (res: any) => void) => void;
   "get:publicRooms": (callback: (res: any) => void) => void;
+  "get:tematicas": (callback: (res: any) => void) => void;
 }
 
 /** Mapa de eventos servidor → cliente. */

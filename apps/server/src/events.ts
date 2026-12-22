@@ -38,6 +38,7 @@ import {
   nextPlayer,
   processAnswer,
   loadEligibleBank,
+  filterEligibleBankByTematicas,
   pickRouletteSelection,
   shuffleQuestionOptions,
   getEligibleTematicas,
@@ -750,10 +751,17 @@ interface TiebreakPayload {
   winner?: string;
 }
 
+function getSelectedTematicas(roomId: string): readonly string[] | undefined {
+  return getRoom(roomId)?.room.config.tematicas;
+}
+
 let tiebreakBankCache: ReturnType<typeof loadEligibleBank> | null = null;
-function getTiebreakBank(): ReturnType<typeof loadEligibleBank> {
+function getTiebreakBank(roomId: string): ReturnType<typeof loadEligibleBank> {
   if (!tiebreakBankCache) tiebreakBankCache = loadEligibleBank();
-  return tiebreakBankCache;
+  return filterEligibleBankByTematicas(
+    tiebreakBankCache,
+    getSelectedTematicas(roomId)
+  );
 }
 
 interface TiebreakContext {
@@ -919,7 +927,7 @@ async function askTiebreakQuestion(roomId: string): Promise<void> {
     return;
   }
   const used = new Set(payload.usedQuestionIds);
-  const selection = pickRouletteSelection(getTiebreakBank(), used);
+  const selection = pickRouletteSelection(getTiebreakBank(roomId), used);
   payload.usedQuestionIds = Array.from(used);
   if (!selection) {
     // Banco agotado de forma inesperada: corta sin ganador decisivo.
@@ -1401,7 +1409,10 @@ async function startPreguntasGame(roomId: string): Promise<void> {
   if (!memory || !memory.gameState) return;
   if (memory.gameState.current_minigame !== "preguntas") return;
 
-  const bank = loadEligibleBank();
+  const bank = filterEligibleBankByTematicas(
+    loadEligibleBank(),
+    memory.room.config.tematicas
+  );
   const payload = createPreguntasPayload(
     memory.gameState.turn_order,
     memory.room.config.repeticiones.preguntas,
@@ -1433,9 +1444,12 @@ async function startPreguntasGame(roomId: string): Promise<void> {
 
 let papaBankCache: ReturnType<typeof loadEligibleBank> | null = null;
 
-function getPapaBank(): ReturnType<typeof loadEligibleBank> {
+function getPapaBank(roomId: string): ReturnType<typeof loadEligibleBank> {
   if (!papaBankCache) papaBankCache = loadEligibleBank();
-  return papaBankCache;
+  return filterEligibleBankByTematicas(
+    papaBankCache,
+    getSelectedTematicas(roomId)
+  );
 }
 
 interface PapaContext {
@@ -1562,7 +1576,7 @@ async function startPapaCalienteGame(roomId: string): Promise<void> {
     await endPapaCaliente(roomId);
     return;
   }
-  if (getPapaBank().groups.length === 0) {
+  if (getPapaBank(roomId).groups.length === 0) {
     await endPapaCaliente(roomId);
     return;
   }
@@ -1684,7 +1698,7 @@ function askPapaQuestion(roomId: string): void {
 
   const used = payload.usedQuestionIds ?? new Set<string>();
   payload.usedQuestionIds = used;
-  const selection = pickRouletteSelection(getPapaBank(), used);
+  const selection = pickRouletteSelection(getPapaBank(roomId), used);
   if (!selection) {
     void endPapaCaliente(roomId);
     return;
@@ -1931,9 +1945,12 @@ async function endPapaCaliente(roomId: string): Promise<void> {
 
 let comboBankCache: ReturnType<typeof loadEligibleBank> | null = null;
 
-function getComboBank(): ReturnType<typeof loadEligibleBank> {
+function getComboBank(roomId: string): ReturnType<typeof loadEligibleBank> {
   if (!comboBankCache) comboBankCache = loadEligibleBank();
-  return comboBankCache;
+  return filterEligibleBankByTematicas(
+    comboBankCache,
+    getSelectedTematicas(roomId)
+  );
 }
 
 interface ComboContext {
@@ -2014,7 +2031,7 @@ async function startComboStreakGame(roomId: string): Promise<void> {
   clearRoomTimer(roomId);
   clearGameSyncState(roomId);
 
-  const bank = getComboBank();
+  const bank = getComboBank(roomId);
   const ids = Array.from(memory.players.keys());
   const roundsPerPlayer = Math.max(
     1,
@@ -2069,7 +2086,7 @@ async function startComboRound(
     return;
   }
 
-  const bank = getComboBank();
+  const bank = getComboBank(roomId);
   const category = pickComboCategory(bank, payload);
   if (!category) {
     await endComboStreak(roomId);
@@ -2117,7 +2134,7 @@ function askComboQuestion(roomId: string): void {
     return;
   }
 
-  const bank = getComboBank();
+  const bank = getComboBank(roomId);
   const question = pickComboQuestion(bank, payload);
   if (!question) {
     void advanceComboRound(roomId);
@@ -2671,11 +2688,16 @@ async function endRespuestasLocas(roomId: string): Promise<void> {
 
 let impostorQuestionsCache: ImpostorQuestion[] | null = null;
 
-function getImpostorQuestions(): ImpostorQuestion[] {
+function getImpostorQuestions(roomId: string): ImpostorQuestion[] {
   if (!impostorQuestionsCache) {
     impostorQuestionsCache = collectImpostorQuestions(loadEligibleBank());
   }
-  return impostorQuestionsCache;
+  const tematicas = getSelectedTematicas(roomId);
+  if (!tematicas || tematicas.length === 0) return impostorQuestionsCache;
+  const allowed = new Set(tematicas);
+  return impostorQuestionsCache.filter((question) =>
+    allowed.has(question.tematica)
+  );
 }
 
 interface ImpostorContext {
@@ -2902,7 +2924,7 @@ async function startImpostorGame(roomId: string): Promise<void> {
   clearRoomTimer(roomId);
   clearGameSyncState(roomId);
 
-  const questions = getImpostorQuestions();
+  const questions = getImpostorQuestions(roomId);
   const ids = Array.from(memory.players.keys());
   const payload = createImpostorPayload(ids);
   const impostorId = pickImpostorId(ids);
@@ -2942,7 +2964,7 @@ function startImpostorRound(roomId: string, round: number): void {
     void endImpostor(roomId);
     return;
   }
-  const questions = getImpostorQuestions();
+  const questions = getImpostorQuestions(roomId);
   const question = pickImpostorQuestion(questions, payload.usedQuestionIds);
   if (!question) {
     void endImpostor(roomId);
@@ -5163,6 +5185,17 @@ io.on("connection", (socket) => {
     try {
       const rooms = await getPublicRooms();
       callback({ ok: true, rooms });
+    } catch (err: any) {
+      callback({ error: err.message });
+    }
+  });
+
+  socket.on("get:tematicas", (...args: any[]) => {
+    const callback = args.find((arg) => typeof arg === "function");
+    if (!callback) return;
+    try {
+      const tematicas = getEligibleTematicas(loadEligibleBank());
+      callback({ ok: true, tematicas });
     } catch (err: any) {
       callback({ error: err.message });
     }

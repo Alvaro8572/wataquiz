@@ -214,6 +214,35 @@ export function getSubtematicasForTematica(
   return [...(bank.subtematicasByTematica[tematica] ?? [])];
 }
 
+/**
+ * Restricts an eligible bank to the selected tematicas (categories).
+ * An omitted/empty selection keeps the full bank for legacy rooms.
+ */
+export function filterEligibleBankByTematicas(
+  bank: EligibleQuestionBank,
+  tematicas?: readonly string[] | null
+): EligibleQuestionBank {
+  if (!tematicas || tematicas.length === 0) return bank;
+  const selected = new Set(tematicas);
+  const groups = bank.groups.filter((group) => selected.has(group.tematica));
+  const filteredTematicas: string[] = [];
+  const subtematicasByTematica: Record<string, string[]> = {};
+  for (const group of groups) {
+    if (!filteredTematicas.includes(group.tematica)) {
+      filteredTematicas.push(group.tematica);
+    }
+    if (!subtematicasByTematica[group.tematica]) {
+      subtematicasByTematica[group.tematica] = [];
+    }
+    subtematicasByTematica[group.tematica].push(group.subtematica);
+  }
+  return {
+    groups,
+    tematicas: filteredTematicas,
+    subtematicasByTematica,
+  };
+}
+
 /* ------------------------------------------------------------------ */
 /*  Ruleta: selección autoritativa                                    */
 /* ------------------------------------------------------------------ */

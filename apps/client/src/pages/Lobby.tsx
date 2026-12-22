@@ -46,9 +46,31 @@ export function Lobby() {
   const socket = getSocket();
   const [copied, setCopied] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
+  const [tematicas, setTematicas] = useState<string[]>([]);
+  const [tematicasError, setTematicasError] = useState(false);
 
   useEffect(() => {
     if (!socket) return;
+    let active = true;
+
+    const loadTematicas = () => {
+      socket.emit("get:tematicas", (res: any) => {
+        if (!active) return;
+        if (res?.error) {
+          setTematicasError(true);
+          return;
+        }
+        if (Array.isArray(res?.tematicas)) {
+          setTematicas(
+            res.tematicas.filter(
+              (name: unknown): name is string =>
+                typeof name === "string" && name.length > 0
+            )
+          );
+          setTematicasError(false);
+        }
+      });
+    };
 
     const onPlayerJoined = (data: any) => {
       useStore.getState().addPlayer(data.player);
@@ -116,8 +138,11 @@ export function Lobby() {
     socket.on("game:roundStart", onRoundStart);
     socket.on("game:leaderboard", onLeaderboard);
     socket.on("disconnect", onDisconnect);
+    socket.on("connect", loadTematicas);
+    loadTematicas();
 
     return () => {
+      active = false;
       socket.off("room:playerJoined", onPlayerJoined);
       socket.off("room:playerLeft", onPlayerLeft);
       socket.off("room:configUpdated", onConfigUpdated);
@@ -126,6 +151,7 @@ export function Lobby() {
       socket.off("game:roundStart", onRoundStart);
       socket.off("game:leaderboard", onLeaderboard);
       socket.off("disconnect", onDisconnect);
+      socket.off("connect", loadTematicas);
     };
   }, [socket, setError]);
 
@@ -136,6 +162,40 @@ export function Lobby() {
   const repeticiones = config.repeticiones || {};
   const orden: string[] = config.orden || ["preguntas", "papa_caliente"];
   const missing = Math.max(0, 3 - players.length);
+
+  const configuredTematicas: string[] | null = Array.isArray(config.tematicas)
+    ? config.tematicas.filter(
+        (name: unknown): name is string =>
+          typeof name === "string" && name.length > 0
+      )
+    : null;
+  const categoryNames =
+    tematicas.length > 0 ? tematicas : configuredTematicas ?? [];
+  const selectedTematicaSet = new Set(configuredTematicas ?? categoryNames);
+  const selectedCategoryCount = categoryNames.filter((name) =>
+    selectedTematicaSet.has(name)
+  ).length;
+  const categorySummary =
+    tematicas.length === 0
+      ? ""
+      : selectedCategoryCount >= tematicas.length
+        ? "Todas las categorías"
+        : `${selectedCategoryCount} de ${tematicas.length} categorías`;
+
+  const toggleTematica = (tematica: string) => {
+    if (!isHost) return;
+    const orderNames = tematicas.length > 0 ? tematicas : categoryNames;
+    const selected = new Set(configuredTematicas ?? orderNames);
+    if (selected.has(tematica)) {
+      if (selected.size <= 1) return;
+      selected.delete(tematica);
+    } else {
+      selected.add(tematica);
+    }
+    const next = orderNames.filter((name) => selected.has(name));
+    if (next.length === 0) return;
+    emitConfig({ ...config, tematicas: next });
+  };
 
   const emitConfig = (nextConfig: any) => {
     // Optimista: actualizamos el store y avisamos al server
@@ -366,6 +426,70 @@ export function Lobby() {
               </div>
             );
           })}
+
+          <div className="config-row category-config-row">
+            <div className="category-header">
+              <span className="config-name">Categorías de preguntas</span>
+              {categorySummary && (
+                <span className="small muted">{categorySummary}</span>
+              )}
+            </div>
+
+            {categoryNames.length === 0 ? (
+              <span className="small muted">
+                {isHost
+                  ? tematicasError
+                    ? "No se pudieron cargar las categorías."
+                    : "Cargando categorías…"
+                  : "Todas las categorías"}
+              </span>
+            ) : isHost ? (
+              <div
+                className="category-chips"
+                role="group"
+                aria-label="Categorías de preguntas"
+              >
+                {categoryNames.map((tematica) => {
+                  const selected = selectedTematicaSet.has(tematica);
+                  const isLastSelected =
+                    selected && selectedCategoryCount <= 1;
+                  return (
+                    <button
+                      key={tematica}
+                      type="button"
+                      className={`category-chip${selected ? " selected" : ""}`}
+                      aria-pressed={selected}
+                      onClick={() => toggleTematica(tematica)}
+                      disabled={isLastSelected}
+                      title={
+                        isLastSelected
+                          ? "Tiene que quedar al menos una categoría activa"
+                          : undefined
+                      }
+                    >
+                      {tematica}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="category-chips">
+                {categoryNames
+                  .filter((tematica) => selectedTematicaSet.has(tematica))
+                  .map((tematica) => (
+                    <span key={tematica} className="category-chip selected">
+                      {tematica}
+                    </span>
+                  ))}
+              </div>
+            )}
+
+            <p className="config-note category-note">
+              {isHost
+                ? "Elegí qué categorías del banco de preguntas se juegan. Tiene que quedar al menos una activa; aplica a Preguntas, Papa caliente, ComboStreak, Impostor y desempate (Respuestas locas no usa categorías)."
+                : "El anfitrión elige qué categorías de preguntas se juegan."}
+            </p>
+          </div>
 
           <div className="config-row" style={{ alignItems: "flex-start" }}>
             <span className="config-name">Orden de minijuegos</span>

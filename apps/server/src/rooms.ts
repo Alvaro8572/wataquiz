@@ -11,7 +11,10 @@ import {
   Minigame,
 } from "@wataquiz/shared";
 import { supabase } from "./supabase";
-import { loadEligibleBank } from "./games/preguntas";
+import {
+  filterEligibleBankByTematicas,
+  loadEligibleBank,
+} from "./games/preguntas";
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                           */
@@ -190,7 +193,11 @@ function toJsonSafe(value: unknown, depth = 0): unknown {
   return undefined;
 }
 
-function deserializePayload(minigame: Minigame, raw: unknown): unknown {
+function deserializePayload(
+  minigame: Minigame,
+  raw: unknown,
+  tematicas?: readonly string[]
+): unknown {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return raw ?? {};
   const payload = raw as Record<string, any>;
   const resume = payload.resume;
@@ -200,7 +207,10 @@ function deserializePayload(minigame: Minigame, raw: unknown): unknown {
   if (minigame === "preguntas") {
     if (typeof payload.phase !== "string") return raw;
 
-    const bank = loadEligibleBank();
+    const bank = filterEligibleBankByTematicas(
+      loadEligibleBank(),
+      tematicas
+    );
     const answers = new Map<string, any>();
     if (payload.answers && typeof payload.answers === "object") {
       for (const [key, value] of Object.entries(payload.answers)) {
@@ -283,7 +293,10 @@ function serializeGameStateForRow(gameState: GameState) {
   };
 }
 
-function deserializeGameState(row: any): GameState | null {
+function deserializeGameState(
+  row: any,
+  tematicas?: readonly string[]
+): GameState | null {
   if (!row) return null;
   const minigame = row.current_minigame as Minigame;
   return {
@@ -295,7 +308,8 @@ function deserializeGameState(row: any): GameState | null {
     timer_ends_at: row.timer_ends_at ?? undefined,
     payload_json: deserializePayload(
       minigame,
-      row.payload_json
+      row.payload_json,
+      tematicas
     ) as Record<string, unknown>,
   };
 }
@@ -630,7 +644,10 @@ async function hydrateFromRoomRow(row: any): Promise<RoomMemory | null> {
     });
   }
 
-  let gameState = deserializeGameState((gameStateRes as any).data);
+  let gameState = deserializeGameState(
+    (gameStateRes as any).data,
+    room.config.tematicas
+  );
   let needsResume = false;
   let gameStateChanged = false;
 
@@ -772,6 +789,19 @@ function assertValidOrden(config: RoomConfig): void {
   }
 }
 
+function assertValidTematicas(config: RoomConfig): void {
+  if (!config.tematicas) return;
+  if (new Set(config.tematicas).size !== config.tematicas.length) {
+    throw new Error("Las categorías no pueden repetirse");
+  }
+  const available = new Set(loadEligibleBank().tematicas);
+  for (const tematica of config.tematicas) {
+    if (!available.has(tematica)) {
+      throw new Error(`Categoría no disponible: ${tematica}`);
+    }
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /*  Crear sala                                                        */
 /* ------------------------------------------------------------------ */
@@ -784,6 +814,7 @@ export async function createRoom(
   socketId: string
 ): Promise<{ room: Room; session: UserSession; player: RoomPlayer }> {
   assertValidOrden(config);
+  assertValidTematicas(config);
   const sessionId = generateSessionId();
   const roomId = `room_${Date.now()}`;
   const code = generateRoomCode();
@@ -1405,6 +1436,7 @@ export async function updateRoomConfig(
 
   // Validar reglas del config
   assertValidOrden(config);
+  assertValidTematicas(config);
 
   memory.room.config = config;
   await enqueueRoomUpsert(memory.room);
