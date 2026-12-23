@@ -1,7 +1,7 @@
 {
-  "version": "1.6.0",
-  "generated": "2026-12-20",
-  "total": 374,
+  "version": "1.7.0",
+  "generated": "2026-12-23",
+  "total": 429,
   "questions": [
     {
       "id": "geografia_europa_alemania_001",
@@ -5986,6 +5986,886 @@
       "correcta": "Roblox death sound (oof)",
       "media_url": "/questions/memes/audio/roblox-death-sound-effect.mp3",
       "media_type": "audio"
+    },
+    {
+      "id": "geografia_america_brasil_025",
+      "tematica": "Geografía",
+      "subtematica": "América",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Brasil?",
+      "opciones": [
+        "Bogotá",
+        "Brasilia",
+        "Santiago",
+        "Lima"
+      ],
+      "correcta": "Brasilia",
+      "media_url": "/questions/geografia/america/brasil.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_america_colombia_026",
+      "tematica": "Geografía",
+      "subtematica": "América",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Colombia?",
+      "opciones": [
+        "Brasilia",
+        "Buenos Aires",
+        "Bogotá",
+        "Lima"
+      ],
+      "correcta": "Bogotá",
+      "media_url": "/questions/geografia/america/colombia.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_asia_mongolia_027",
+      "tematica": "Geografía",
+      "subtematica": "Asia",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Mongolia?",
+      "opciones": [
+        "Seúl",
+        "Pekín",
+        "Ulán Bator",
+        "Hanói"
+      ],
+      "correcta": "Ulán Bator",
+      "media_url": "/questions/geografia/asia/mongolia.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_oceania_islas_marshall_028",
+      "tematica": "Geografía",
+      "subtematica": "Oceanía",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Islas Marshall?",
+      "opciones": [
+        "Majuro",
+        "Wellington",
+        "Puerto Moresby",
+        "Nukualofa"
+      ],
+      "correcta": "Majuro",
+      "media_url": "/questions/geografia/oceania/islas-marshall.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_oceania_nueva_zelanda_029",
+      "tematica": "Geografía",
+      "subtematica": "Oceanía",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Nueva Zelanda?",
+      "opciones": [
+        "Nukualofa",
+        "Wellington",
+        "Majuro",
+        "Puerto Moresby"
+      ],
+      "correcta": "Wellington",
+      "media_url": "/questions/geografia/oceania/nueva-zelanda.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_oceania_papua_nueva_guinea_030",
+      "tematica": "Geografía",
+      "subtematica": "Oceanía",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Papúa Nueva Guinea?",
+      "opciones": [
+        "Puerto Moresby",
+        "Nukualofa",
+        "Majuro",
+        "Wellington"
+      ],
+      "correcta": "Puerto Moresby",
+      "media_url": "/questions/geografia/oceania/papua-nueva-guinea.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_oceania_tonga_031",
+      "tematica": "Geografía",
+      "subtematica": "Oceanía",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Tonga?",
+      "opciones": [
+        "Wellington",
+        "Majuro",
+        "Nukualofa",
+        "Puerto Moresby"
+      ],
+      "correcta": "Nukualofa",
+      "media_url": "/questions/geografia/oceania/tonga.webp",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_demon_slayer_akaza_119",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Akaza",
+        "Muzan Kibutsuji",
+        "Kyojuro Rengoku",
+        "Sabito"
+      ],
+      "correcta": "Akaza",
+      "media_url": "/questions/anime/demon-slayer/akaza.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_demon_slayer_mitsuri_kanroji_120",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Mitsuri Kanroji",
+        "Shinobu Kocho",
+        "Nezuko Kamado",
+        "Tengen Uzui"
+      ],
+      "correcta": "Mitsuri Kanroji",
+      "media_url": "/questions/anime/demon-slayer/mitsuri-kanroji.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_demon_slayer_rengoku_121",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Kyojuro Rengoku",
+        "Tengen Uzui",
+        "Tanjiro Kamado",
+        "Akaza"
+      ],
+      "correcta": "Kyojuro Rengoku",
+      "media_url": "/questions/anime/demon-slayer/rengoku.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_demon_slayer_uzui_tengen_122",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Tengen Uzui",
+        "Mitsuri Kanroji",
+        "Kyojuro Rengoku",
+        "Inosuke Hashibira"
+      ],
+      "correcta": "Tengen Uzui",
+      "media_url": "/questions/anime/demon-slayer/uzui-tengen.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_toji_123",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Toji Fushiguro",
+        "Megumi Fushiguro",
+        "Satoru Gojo",
+        "Ryomen Sukuna"
+      ],
+      "correcta": "Toji Fushiguro",
+      "media_url": "/questions/anime/jujutsu-kaisen/toji.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "cine_harry_potter_dumbledore_001",
+      "tematica": "Cine",
+      "subtematica": "Harry Potter",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Albus Dumbledore",
+        "Sirius Black",
+        "Rubeus Hagrid",
+        "Dolores Umbridge"
+      ],
+      "correcta": "Albus Dumbledore",
+      "media_url": "/questions/cine/harry-potter/dumbledore.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "cine_harry_potter_ginny_weasley_002",
+      "tematica": "Cine",
+      "subtematica": "Harry Potter",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Ginny Weasley",
+        "Hermione Granger",
+        "Luna Lovegood",
+        "Dolores Umbridge"
+      ],
+      "correcta": "Ginny Weasley",
+      "media_url": "/questions/cine/harry-potter/ginny-weasley.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "cine_harry_potter_hagrid_003",
+      "tematica": "Cine",
+      "subtematica": "Harry Potter",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Rubeus Hagrid",
+        "Albus Dumbledore",
+        "Sirius Black",
+        "Ron Weasley"
+      ],
+      "correcta": "Rubeus Hagrid",
+      "media_url": "/questions/cine/harry-potter/hargrid.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "cine_harry_potter_harry_potter_004",
+      "tematica": "Cine",
+      "subtematica": "Harry Potter",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Harry Potter",
+        "Ron Weasley",
+        "Hermione Granger",
+        "Ginny Weasley"
+      ],
+      "correcta": "Harry Potter",
+      "media_url": "/questions/cine/harry-potter/harry-potter.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "cine_harry_potter_hermione_005",
+      "tematica": "Cine",
+      "subtematica": "Harry Potter",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Hermione Granger",
+        "Luna Lovegood",
+        "Ginny Weasley",
+        "Dolores Umbridge"
+      ],
+      "correcta": "Hermione Granger",
+      "media_url": "/questions/cine/harry-potter/hermoine.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "cine_harry_potter_luna_lovegood_006",
+      "tematica": "Cine",
+      "subtematica": "Harry Potter",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Luna Lovegood",
+        "Ginny Weasley",
+        "Hermione Granger",
+        "Albus Dumbledore"
+      ],
+      "correcta": "Luna Lovegood",
+      "media_url": "/questions/cine/harry-potter/luna-lovegood.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "cine_harry_potter_ron_weasley_007",
+      "tematica": "Cine",
+      "subtematica": "Harry Potter",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Ron Weasley",
+        "Harry Potter",
+        "Rubeus Hagrid",
+        "Sirius Black"
+      ],
+      "correcta": "Ron Weasley",
+      "media_url": "/questions/cine/harry-potter/ron-weasley.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "cine_harry_potter_sirius_black_008",
+      "tematica": "Cine",
+      "subtematica": "Harry Potter",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Sirius Black",
+        "Albus Dumbledore",
+        "Harry Potter",
+        "Rubeus Hagrid"
+      ],
+      "correcta": "Sirius Black",
+      "media_url": "/questions/cine/harry-potter/sirius-black.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "cine_harry_potter_umbridge_009",
+      "tematica": "Cine",
+      "subtematica": "Harry Potter",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Dolores Umbridge",
+        "Luna Lovegood",
+        "Ginny Weasley",
+        "Hermione Granger"
+      ],
+      "correcta": "Dolores Umbridge",
+      "media_url": "/questions/cine/harry-potter/umbridge.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "cine_harry_potter_general_001",
+      "tematica": "Cine",
+      "subtematica": "Harry Potter",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿A qué escuela de magia asiste Harry Potter?",
+      "opciones": [
+        "Hogwarts",
+        "Beauxbatons",
+        "Durmstrang",
+        "Ilvermorny"
+      ],
+      "correcta": "Hogwarts",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_harry_potter_general_002",
+      "tematica": "Cine",
+      "subtematica": "Harry Potter",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿A qué casa de Hogwarts pertenece Harry Potter?",
+      "opciones": [
+        "Gryffindor",
+        "Slytherin",
+        "Ravenclaw",
+        "Hufflepuff"
+      ],
+      "correcta": "Gryffindor",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_harry_potter_general_003",
+      "tematica": "Cine",
+      "subtematica": "Harry Potter",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién es el mejor amigo de Harry Potter?",
+      "opciones": [
+        "Ron Weasley",
+        "Draco Malfoy",
+        "Neville Longbottom",
+        "Cedric Diggory"
+      ],
+      "correcta": "Ron Weasley",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_harry_potter_general_004",
+      "tematica": "Cine",
+      "subtematica": "Harry Potter",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cómo se llama la mejor amiga de Harry Potter?",
+      "opciones": [
+        "Hermione Granger",
+        "Ginny Weasley",
+        "Luna Lovegood",
+        "Cho Chang"
+      ],
+      "correcta": "Hermione Granger",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_harry_potter_general_005",
+      "tematica": "Cine",
+      "subtematica": "Harry Potter",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién es el enemigo principal de Harry Potter?",
+      "opciones": [
+        "Lord Voldemort",
+        "Gellert Grindelwald",
+        "Draco Malfoy",
+        "Severus Snape"
+      ],
+      "correcta": "Lord Voldemort",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_harry_potter_general_006",
+      "tematica": "Cine",
+      "subtematica": "Harry Potter",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué deporte se juega volando en escobas en Hogwarts?",
+      "opciones": [
+        "Quidditch",
+        "Caza de Dragones",
+        "Torneo de los Tres Magos",
+        "Duelo de Varitas"
+      ],
+      "correcta": "Quidditch",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_harry_potter_general_007",
+      "tematica": "Cine",
+      "subtematica": "Harry Potter",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cómo se llama el banco de los magos?",
+      "opciones": [
+        "Gringotts",
+        "Azkaban",
+        "Hogsmeade",
+        "El Caldero Chorreante"
+      ],
+      "correcta": "Gringotts",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_harry_potter_general_008",
+      "tematica": "Cine",
+      "subtematica": "Harry Potter",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién es el padrino de Harry Potter?",
+      "opciones": [
+        "Sirius Black",
+        "Remus Lupin",
+        "Albus Dumbledore",
+        "Severus Snape"
+      ],
+      "correcta": "Sirius Black",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_harry_potter_general_009",
+      "tematica": "Cine",
+      "subtematica": "Harry Potter",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cuántas Reliquias de la Muerte existen?",
+      "opciones": [
+        "3",
+        "2",
+        "4",
+        "7"
+      ],
+      "correcta": "3",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_harry_potter_general_010",
+      "tematica": "Cine",
+      "subtematica": "Harry Potter",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿En qué andén se toma el Expreso de Hogwarts?",
+      "opciones": [
+        "Andén 9¾",
+        "Andén 7½",
+        "Andén 13",
+        "Andén 10"
+      ],
+      "correcta": "Andén 9¾",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_shrek_burro_001",
+      "tematica": "Cine",
+      "subtematica": "Shrek",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Burro",
+        "Shrek",
+        "Fiona",
+        "El Gato con Botas"
+      ],
+      "correcta": "Burro",
+      "media_url": "/questions/cine/shrek/burro.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "cine_shrek_dragona_002",
+      "tematica": "Cine",
+      "subtematica": "Shrek",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Dragona",
+        "Fiona",
+        "Burro",
+        "Jengibre"
+      ],
+      "correcta": "Dragona",
+      "media_url": "/questions/cine/shrek/dragona.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "cine_shrek_fiona_003",
+      "tematica": "Cine",
+      "subtematica": "Shrek",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Fiona",
+        "Dragona",
+        "Shrek",
+        "Lord Farquaad"
+      ],
+      "correcta": "Fiona",
+      "media_url": "/questions/cine/shrek/fiona.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "cine_shrek_gato_con_botas_004",
+      "tematica": "Cine",
+      "subtematica": "Shrek",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "El Gato con Botas",
+        "Burro",
+        "Jengibre",
+        "Humpty Dumpty"
+      ],
+      "correcta": "El Gato con Botas",
+      "media_url": "/questions/cine/shrek/gato-con-botas.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "cine_shrek_humpty_dumpty_005",
+      "tematica": "Cine",
+      "subtematica": "Shrek",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Humpty Dumpty",
+        "Lord Farquaad",
+        "Jengibre",
+        "Shrek"
+      ],
+      "correcta": "Humpty Dumpty",
+      "media_url": "/questions/cine/shrek/humpty-dumpty.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "cine_shrek_jengibre_006",
+      "tematica": "Cine",
+      "subtematica": "Shrek",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Jengibre",
+        "Humpty Dumpty",
+        "El Gato con Botas",
+        "Lord Farquaad"
+      ],
+      "correcta": "Jengibre",
+      "media_url": "/questions/cine/shrek/jengibre.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "cine_shrek_lord_farquad_007",
+      "tematica": "Cine",
+      "subtematica": "Shrek",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Lord Farquaad",
+        "Shrek",
+        "Fiona",
+        "Humpty Dumpty"
+      ],
+      "correcta": "Lord Farquaad",
+      "media_url": "/questions/cine/shrek/lord-farquad.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "cine_shrek_shrek_008",
+      "tematica": "Cine",
+      "subtematica": "Shrek",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Shrek",
+        "Burro",
+        "Lord Farquaad",
+        "El Gato con Botas"
+      ],
+      "correcta": "Shrek",
+      "media_url": "/questions/cine/shrek/shrek.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "memes_audio_fahhhhhh_101",
+      "tematica": "Memes",
+      "subtematica": "",
+      "tipo": "Video o audio",
+      "enunciado": "¿Qué sonido de meme es este?",
+      "opciones": [
+        "Fahhhhhh",
+        "Vine Boom",
+        "Roblox death sound (oof)",
+        "Nyan Cat"
+      ],
+      "correcta": "Fahhhhhh",
+      "media_url": "/questions/memes/audio/fahhhhhh.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "memes_audio_nothing_beats_a_jet2holiday_102",
+      "tematica": "Memes",
+      "subtematica": "",
+      "tipo": "Video o audio",
+      "enunciado": "¿Qué sonido de meme es este?",
+      "opciones": [
+        "Nothing Beats a Jet2holiday",
+        "Fahhhhhh",
+        "Vine Boom",
+        "Maxwell the Cat"
+      ],
+      "correcta": "Nothing Beats a Jet2holiday",
+      "media_url": "/questions/memes/audio/nothing-beats-a-jet2holiday.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "memes_audio_windows_xp_error_103",
+      "tematica": "Memes",
+      "subtematica": "",
+      "tipo": "Video o audio",
+      "enunciado": "¿Qué sonido de meme es este?",
+      "opciones": [
+        "Windows XP Critical Error",
+        "Roblox death sound (oof)",
+        "Fahhhhhh",
+        "Nothing Beats a Jet2holiday"
+      ],
+      "correcta": "Windows XP Critical Error",
+      "media_url": "/questions/memes/audio/windows-xp-critical-error-full-version.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "memes_video_big_floppa_104",
+      "tematica": "Memes",
+      "subtematica": "",
+      "tipo": "Video o audio",
+      "enunciado": "¿Qué meme es este?",
+      "opciones": [
+        "Big Floppa",
+        "Gigachad",
+        "Trollface",
+        "Surprised Pikachu"
+      ],
+      "correcta": "Big Floppa",
+      "media_url": "/questions/memes/video-or-image/big-floppa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "memes_video_chipi_chipi_chapa_chapa_105",
+      "tematica": "Memes",
+      "subtematica": "",
+      "tipo": "Video o audio",
+      "enunciado": "¿Qué meme es este?",
+      "opciones": [
+        "Chipi Chipi Chapa Chapa",
+        "Tung Tung Tung Sahur",
+        "Big Floppa",
+        "Gigachad"
+      ],
+      "correcta": "Chipi Chipi Chapa Chapa",
+      "media_url": "/questions/memes/video-or-image/chipi-chipi-chapa-chapa.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "memes_video_gigachad_106",
+      "tematica": "Memes",
+      "subtematica": "",
+      "tipo": "Video o audio",
+      "enunciado": "¿Qué meme es este?",
+      "opciones": [
+        "Gigachad",
+        "Trollface",
+        "Big Floppa",
+        "Pedro Pedro Raccoon"
+      ],
+      "correcta": "Gigachad",
+      "media_url": "/questions/memes/video-or-image/gigachad.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "memes_video_huss_huss_huss_107",
+      "tematica": "Memes",
+      "subtematica": "",
+      "tipo": "Video o audio",
+      "enunciado": "¿Qué meme es este?",
+      "opciones": [
+        "Huss Huss Huss",
+        "Chipi Chipi Chapa Chapa",
+        "Tung Tung Tung Sahur",
+        "Gigachad"
+      ],
+      "correcta": "Huss Huss Huss",
+      "media_url": "/questions/memes/video-or-image/huss-huss-huss.gif",
+      "media_type": "video"
+    },
+    {
+      "id": "memes_video_pedro_pedro_raccoon_108",
+      "tematica": "Memes",
+      "subtematica": "",
+      "tipo": "Video o audio",
+      "enunciado": "¿Qué meme es este?",
+      "opciones": [
+        "Pedro Pedro Raccoon",
+        "Big Floppa",
+        "Surprised Pikachu",
+        "Trollface"
+      ],
+      "correcta": "Pedro Pedro Raccoon",
+      "media_url": "/questions/memes/video-or-image/pedro-pedro.racoon.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "memes_video_surprised_pikachu_109",
+      "tematica": "Memes",
+      "subtematica": "",
+      "tipo": "Video o audio",
+      "enunciado": "¿Qué meme es este?",
+      "opciones": [
+        "Surprised Pikachu",
+        "Tung Tung Tung Sahur",
+        "Trollface",
+        "Chipi Chipi Chapa Chapa"
+      ],
+      "correcta": "Surprised Pikachu",
+      "media_url": "/questions/memes/video-or-image/surprised-pikachu.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "memes_video_trollface_110",
+      "tematica": "Memes",
+      "subtematica": "",
+      "tipo": "Video o audio",
+      "enunciado": "¿Qué meme es este?",
+      "opciones": [
+        "Trollface",
+        "Gigachad",
+        "Surprised Pikachu",
+        "Big Floppa"
+      ],
+      "correcta": "Trollface",
+      "media_url": "/questions/memes/video-or-image/trollface.png",
+      "media_type": "image"
+    },
+    {
+      "id": "memes_video_tung_tung_tung_sahur_111",
+      "tematica": "Memes",
+      "subtematica": "",
+      "tipo": "Video o audio",
+      "enunciado": "¿Qué meme es este?",
+      "opciones": [
+        "Tung Tung Tung Sahur",
+        "Chipi Chipi Chapa Chapa",
+        "Huss Huss Huss",
+        "Gigachad"
+      ],
+      "correcta": "Tung Tung Tung Sahur",
+      "media_url": "/questions/memes/video-or-image/tung-tung-tung-sahur.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "roblox_reconocer_epic_minigames_010",
+      "tematica": "Roblox",
+      "subtematica": "Reconocer el juego",
+      "tipo": "Reconocer juego",
+      "enunciado": "¿Qué juego de Roblox es este?",
+      "opciones": [
+        "Epic Minigames",
+        "Murder Mystery 2",
+        "Rivals",
+        "Work at a Pizza Place"
+      ],
+      "correcta": "Epic Minigames",
+      "media_url": "/questions/roblox/roblox-games/epic-minigames.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "roblox_reconocer_escapa_del_tsunami_por_brainrots_011",
+      "tematica": "Roblox",
+      "subtematica": "Reconocer el juego",
+      "tipo": "Reconocer juego",
+      "enunciado": "¿Qué juego de Roblox es este?",
+      "opciones": [
+        "Escapa del Tsunami por Brainrots",
+        "Steal a Brainrot",
+        "Natural Disaster Survival",
+        "No Toques el Botón"
+      ],
+      "correcta": "Escapa del Tsunami por Brainrots",
+      "media_url": "/questions/roblox/roblox-games/escapa-del-tsunami-por-brainrots.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "roblox_reconocer_natural_disaster_survival_012",
+      "tematica": "Roblox",
+      "subtematica": "Reconocer el juego",
+      "tipo": "Reconocer juego",
+      "enunciado": "¿Qué juego de Roblox es este?",
+      "opciones": [
+        "Natural Disaster Survival",
+        "Brookhaven RP",
+        "Grow a Garden",
+        "Epic Minigames"
+      ],
+      "correcta": "Natural Disaster Survival",
+      "media_url": "/questions/roblox/roblox-games/natural-disaster-survival.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "roblox_reconocer_no_toques_el_boton_013",
+      "tematica": "Roblox",
+      "subtematica": "Reconocer el juego",
+      "tipo": "Reconocer juego",
+      "enunciado": "¿Qué juego de Roblox es este?",
+      "opciones": [
+        "No Toques el Botón",
+        "Work at a Pizza Place",
+        "99 Nights in the Forest",
+        "Build a Boat for Treasure"
+      ],
+      "correcta": "No Toques el Botón",
+      "media_url": "/questions/roblox/roblox-games/no-toques-el-boton.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "roblox_reconocer_work_at_a_pizza_place_014",
+      "tematica": "Roblox",
+      "subtematica": "Reconocer el juego",
+      "tipo": "Reconocer juego",
+      "enunciado": "¿Qué juego de Roblox es este?",
+      "opciones": [
+        "Work at a Pizza Place",
+        "Brookhaven RP",
+        "No Toques el Botón",
+        "Murder Mystery 2"
+      ],
+      "correcta": "Work at a Pizza Place",
+      "media_url": "/questions/roblox/roblox-games/work-at-a-pizza-place.jpg",
+      "media_type": "image"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-21",
-  "totalFiles": 202,
+  "updated": "2026-12-23",
+  "totalFiles": 238,
   "categories": {
     "audio_menu": {
       "path": "assets/audio/",
@@ -50,18 +50,16 @@
     },
     "geografia": {
       "path": "assets/questions/geografia/",
-      "count": 28,
+      "count": 31,
       "desglose": {
         "europa": 9,
         "africa": 5,
-        "asia": 5,
-        "america": 5,
+        "asia": 6,
+        "america": 7,
         "oceania": 4
       },
       "faltantes": [
         "Canadá",
-        "Brasil",
-        "Colombia",
         "Egipto",
         "Kenia",
         "Nigeria",
@@ -87,6 +85,16 @@
       ],
       "estado": "pendiente"
     },
+    "cine": {
+      "path": "assets/questions/cine/",
+      "count": 17,
+      "desglose": {
+        "harry-potter": 9,
+        "shrek": 8
+      },
+      "description": "Imágenes de personajes de Harry Potter y Shrek",
+      "estado": "ok"
+    },
     "futbol": {
       "path": "assets/questions/futbol/",
       "count": 44,
@@ -103,10 +111,10 @@
     },
     "memes": {
       "path": "assets/questions/memes/",
-      "count": 9,
+      "count": 20,
       "desglose": {
-        "video-or-image": 8,
-        "audio": 1
+        "video-or-image": 16,
+        "audio": 4
       },
       "files": [
         "coffin-dance.gif",
@@ -117,7 +125,18 @@
         "maxwell-the-cat.gif",
         "oiia-cat.gif",
         "social-credit.gif",
-        "roblox-death-sound-effect.mp3"
+        "big-floppa.jpg",
+        "chipi-chipi-chapa-chapa.jpg",
+        "gigachad.jpg",
+        "huss-huss-huss.gif",
+        "pedro-pedro.racoon.jpg",
+        "surprised-pikachu.jpg",
+        "trollface.png",
+        "tung-tung-tung-sahur.jpg",
+        "roblox-death-sound-effect.mp3",
+        "fahhhhhh.mp3",
+        "nothing-beats-a-jet2holiday.mp3",
+        "windows-xp-critical-error-full-version.mp3"
       ],
       "faltantes": [
         "Más memes video/audio (5s, repetir 1 vez)"
@@ -141,9 +160,9 @@
     },
     "roblox": {
       "path": "assets/questions/roblox/",
-      "count": 9,
+      "count": 14,
       "desglose": {
-        "roblox-games": 9
+        "roblox-games": 14
       },
       "description": "Imágenes para reconocer juegos de Roblox (roblox-games)",
       "estado": "ok"

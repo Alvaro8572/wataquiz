@@ -18,7 +18,7 @@ Al desplegar el Blueprint, Render pide `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_K
 ## Alcance actual (F0 + F1 + ComboStreak + Respuestas locas + Impostor)
 - Infra: Render + Supabase + CI básico + ping anti-sueño.
 - Salas + Lobby (código 6 alfanuméricos, toggle público/privado, 3–10 jugadores, nickname sin espacios 12 chars case-insensitive, avatar de 8 fotos).
-- Preguntas (contrarreloj, 15s, ruleta temática→subtemática, 4 opciones, bonus velocidad). Banco de 374 preguntas en 6 temáticas (Geografía, Anime, Fútbol, Música, Memes, Roblox; incluye reconocer juegos de Roblox, preguntas generales y memes de video/audio).
+- Preguntas (contrarreloj, 15s, ruleta temática→subtemática, 4 opciones, bonus velocidad). Banco de 429 preguntas en 7 temáticas (Geografía, Anime, Fútbol, Música, Memes, Roblox, Cine; incluye reconocer juegos de Roblox, preguntas generales, personajes de cine y memes de video/audio).
 - Categorías por partida: el anfitrión elige en el lobby qué temáticas del banco se juegan (por defecto todas; al menos una activa). Aplica a Preguntas, Papa caliente, ComboStreak, Impostor y Muerte súbita; Respuestas locas no usa categorías del banco.
 - ComboStreak (orden aleatorio, categoría por ronda, racha de hasta 5 preguntas con tiempos 15→12→9→6→4s y multiplicador 1x→1.8x; audio incluido; fallo/timeout conserva puntos).
 - Respuestas locas (texto libre 45s, respuestas cortas, votación anónima por ronda sin poder votar la propia, +3 pts por voto recibido; sin filtro de toxicidad).
