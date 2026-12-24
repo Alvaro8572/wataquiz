@@ -15,6 +15,11 @@ Al desplegar el Blueprint, Render pide `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_K
 - **Handshake de versión**: el server expone su build (`RENDER_GIT_COMMIT` si existe; si no versión de `package.json` en producción o `dev` en local) y el cliente embebe el suyo (`VITE_BUILD_ID`/`RENDER_GIT_COMMIT` en build; fallback versión de `package.json`/`dev`) y lo envía en `socket.auth.buildId`. Si no coinciden, el server emite `server:versionMismatch` sin cortar la conexión y el cliente muestra el overlay bloqueante "Hay una nueva versión del juego" con botón "Recargar" (auto-recarga controlada en menú/lobby con protección anti-loop; en partida solo botón). En desarrollo local sin build id ambos son compatibles.
 - **Build en Render**: el `buildCommand` del cliente exporta `VITE_BUILD_ID=$RENDER_GIT_COMMIT`; el server lee `RENDER_GIT_COMMIT` del entorno. No requiere migración SQL.
 
+### PWA instalable
+- `assets/manifest.webmanifest` define nombre, colores, modo `standalone`, `start_url` y los iconos en `assets/icons/` (192, 512, maskable y apple-touch).
+- `assets/sw.js` cachea el app shell (`index.html`, manifest e iconos) y los bundles con hash de Vite (`/assets/*`) con estrategia cache-first; las navegaciones usan network-first con fallback offline. No intercepta `/socket.io`, requests con `Range` (audio) ni orígenes externos.
+- El service worker se registra solo en builds de producción (`pnpm build`), versionado por `__APP_BUILD_ID__` para invalidar cachés viejas en cada deploy. Requiere HTTPS o localhost (Render ya provee HTTPS).
+
 ## Alcance actual (F0 + F1 + ComboStreak + Respuestas locas + Impostor)
 - Infra: Render + Supabase + CI básico + ping anti-sueño.
 - Salas + Lobby (código 6 alfanuméricos, toggle público/privado, 3–10 jugadores, nickname sin espacios 12 chars case-insensitive, avatar de 8 fotos).
