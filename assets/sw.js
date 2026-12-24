@@ -9,7 +9,7 @@ const MAX_RUNTIME_ENTRIES = 80;
 const PRECACHE_URLS = [
   "/",
   "/index.html",
-  "/manifest.webmanifest",
+  "/manifest.json",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/icon-maskable-512.png",
@@ -19,7 +19,7 @@ const PRECACHE_URLS = [
 const CACHEABLE_PATH_PREFIXES = ["/assets/", "/icons/"];
 
 function isCacheablePath(pathname) {
-  if (pathname === "/manifest.webmanifest") return true;
+  if (pathname === "/manifest.json") return true;
   return CACHEABLE_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 }
 
