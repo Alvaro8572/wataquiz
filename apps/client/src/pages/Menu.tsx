@@ -8,6 +8,7 @@ import {
   ArrowLeftIcon,
   CheckIcon,
 } from "../components/Icons";
+import { promptPwaInstall, usePwaInstall } from "../lib/pwa";
 
 type View = "home" | "howto" | "play";
 
@@ -100,6 +101,8 @@ export function Menu() {
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
+  const [installHelpOpen, setInstallHelpOpen] = useState(false);
+  const pwa = usePwaInstall();
   const [exited, setExited] = useState(false);
   const [volumes, setVolumes] = useState<Volumes>(loadVolumes);
 
@@ -227,6 +230,14 @@ export function Menu() {
     window.setTimeout(() => setExited(true), 180);
   };
 
+  const handleInstall = async () => {
+    if (pwa.canPrompt) {
+      const outcome = await promptPwaInstall();
+      if (outcome !== "unavailable") return;
+    }
+    setInstallHelpOpen(true);
+  };
+
   if (exited) {
     return (
       <div className="screen">
@@ -326,6 +337,15 @@ export function Menu() {
               >
                 CÓMO JUGAR
               </button>
+              {!pwa.isStandalone && !pwa.isInstalled && (
+                <button
+                  className="btn btn-ghost btn-block anim-in delay-2"
+                  style={{ marginTop: 12 }}
+                  onClick={handleInstall}
+                >
+                  📲 Instalar WATAQUIZ en tu teléfono
+                </button>
+              )}
             </div>
 
             <div className="card anim-in delay-3" style={{ marginTop: 22 }}>
@@ -658,6 +678,93 @@ export function Menu() {
             >
               Abrí el caos en una pestaña nueva.
             </p>
+          </div>
+        </div>
+      )}
+
+      {/* ---------- Modal de instalación PWA ---------- */}
+      {installHelpOpen && (
+        <div
+          className="modal-overlay"
+          onClick={() => setInstallHelpOpen(false)}
+          role="presentation"
+        >
+          <div
+            className="modal"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Instalar WATAQUIZ"
+          >
+            <div className="modal-head">
+              <h2 className="modal-title">Instalar WATAQUIZ</h2>
+              <button
+                className="icon-btn"
+                onClick={() => setInstallHelpOpen(false)}
+                aria-label="Cerrar instalación"
+              >
+                <CloseIcon size={18} />
+              </button>
+            </div>
+
+            {pwa.isIos ? (
+              <>
+                <p className="muted" style={{ marginTop: 0 }}>
+                  En iPhone o iPad, desde Safari:
+                </p>
+                <ol
+                  style={{
+                    margin: "10px 0 0",
+                    paddingLeft: 20,
+                    display: "grid",
+                    gap: 8,
+                    lineHeight: 1.45,
+                  }}
+                >
+                  <li>
+                    Tocá <strong>Compartir</strong> (el cuadro con la flecha
+                    hacia arriba).
+                  </li>
+                  <li>
+                    Elegí <strong>Agregar a pantalla de inicio</strong>.
+                  </li>
+                  <li>
+                    Tocá <strong>Agregar</strong> para confirmar.
+                  </li>
+                </ol>
+              </>
+            ) : (
+              <>
+                <p className="muted" style={{ marginTop: 0 }}>
+                  En Android, desde Chrome:
+                </p>
+                <ol
+                  style={{
+                    margin: "10px 0 0",
+                    paddingLeft: 20,
+                    display: "grid",
+                    gap: 8,
+                    lineHeight: 1.45,
+                  }}
+                >
+                  <li>
+                    Abrí el menú <strong>⋮</strong> del navegador.
+                  </li>
+                  <li>
+                    Elegí <strong>Instalar app</strong> o{" "}
+                    <strong>Agregar a pantalla de inicio</strong>.
+                  </li>
+                  <li>Confirmá para abrir WATAQUIZ como app.</li>
+                </ol>
+                <p
+                  className="small muted"
+                  style={{ marginBottom: 0 }}
+                >
+                  Si ya la instalaste, buscá el ícono de WATAQUIZ en tu
+                  launcher.
+                </p>
+              </>
+            )}
           </div>
         </div>
       )}
