@@ -30,6 +30,29 @@ export type Room = {
   created_at: string;
 };
 
+/* Power-ups (modo Batallón) */
+
+export type PowerUpType =
+  | "plusFive"
+  | "discard"
+  | "fiftyFifty"
+  | "shield"
+  | "sword"
+  | "revealAnswer";
+
+export type PowerUpInventory = Record<PowerUpType, number>;
+
+export function emptyPowerUpInventory(): PowerUpInventory {
+  return {
+    plusFive: 0,
+    discard: 0,
+    fiftyFifty: 0,
+    shield: 0,
+    sword: 0,
+    revealAnswer: 0,
+  };
+}
+
 export type GamePhase =
   | "menu"
   | "creating"
@@ -73,6 +96,16 @@ interface AppState {
   setTurnOrder: (order: string[]) => void;
   currentTurn: string | null;
   setCurrentTurn: (turn: string | null) => void;
+
+  // Power-ups (Batallón): inventario propio y uso en la ronda actual.
+  powerUpInventory: PowerUpInventory;
+  usedPowerUpThisRound: boolean;
+  setPowerUpInventory: (
+    inventory: PowerUpInventory,
+    usedThisRound?: boolean
+  ) => void;
+  setUsedPowerUpThisRound: (used: boolean) => void;
+  resetPowerUps: () => void;
 
   // Leaderboard
   leaderboard: Array<{
@@ -156,6 +189,22 @@ export const useStore = create<AppState>()(
       setTurnOrder: (order) => set({ turnOrder: order }),
       currentTurn: null,
       setCurrentTurn: (turn) => set({ currentTurn: turn }),
+
+      powerUpInventory: emptyPowerUpInventory(),
+      usedPowerUpThisRound: false,
+      setPowerUpInventory: (inventory, usedThisRound) =>
+        set((state) => ({
+          powerUpInventory: { ...emptyPowerUpInventory(), ...inventory },
+          usedPowerUpThisRound:
+            usedThisRound ?? state.usedPowerUpThisRound,
+        })),
+      setUsedPowerUpThisRound: (used) =>
+        set({ usedPowerUpThisRound: used }),
+      resetPowerUps: () =>
+        set({
+          powerUpInventory: emptyPowerUpInventory(),
+          usedPowerUpThisRound: false,
+        }),
 
       // Leaderboard
       leaderboard: [],

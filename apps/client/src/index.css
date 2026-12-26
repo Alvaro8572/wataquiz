@@ -1620,6 +1620,62 @@ button.category-chip:focus-visible {
   cursor: default;
   opacity: 0.85;
 }
+
+/* Batallón: fila de power-ups debajo de las opciones */
+.powerup-row {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.powerup-circle {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2px solid rgba(251, 191, 36, 0.65);
+  background: rgba(251, 191, 36, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    transform 0.16s var(--ease),
+    background 0.2s var(--ease),
+    opacity 0.2s var(--ease);
+}
+.powerup-circle:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.06);
+  background: rgba(251, 191, 36, 0.25);
+}
+.powerup-circle.disabled,
+.powerup-circle:disabled {
+  cursor: default;
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+.powerup-icon {
+  font-size: 24px;
+  line-height: 1;
+}
+.powerup-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #e11d48;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(15, 23, 42, 0.9);
+}
 .option-key {
   width: 26px;
   height: 26px;

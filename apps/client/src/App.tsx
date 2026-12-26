@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Menu } from "./pages/Menu";
 import { Lobby } from "./pages/Lobby";
 import { Preguntas } from "./pages/Preguntas";
+import { Batallon } from "./pages/Batallon";
 import { PapaCalienteGame } from "./pages/PapaCaliente";
 import { ComboStreakGame } from "./pages/ComboStreak";
 import { RespuestasLocasGame } from "./pages/RespuestasLocas";
@@ -102,13 +103,28 @@ export default function App() {
       st.setCurrentTurn(null);
       st.setPhase("lobby");
     };
+    const onPowerUpInventory = (data: any) => {
+      const st = useStore.getState();
+      if (data?.inventory && typeof data.inventory === "object") {
+        st.setPowerUpInventory(data.inventory, data.usedThisRound === true);
+      }
+    };
+    const onPowerUpsReset = () => {
+      useStore.getState().resetPowerUps();
+    };
+    socket.on("game:powerupInventory", onPowerUpInventory);
+    socket.on("game:end", onPowerUpsReset);
     socket.on("room:playerLeft", onPlayerLeft);
     socket.on("room:playerOffline", onPlayerOffline);
     socket.on("room:playerOnline", onPlayerOnline);
     socket.on("room:playerJoined", onPlayerJoined);
     socket.on("player:reconnected", onPlayerReconnected);
     socket.on("game:rematchLobby", onRematchLobby);
+    socket.on("game:rematchLobby", onPowerUpsReset);
     return () => {
+      socket.off("game:powerupInventory", onPowerUpInventory);
+      socket.off("game:end", onPowerUpsReset);
+      socket.off("game:rematchLobby", onPowerUpsReset);
       socket.off("room:playerLeft", onPlayerLeft);
       socket.off("room:playerOffline", onPlayerOffline);
       socket.off("room:playerOnline", onPlayerOnline);
@@ -146,6 +162,7 @@ export default function App() {
       case "round":
       case "reveal":
         if (currentMinigame === "preguntas") return <Preguntas />;
+        if (currentMinigame === "batallon") return <Batallon />;
         if (currentMinigame === "papa_caliente") return <PapaCalienteGame />;
         if (currentMinigame === "combostreak") return <ComboStreakGame />;
         if (currentMinigame === "respuestas_locas")

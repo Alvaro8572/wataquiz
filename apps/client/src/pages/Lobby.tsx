@@ -7,6 +7,7 @@ import { CopyIcon, CheckIcon, CloseIcon, CrownIcon } from "../components/Icons";
 
 type MinigameKey =
   | "preguntas"
+  | "batallon"
   | "impostor"
   | "respuestas_locas"
   | "combostreak"
@@ -19,6 +20,7 @@ const MINIGAMES: Array<{
   min: number;
 }> = [
   { key: "preguntas", label: "Preguntas", icon: "🤔", min: 0 },
+  { key: "batallon", label: "Batallón", icon: "⚔️", min: 0 },
   { key: "impostor", label: "Impostor", icon: "🎭", min: 0 },
   { key: "respuestas_locas", label: "Respuestas locas", icon: "😂", min: 0 },
   { key: "combostreak", label: "ComboStreak", icon: "🔥", min: 0 },
