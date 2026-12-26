@@ -18,6 +18,7 @@ export type UserId = z.infer<typeof UserIdSchema>;
 
 export const MinigameSchema = z.enum([
   "preguntas",
+  "batallon",
   "impostor",
   "respuestas_locas",
   "combostreak",
@@ -49,6 +50,31 @@ export const RoomStatusSchema = z.enum([
 export type RoomStatus = z.infer<typeof RoomStatusSchema>;
 
 /* ------------------------------------------------------------------ */
+/*  Power-ups (modo Batallón)                                         */
+/* ------------------------------------------------------------------ */
+
+export const PowerUpTypeSchema = z.enum([
+  "plusFive",
+  "discard",
+  "fiftyFifty",
+  "shield",
+  "sword",
+  "revealAnswer",
+]);
+export type PowerUpType = z.infer<typeof PowerUpTypeSchema>;
+
+export const PowerUpRaritySchema = z.enum([
+  "comun",
+  "raro",
+  "epico",
+  "maximo",
+]);
+export type PowerUpRarity = z.infer<typeof PowerUpRaritySchema>;
+
+/** Cantidad de cada power-up que un jugador tiene en su inventario. */
+export type PowerUpInventory = Record<PowerUpType, number>;
+
+/* ------------------------------------------------------------------ */
 /*  Sala                                                              */
 /* ------------------------------------------------------------------ */
 
@@ -59,6 +85,8 @@ export const RoomConfigSchema = z.object({
     respuestas_locas: z.number().min(0).max(25),
     combostreak: z.number().min(0).max(25),
     papa_caliente: z.number().min(0).max(25),
+    // Optional on input (legacy persisted rooms omit it); defaults to 5.
+    batallon: z.number().min(0).max(25).default(5),
   }),
   orden: z.array(MinigameSchema).nonempty(),
   // Selected question-bank tematicas. Optional for legacy persisted rooms:
@@ -151,6 +179,7 @@ export interface ClientToServerEvents {
   "room:updateConfig": (data: any, callback: (res: any) => void) => void;
   "room:start": (data: any, callback: (res: any) => void) => void;
   "game:answer": (data: any, callback: (res: any) => void) => void;
+  "game:usePowerUp": (data: any, callback: (res: any) => void) => void;
   "game:vote": (data: any, callback: (res: any) => void) => void;
   "game:chat": (data: any, callback: (res: any) => void) => void;
   "player:reconnect": (data: any, callback: (res: any) => void) => void;
@@ -181,6 +210,12 @@ export interface ServerToClientEvents {
   "game:chatMessage": (data: any) => void;
   "game:voteStart": (data: any) => void;
   "game:voteUpdate": (data: any) => void;
+  "game:powerupAwarded": (data: any) => void;
+  "game:powerupUsed": (data: any) => void;
+  "game:powerupSword": (data: any) => void;
+  "game:powerupOptions": (data: any) => void;
+  "game:powerupInventory": (data: any) => void;
+  "game:powerupShieldRetry": (data: any) => void;
   "game:leaderboard": (data: any) => void;
   "game:minigameEnd": (data: any) => void;
   "game:tiebreak": (data: any) => void;

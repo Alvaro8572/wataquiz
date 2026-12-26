@@ -322,6 +322,13 @@ export interface PreguntasPayload {
   usedQuestionIds: Set<string>;
   bank: EligibleQuestionBank;
   completed: boolean;
+  // Batallón (solo cuando current_minigame === "batallon"): estado de
+  // power-ups de la pregunta en curso. Se resetea en cada emitQuestion.
+  powerUpUsedBy?: string | null;
+  plusFiveActive?: boolean;
+  shieldActive?: boolean;
+  shieldUsed?: boolean;
+  filteredOptions?: string[] | null;
 }
 
 /* ------------------------------------------------------------------ */

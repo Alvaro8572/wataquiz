@@ -9,6 +9,7 @@ import {
   RoomId,
   SessionId,
   Minigame,
+  PowerUpInventory,
 } from "@wataquiz/shared";
 import { supabase } from "./supabase";
 import {
@@ -204,7 +205,7 @@ function deserializePayload(
   const withResume = (value: Record<string, unknown>) =>
     resume !== undefined ? { ...value, resume } : value;
 
-  if (minigame === "preguntas") {
+  if (minigame === "preguntas" || minigame === "batallon") {
     if (typeof payload.phase !== "string") return raw;
 
     const bank = filterEligibleBankByTematicas(
@@ -455,6 +456,9 @@ export interface RoomMemory {
   gameState: GameState | null;
   scores: Map<string, Score>; // key: sessionId:minigame
   needsResume?: boolean;
+  // Batallón: inventario de power-ups por session_id. Vive durante toda la
+  // partida (entre minijuegos) y se limpia al iniciar una nueva (startGame).
+  batallonInventory?: Map<string, PowerUpInventory>;
 }
 
 export const rooms = new Map<RoomId, RoomMemory>();
@@ -518,6 +522,7 @@ function parseRoomConfig(raw: unknown): RoomConfig {
       respuestas_locas: 0,
       combostreak: 0,
       papa_caliente: 1,
+      batallon: 0,
     },
     orden: ["preguntas", "papa_caliente"],
   };
@@ -664,6 +669,7 @@ async function hydrateFromRoomRow(row: any): Promise<RoomMemory | null> {
   } else if (room.status === "playing") {
     const resumableMinigames = new Set<string>([
       "preguntas",
+      "batallon",
       "impostor",
       "respuestas_locas",
       "combostreak",
@@ -684,12 +690,23 @@ async function hydrateFromRoomRow(row: any): Promise<RoomMemory | null> {
     }
   }
 
+  // Batallón: restaurar inventario espejado en payload_json, si existe.
+  let batallonInventory: RoomMemory["batallonInventory"];
+  const rawInventory = (gameState?.payload_json as any)?.powerUpInventory;
+  if (rawInventory && typeof rawInventory === "object") {
+    batallonInventory = new Map();
+    for (const [sid, inv] of Object.entries(rawInventory)) {
+      if (players.has(sid)) batallonInventory.set(sid, inv as any);
+    }
+  }
+
   const memory: RoomMemory = {
     room,
     players,
     gameState,
     scores,
     needsResume,
+    batallonInventory,
   };
   rooms.set(roomId, memory);
 
@@ -765,6 +782,7 @@ export function hydrateRoomByCode(code: string): Promise<RoomMemory | null> {
 // permite en el orden de una partida.
 const PLAYABLE_MINIGAMES: ReadonlySet<Minigame> = new Set<Minigame>([
   "preguntas",
+  "batallon",
   "papa_caliente",
   "combostreak",
   "respuestas_locas",
@@ -1175,7 +1193,8 @@ export function leaveRoom(sessionId: SessionId): LeaveRoomResult | null {
     // holder (no a un espectador), así el handler sólo re-emite cuando toca.
     const preguntasActiveLeft =
       memory.gameState != null &&
-      memory.gameState.current_minigame === "preguntas" &&
+      (memory.gameState.current_minigame === "preguntas" ||
+        memory.gameState.current_minigame === "batallon") &&
       getPreguntasActivePlayerId(memory.gameState) === sessionId;
     const papaHolderLeft =
       memory.gameState != null &&
@@ -1183,6 +1202,8 @@ export function leaveRoom(sessionId: SessionId): LeaveRoomResult | null {
       getPapaHolderPlayerId(memory.gameState) === sessionId;
 
     memory.players.delete(sessionId);
+    // Limpiar inventario de Batallón del jugador que se fue.
+    memory.batallonInventory?.delete(sessionId);
     // Limpiar puntajes del jugador que se fue
     for (const key of Array.from(memory.scores.keys())) {
       if (key.startsWith(`${sessionId}:`)) memory.scores.delete(key);
@@ -1485,6 +1506,8 @@ export async function startGame(roomId: RoomId): Promise<GameState | null> {
   memory.gameState = gameState;
   memory.room.status = "playing";
   memory.needsResume = false;
+  // Partida nueva (o revancha): el inventario de Batallón no persiste.
+  memory.batallonInventory = undefined;
 
   await enqueueRoomAndGameState(memory.room, memory.gameState);
 
