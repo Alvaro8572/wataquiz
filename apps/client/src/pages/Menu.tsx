@@ -8,7 +8,11 @@ import {
   ArrowLeftIcon,
   CheckIcon,
 } from "../components/Icons";
-import { promptPwaInstall, usePwaInstall } from "../lib/pwa";
+import {
+  markPwaInstalled,
+  promptPwaInstall,
+  usePwaInstall,
+} from "../lib/pwa";
 
 type View = "home" | "howto" | "play";
 
@@ -337,7 +341,7 @@ export function Menu() {
               >
                 CÓMO JUGAR
               </button>
-              {!pwa.isStandalone && !pwa.isInstalled && (
+              {pwa.isMobile && !pwa.isStandalone && !pwa.isInstalled && (
                 <button
                   className="btn btn-ghost btn-block anim-in delay-2"
                   style={{ marginTop: 12 }}
@@ -765,6 +769,17 @@ export function Menu() {
                 </p>
               </>
             )}
+
+            <button
+              className="btn btn-ghost btn-block"
+              style={{ marginTop: 16 }}
+              onClick={() => {
+                markPwaInstalled();
+                setInstallHelpOpen(false);
+              }}
+            >
+              Ya la instalé, no mostrar más
+            </button>
           </div>
         </div>
       )}

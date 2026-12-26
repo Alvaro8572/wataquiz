@@ -19,7 +19,7 @@ Al desplegar el Blueprint, Render pide `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_K
 - `assets/manifest.json` define nombre, colores, modo `standalone`, `start_url` y los iconos en `assets/icons/` (192, 512, maskable y apple-touch).
 - `assets/sw.js` cachea el app shell (`index.html`, manifest e iconos) y los bundles con hash de Vite (`/assets/*`) con estrategia cache-first; las navegaciones usan network-first con fallback offline. No intercepta `/socket.io`, requests con `Range` (audio) ni orígenes externos.
 - El service worker se registra solo en builds de producción (`pnpm build`), versionado por `__APP_BUILD_ID__` para invalidar cachés viejas en cada deploy. Requiere HTTPS o localhost (Render ya provee HTTPS).
-- El menú muestra un botón "Instalar WATAQUIZ en tu teléfono": usa `beforeinstallprompt` en navegadores compatibles y, si no está disponible (o en iOS), abre instrucciones para agregar la app a la pantalla de inicio.
+- El menú muestra un botón "Instalar WATAQUIZ en tu teléfono" solo en dispositivos móviles y solo si la app no está instalada: usa `beforeinstallprompt` en navegadores compatibles, `getInstalledRelatedApps()` (con `related_applications` en el manifest) y una marca persistente para no volver a mostrarlo; si el diálogo nativo no está disponible (o en iOS), abre instrucciones para agregar la app a la pantalla de inicio.
 
 ## Alcance actual (F0 + F1 + ComboStreak + Respuestas locas + Impostor)
 - Infra: Render + Supabase + CI básico + ping anti-sueño.
