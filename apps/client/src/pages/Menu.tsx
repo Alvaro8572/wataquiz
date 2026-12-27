@@ -102,6 +102,7 @@ export function Menu() {
   const [nickname, setNickname] = useState(session?.nickname ?? "");
   const [avatar, setAvatar] = useState(session?.avatar_id ?? DEFAULT_AVATAR);
   const [code, setCode] = useState("");
+  const [modo, setModo] = useState<"clasico" | "batallon">("clasico");
   const [busy, setBusy] = useState<"create" | "join" | null>(null);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -164,7 +165,7 @@ export function Menu() {
         nickname,
         avatar_id: avatar,
         is_private: false,
-        config: DEFAULT_CONFIG,
+        config: { ...DEFAULT_CONFIG, modo },
       },
       (res: any) => {
         setBusy(null);
@@ -559,6 +560,38 @@ export function Menu() {
                   })}
                 </div>
               </div>
+            </div>
+
+            <div className="card" style={{ marginTop: 14 }}>
+              <h2 className="panel-title">Modo de juego</h2>
+              <div
+                className="category-chips"
+                role="group"
+                aria-label="Modo de juego"
+                style={{ marginBottom: 8 }}
+              >
+                <button
+                  type="button"
+                  className={`category-chip${modo === "clasico" ? " selected" : ""}`}
+                  aria-pressed={modo === "clasico"}
+                  onClick={() => setModo("clasico")}
+                >
+                  Clásico
+                </button>
+                <button
+                  type="button"
+                  className={`category-chip${modo === "batallon" ? " selected" : ""}`}
+                  aria-pressed={modo === "batallon"}
+                  onClick={() => setModo("batallon")}
+                >
+                  Batallón ⚔️
+                </button>
+              </div>
+              <p className="config-note" style={{ margin: 0 }}>
+                {modo === "batallon"
+                  ? "Batallón: ganás power-ups al cerrar cada minijuego y los usás en Preguntas, Papa caliente y ComboStreak. Después podés cambiarlo en el lobby."
+                  : "Clásico: la partida de siempre, sin power-ups."}
+              </p>
             </div>
 
             <div className="play-option-grid">
