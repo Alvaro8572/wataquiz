@@ -56,7 +56,6 @@ export function Batallon() {
     players,
     currentRound,
     currentTurn,
-    currentMinigame,
     turnOrder,
     setError,
     setPhase,
@@ -305,11 +304,7 @@ export function Batallon() {
       <div className="game-meta">
         <span className="game-meta-label">Minijuego</span>
         <span className="game-meta-title">
-          {currentMinigame === "papa_caliente"
-            ? "Papa caliente"
-            : currentMinigame === "batallon"
-              ? "Batallón"
-              : "Preguntas"}
+          Batallón
         </span>
       </div>
 

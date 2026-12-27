@@ -7,7 +7,6 @@ import { CopyIcon, CheckIcon, CloseIcon, CrownIcon } from "../components/Icons";
 
 type MinigameKey =
   | "preguntas"
-  | "batallon"
   | "impostor"
   | "respuestas_locas"
   | "combostreak"
@@ -20,7 +19,6 @@ const MINIGAMES: Array<{
   min: number;
 }> = [
   { key: "preguntas", label: "Preguntas", icon: "🤔", min: 0 },
-  { key: "batallon", label: "Batallón", icon: "⚔️", min: 0 },
   { key: "impostor", label: "Impostor", icon: "🎭", min: 0 },
   { key: "respuestas_locas", label: "Respuestas locas", icon: "😂", min: 0 },
   { key: "combostreak", label: "ComboStreak", icon: "🔥", min: 0 },
@@ -229,6 +227,13 @@ export function Lobby() {
     return enabled;
   };
 
+  const modo: string = config.modo === "batallon" ? "batallon" : "clasico";
+
+  const setModo = (next: "clasico" | "batallon") => {
+    if (!isHost || next === modo) return;
+    emitConfig({ ...config, modo: next });
+  };
+
   const updateRep = (key: MinigameKey, delta: number) => {
     if (!isHost) return;
     const meta = MINIGAMES.find((m) => m.key === key)!;
@@ -387,6 +392,43 @@ export function Lobby() {
 
         <section className="card anim-in delay-1">
           <h2 className="panel-title">Configuración de la partida</h2>
+
+          <div className="config-row">
+            <span className="config-name">
+              <span style={{ marginRight: 8 }}>⚔️</span>
+              Modo de juego
+            </span>
+            {isHost ? (
+              <div className="category-chips" role="group" aria-label="Modo de juego">
+                <button
+                  type="button"
+                  className={`category-chip${modo === "clasico" ? " selected" : ""}`}
+                  aria-pressed={modo === "clasico"}
+                  onClick={() => setModo("clasico")}
+                >
+                  Clásico
+                </button>
+                <button
+                  type="button"
+                  className={`category-chip${modo === "batallon" ? " selected" : ""}`}
+                  aria-pressed={modo === "batallon"}
+                  onClick={() => setModo("batallon")}
+                >
+                  Batallón ⚔️
+                </button>
+              </div>
+            ) : (
+              <span className="config-value">
+                {modo === "batallon" ? "Batallón ⚔️" : "Clásico"}
+              </span>
+            )}
+          </div>
+
+          <p className="config-note" style={{ marginTop: -6 }}>
+            {modo === "batallon"
+              ? "Modo Batallón: ganás power-ups al cerrar cada minijuego y los usás en Preguntas, Papa caliente y ComboStreak (uno por pregunta)."
+              : "Modo clásico: la partida de siempre, sin power-ups."}
+          </p>
 
           {MINIGAMES.map((m) => {
             const value = Number(repeticiones[m.key] ?? m.min);

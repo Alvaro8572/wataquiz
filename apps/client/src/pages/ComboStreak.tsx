@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useStore } from "../store";
 import { getSocket } from "../lib/socket";
 import { avatarUrl } from "../lib/avatars";
+import { PowerUpBar } from "../components/PowerUpBar";
 import { playSfx, useTiempoTick } from "../lib/sfx";
 
 const OPTION_KEYS = ["A", "B", "C", "D"];
@@ -62,6 +63,7 @@ function formatMultiplier(multiplier: number): string {
 
 export function ComboStreakGame() {
   const session = useStore((s) => s.session);
+  const isBatallonMode = useStore((s) => s.room?.config?.modo) === "batallon";
   const players = useStore((s) => s.players);
   const setError = useStore((s) => s.setError);
 
@@ -79,6 +81,28 @@ export function ComboStreakGame() {
   const [totalTimer, setTotalTimer] = useState(15);
   const [mediaError, setMediaError] = useState(false);
   const mediaRef = useRef<HTMLMediaElement | null>(null);
+
+  // Modo Batallón: opciones filtradas por power-up y reintento del escudo.
+  useEffect(() => {
+    if (!socket) return;
+    const onPowerUpOptions = (data: any) => {
+      if (Array.isArray(data?.opciones)) {
+        setQuestion((prev) =>
+          prev ? { ...prev, opciones: data.opciones } : prev
+        );
+      }
+    };
+    const onShieldRetry = () => {
+      setAnswerLocked(false);
+      setSelectedAnswer(null);
+    };
+    socket.on("game:powerupOptions", onPowerUpOptions);
+    socket.on("game:powerupShieldRetry", onShieldRetry);
+    return () => {
+      socket.off("game:powerupOptions", onPowerUpOptions);
+      socket.off("game:powerupShieldRetry", onShieldRetry);
+    };
+  }, [socket]);
 
   useEffect(() => {
     if (!socket) return;
@@ -214,6 +238,9 @@ export function ComboStreakGame() {
     socket.emit("game:answer", { answer } as any, (response: any) => {
       if (response?.error) {
         setError(response.error);
+        setAnswerLocked(false);
+        setSelectedAnswer(null);
+      } else if (response?.shieldRetry) {
         setAnswerLocked(false);
         setSelectedAnswer(null);
       }
@@ -456,6 +483,17 @@ export function ComboStreakGame() {
                 );
               })}
             </div>
+
+            {isBatallonMode && (
+              <PowerUpBar
+                enabled={isMyTurn && !reveal && !answerLocked}
+                onOptionsFiltered={(opciones) =>
+                  setQuestion((prev) =>
+                    prev ? { ...prev, opciones } : prev
+                  )
+                }
+              />
+            )}
 
             {!isMyTurn && !reveal && (
               <div className="waiting-turn combo-waiting-turn">

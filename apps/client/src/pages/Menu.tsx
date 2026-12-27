@@ -23,8 +23,8 @@ const DEFAULT_CONFIG = {
     respuestas_locas: 0,
     combostreak: 0,
     papa_caliente: 1,
-    batallon: 0,
   },
+  modo: "clasico",
   orden: ["preguntas", "papa_caliente"],
 };
 

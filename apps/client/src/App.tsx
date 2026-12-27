@@ -37,6 +37,7 @@ export default function App() {
   const versionMismatch = useStore((state) => state.versionMismatch);
   const connectionStatus = useStore((state) => state.connectionStatus);
   const session = useStore((state) => state.session);
+  const modo = useStore((state) => state.room?.config?.modo);
 
   // Precarga los efectos de sonido y los desbloquea tras el primer gesto.
   useEffect(() => {
@@ -161,8 +162,8 @@ export default function App() {
       case "minigame":
       case "round":
       case "reveal":
-        if (currentMinigame === "preguntas") return <Preguntas />;
-        if (currentMinigame === "batallon") return <Batallon />;
+        if (currentMinigame === "preguntas")
+          return modo === "batallon" ? <Batallon /> : <Preguntas />;
         if (currentMinigame === "papa_caliente") return <PapaCalienteGame />;
         if (currentMinigame === "combostreak") return <ComboStreakGame />;
         if (currentMinigame === "respuestas_locas")
