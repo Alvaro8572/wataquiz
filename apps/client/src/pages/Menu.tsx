@@ -658,19 +658,25 @@ export function Menu() {
             <div style={{ display: "grid", gap: 10 }}>
               <button
                 type="button"
-                className="btn btn-ghost btn-block"
+                className="btn btn-ghost btn-block mode-choice"
                 disabled={busy !== null}
                 onClick={() => handleCreate("clasico")}
               >
-                🎮 Clásico — la partida de siempre, sin power-ups
+                <span className="mode-choice-title">🎮 Clásico</span>
+                <span className="mode-choice-desc">
+                  La partida de siempre, sin power-ups.
+                </span>
               </button>
               <button
                 type="button"
-                className="btn btn-primary btn-block"
+                className="btn btn-primary btn-block mode-choice"
                 disabled={busy !== null}
                 onClick={() => handleCreate("batallon")}
               >
-                ⚔️ Batallón — con power-ups en Preguntas, Papa y Combo
+                <span className="mode-choice-title">⚔️ Batallón</span>
+                <span className="mode-choice-desc">
+                  Con power-ups en Preguntas, Papa y Combo.
+                </span>
               </button>
             </div>
           </div>
