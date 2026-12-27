@@ -103,6 +103,7 @@ export function Menu() {
   const [avatar, setAvatar] = useState(session?.avatar_id ?? DEFAULT_AVATAR);
   const [code, setCode] = useState("");
   const [modo, setModo] = useState<"clasico" | "batallon">("clasico");
+  const [createModeOpen, setCreateModeOpen] = useState(false);
   const [busy, setBusy] = useState<"create" | "join" | null>(null);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -150,7 +151,7 @@ export function Menu() {
     return null;
   };
 
-  const handleCreate = () => {
+  const handleCreate = (modeOverride?: "clasico" | "batallon") => {
     const nickError = validateNickname(nickname);
     if (nickError) {
       setError(nickError);
@@ -158,6 +159,8 @@ export function Menu() {
     }
     if (!socket.connected) socket.connect();
     setBusy("create");
+    const chosenMode = modeOverride ?? modo;
+    setModo(chosenMode);
 
     emitWithAck(
       "room:create",
@@ -165,10 +168,11 @@ export function Menu() {
         nickname,
         avatar_id: avatar,
         is_private: false,
-        config: { ...DEFAULT_CONFIG, modo },
+        config: { ...DEFAULT_CONFIG, modo: chosenMode },
       },
       (res: any) => {
         setBusy(null);
+        setCreateModeOpen(false);
         if (!res || res.error) {
           setError(res?.error ?? "No se pudo crear la sala");
           return;
@@ -562,42 +566,18 @@ export function Menu() {
               </div>
             </div>
 
-            <div className="card" style={{ marginTop: 14 }}>
-              <h2 className="panel-title">Modo de juego</h2>
-              <div
-                className="category-chips"
-                role="group"
-                aria-label="Modo de juego"
-                style={{ marginBottom: 8 }}
-              >
-                <button
-                  type="button"
-                  className={`category-chip${modo === "clasico" ? " selected" : ""}`}
-                  aria-pressed={modo === "clasico"}
-                  onClick={() => setModo("clasico")}
-                >
-                  Clásico
-                </button>
-                <button
-                  type="button"
-                  className={`category-chip${modo === "batallon" ? " selected" : ""}`}
-                  aria-pressed={modo === "batallon"}
-                  onClick={() => setModo("batallon")}
-                >
-                  Batallón ⚔️
-                </button>
-              </div>
-              <p className="config-note" style={{ margin: 0 }}>
-                {modo === "batallon"
-                  ? "Batallón: ganás power-ups al cerrar cada minijuego y los usás en Preguntas, Papa caliente y ComboStreak. Después podés cambiarlo en el lobby."
-                  : "Clásico: la partida de siempre, sin power-ups."}
-              </p>
-            </div>
-
             <div className="play-option-grid">
               <button
                 className="play-option card-hover"
-                onClick={handleCreate}
+                onClick={() => {
+                  const nickError = validateNickname(nickname);
+                  if (nickError) {
+                    setError(nickError);
+                    return;
+                  }
+                  if (!socket.connected) socket.connect();
+                  setCreateModeOpen(true);
+                }}
                 disabled={busy !== null}
               >
                 <span className="play-option-icon">🎮</span>
@@ -647,6 +627,55 @@ export function Menu() {
           </>
         )}
       </main>
+
+      {/* ---------- Modal: modo al crear la partida ---------- */}
+      {createModeOpen && (
+        <div
+          className="modal-overlay"
+          onClick={() => setCreateModeOpen(false)}
+          role="presentation"
+        >
+          <div
+            className="modal"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Crear partida"
+          >
+            <div className="modal-head">
+              <h2 className="modal-title">Crear partida</h2>
+              <button
+                className="icon-btn"
+                onClick={() => setCreateModeOpen(false)}
+                aria-label="Cerrar"
+              >
+                <CloseIcon size={18} />
+              </button>
+            </div>
+            <p className="config-note" style={{ marginTop: 0 }}>
+              ¿En qué modo jugamos? Podés cambiarlo después en el lobby.
+            </p>
+            <div style={{ display: "grid", gap: 10 }}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-block"
+                disabled={busy !== null}
+                onClick={() => handleCreate("clasico")}
+              >
+                🎮 Clásico — la partida de siempre, sin power-ups
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-block"
+                disabled={busy !== null}
+                onClick={() => handleCreate("batallon")}
+              >
+                ⚔️ Batallón — con power-ups en Preguntas, Papa y Combo
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ---------- Modal de configuraciones ---------- */}
       {settingsOpen && (
