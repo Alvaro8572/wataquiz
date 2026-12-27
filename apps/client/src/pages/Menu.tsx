@@ -66,6 +66,45 @@ const MINIGAMES = [
   },
 ];
 
+const POWERUPS = [
+  {
+    icon: "⭐",
+    name: "+5 pts",
+    tag: "Común",
+    text: "Si respondés bien esa pregunta, sumás 5 puntos extra.",
+  },
+  {
+    icon: "🗑️",
+    name: "Descartar una respuesta",
+    tag: "Común",
+    text: "Elimina una opción incorrecta: quedan 3.",
+  },
+  {
+    icon: "⚖️",
+    name: "50/50",
+    tag: "Raro",
+    text: "Elimina dos opciones incorrectas: quedan 2 (la correcta y una incorrecta).",
+  },
+  {
+    icon: "🛡️",
+    name: "Escudo",
+    tag: "Raro",
+    text: "Si fallás, respondés de nuevo una vez en la misma pregunta. En Papa caliente no explota y en ComboStreak no corta la racha.",
+  },
+  {
+    icon: "⚔️",
+    name: "Espada",
+    tag: "Épico",
+    text: "Quita entre 5 y 10 puntos a un rival al azar (nunca a vos).",
+  },
+  {
+    icon: "💡",
+    name: "Decir la respuesta",
+    tag: "Máximo",
+    text: "Revela la respuesta correcta y sumás los puntos normales, como si hubieras acertado.",
+  },
+];
+
 type Volumes = { master: number; music: number; sfx: number };
 
 function loadVolumes(): Volumes {
@@ -399,7 +438,8 @@ export function Menu() {
                 <h3>Creá o uníte a una sala</h3>
                 <p>
                   Código de 6 caracteres. De 3 a 10 jugadores por partida. El
-                  anfitrión elige cuántas rondas se juegan de cada minijuego.
+                  anfitrión elige el modo (Clásico o Batallón) y cuántas
+                  rondas se juegan de cada minijuego.
                 </p>
               </div>
               <div className="step-card">
@@ -449,6 +489,53 @@ export function Menu() {
                   <div className="how-piece-score">
                     Puntos: <strong>{g.score}</strong>
                   </div>
+                </article>
+              ))}
+            </div>
+
+            <div className="how-section-label">
+              <h2>Modo Batallón ⚔️</h2>
+              <span>Power-ups</span>
+            </div>
+
+            <div className="how-piece" style={{ cursor: "default", marginBottom: 14 }}>
+              <div className="how-piece-head">
+                <div className="how-piece-icon">⚔️</div>
+                <div>
+                  <h3>El modo Batallón</h3>
+                  <div className="how-piece-tag">Se elige al crear la partida</div>
+                </div>
+              </div>
+              <p>
+                Es la misma partida clásica, con una capa extra: al terminar
+                cada minijuego, el <strong>1° puesto recibe siempre un
+                power-up</strong> (común 50 %, raro 30 %, épico 15 %, máximo
+                5 %) y el <strong>2° puesto</strong> recibe uno con suerte
+                (común 35 %, raro 25 %, épico 8 %, máximo 2 % o nada 30 %).
+                El 3° y siguientes no reciben nada.
+              </p>
+              <p>
+                Los power-ups se <strong>acumulan en tu inventario</strong>{" "}
+                durante toda la partida (no pasan a la siguiente) y se usan
+                desde los círculos que aparecen <strong>abajo de las
+                opciones</strong>, en Preguntas, Papa caliente y ComboStreak.
+                Podés usar <strong>uno solo por pregunta</strong>: al usarlo,
+                el resto se pone gris hasta la siguiente. Impostor y
+                Respuestas locas se juegan normal, sin power-ups.
+              </p>
+            </div>
+
+            <div className="pieces-grid">
+              {POWERUPS.map((p) => (
+                <article className="how-piece" key={p.name}>
+                  <div className="how-piece-head">
+                    <div className="how-piece-icon">{p.icon}</div>
+                    <div>
+                      <h3>{p.name}</h3>
+                      <div className="how-piece-tag">{p.tag}</div>
+                    </div>
+                  </div>
+                  <p>{p.text}</p>
                 </article>
               ))}
             </div>
