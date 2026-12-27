@@ -449,7 +449,6 @@ const IMPOSTOR_FIRST_DELAY_MS = 600;
 // Minijuegos con flujo completo en el servidor; el resto se saltea hasta implementarse.
 const IMPLEMENTED_MINIGAMES = new Set<string>([
   "preguntas",
-  "batallon",
   "papa_caliente",
   "combostreak",
   "respuestas_locas",
@@ -674,11 +673,7 @@ interface PreguntasContext {
 function getPreguntasContext(roomId: string): PreguntasContext | null {
   const memory = getRoom(roomId);
   if (!memory || !memory.gameState) return null;
-  if (
-    memory.gameState.current_minigame !== "preguntas" &&
-    memory.gameState.current_minigame !== "batallon"
-  )
-    return null;
+  if (memory.gameState.current_minigame !== "preguntas") return null;
 
   const payload = memory.gameState.payload_json as unknown as
     | PreguntasPayload
@@ -700,16 +695,60 @@ function getActivePlayerId(ctx: PreguntasContext): string | undefined {
 /*  Batallón: inventario y entrega de power-ups                        */
 /* ------------------------------------------------------------------ */
 
+/** Batallón es un MODO de sala (config.modo), no un minijuego. */
+function isBatallonRoom(memory: RoomMemory): boolean {
+  return (memory.room.config as any)?.modo === "batallon";
+}
+
+function isBatallonRoomId(roomId: string): boolean {
+  const memory = getRoom(roomId);
+  return Boolean(memory && isBatallonRoom(memory));
+}
+
 function isBatallonContext(ctx: PreguntasContext): boolean {
-  return ctx.gameState.current_minigame === "batallon";
+  return (
+    ctx.gameState.current_minigame === "preguntas" && isBatallonRoom(ctx.memory)
+  );
 }
 
 function getPreguntasRepeticiones(memory: RoomMemory): number {
   const reps = memory.room.config.repeticiones as any;
-  if (memory.gameState?.current_minigame === "batallon") {
-    return Math.max(1, Math.floor(reps?.batallon ?? reps?.preguntas ?? 1));
-  }
   return Math.max(1, Math.floor(reps?.preguntas ?? 1));
+}
+
+/** Resetea el estado de power-up de la pregunta en curso (payload ajeno). */
+function resetBatallonRoundState(payload: any): void {
+  payload.powerUpUsedBy = null;
+  payload.plusFiveActive = false;
+  payload.shieldActive = false;
+  payload.shieldUsed = false;
+  payload.filteredOptions = null;
+}
+
+/**
+ * Escudo (modo Batallón): si la respuesta es incorrecta y el escudo está
+ * activo sin usar, lo consume y permite responder de nuevo la misma
+ * pregunta (el timer sigue corriendo). Devuelve true si aplicó.
+ */
+function consumeShieldRetry(
+  roomId: string,
+  payload: any,
+  playerId: string,
+  answer: string
+): boolean {
+  if (!isBatallonRoomId(roomId)) return false;
+  if (!payload?.shieldActive || payload?.shieldUsed) return false;
+  if (!answer || !payload.currentQuestion) return false;
+  if (answer === payload.currentQuestion.correcta) return false;
+  payload.shieldUsed = true;
+  void persistGameState(roomId);
+  io.to(roomId).emit("game:powerupUsed", {
+    session_id: playerId,
+    powerUpType: "shield",
+    effect: { retry: true },
+  });
+  emitToSession(roomId, playerId, "game:powerupShieldRetry", {});
+  return true;
 }
 
 function ensureBatallonInventory(
@@ -779,7 +818,7 @@ function syncPowerUpInventoryToSession(
 function awardPowerUpsAfterMinigame(roomId: string): void {
   const memory = getRoom(roomId);
   if (!memory) return;
-  if (!memory.room.config.orden.includes("batallon")) return;
+  if (!isBatallonRoom(memory)) return;
 
   const totals = new Map<string, number>();
   for (const sid of memory.players.keys()) totals.set(sid, 0);
@@ -833,7 +872,6 @@ async function advanceAfterLeaderboard(roomId: string): Promise<void> {
 
   if (
     next === "preguntas" ||
-    next === "batallon" ||
     next === "papa_caliente" ||
     next === "combostreak" ||
     next === "respuestas_locas" ||
@@ -1569,11 +1607,7 @@ function handlePreguntasPlayerLeft(roomId: string): void {
 async function startPreguntasGame(roomId: string): Promise<void> {
   const memory = getRoom(roomId);
   if (!memory || !memory.gameState) return;
-  if (
-    memory.gameState.current_minigame !== "preguntas" &&
-    memory.gameState.current_minigame !== "batallon"
-  )
-    return;
+  if (memory.gameState.current_minigame !== "preguntas") return;
 
   const bank = filterEligibleBankByTematicas(
     loadEligibleBank(),
@@ -1588,7 +1622,7 @@ async function startPreguntasGame(roomId: string): Promise<void> {
 
   // Batallón: restaurar inventario espejado tras un restart y asegurar el
   // de cada jugador en turno.
-  if (memory.gameState.current_minigame === "batallon") {
+  if (isBatallonRoom(memory)) {
     if (!memory.batallonInventory) {
       const raw = (payload as any).powerUpInventory;
       memory.batallonInventory = new Map(
@@ -1894,6 +1928,7 @@ function askPapaQuestion(roomId: string): void {
   payload.phase = "question";
   payload.currentQuestion = question;
   payload.questionStartedAt = now;
+  if (isBatallonRoom(memory)) resetBatallonRoundState(payload);
   gameState.timer_ends_at = payload.timerEndsAt;
   void persistGameState(roomId);
 
@@ -1902,6 +1937,9 @@ function askPapaQuestion(roomId: string): void {
     "game:question",
     buildPapaQuestionEvent(question, holderId, payload.round, remainingMs)
   );
+  if (isBatallonRoom(memory)) {
+    syncPowerUpInventoryToSession(roomId, holderId, false);
+  }
 
   const questionId = question.id;
   const deadlineIso = payload.timerEndsAt;
@@ -1996,6 +2034,11 @@ async function resolvePapaAnswer(
   let roundOver = false;
 
   if (correct) {
+    // Modo Batallón: plusFive suma +5 extra al acertar esta pregunta
+    // (la base de Papa es 0 por pregunta; solo gana puntos el ganador).
+    if ((payload as any).plusFiveActive && isBatallonRoomId(roomId)) {
+      awardPapaPoints(roomId, payload, holderId, 5, awarded);
+    }
     nextHolder = passPotato(payload);
     roundOver = Boolean(payload.roundOver);
     winner = payload.winner ?? null;
@@ -2036,7 +2079,9 @@ async function resolvePapaAnswer(
     explicacion: "",
     answer,
     correct,
-    points: 0,
+    points: awardedList
+      .filter((a) => a.session_id === holderId)
+      .reduce((sum, a) => sum + a.points, 0),
     bonus: 0,
     answeredBy: holderId,
     timedOut,
@@ -2074,7 +2119,9 @@ async function resolvePapaAnswer(
 
   return {
     correct,
-    points: 0,
+    points: awardedList
+      .filter((a) => a.session_id === holderId)
+      .reduce((sum, a) => sum + a.points, 0),
     exploded,
     eliminated,
     nextHolder,
@@ -2338,6 +2385,7 @@ function askComboQuestion(roomId: string): void {
   payload.timerEndsAt = new Date(now + tier.timeMs).toISOString();
   payload.roundOver = false;
   payload.lastReason = undefined;
+  if (isBatallonRoom(memory)) resetBatallonRoundState(payload);
   gameState.timer_ends_at = payload.timerEndsAt;
   void persistGameState(roomId);
 
@@ -2345,6 +2393,9 @@ function askComboQuestion(roomId: string): void {
     "game:question",
     buildComboQuestionEvent(question, payload, tier.timeMs)
   );
+  if (isBatallonRoom(memory)) {
+    syncPowerUpInventoryToSession(roomId, activePlayerId, false);
+  }
 
   const questionId = question.id;
   const deadlineIso = payload.timerEndsAt;
@@ -2390,6 +2441,13 @@ async function resolveComboAnswer(
   const answer = timedOut ? "" : options.answer;
   const result = applyComboAnswer(payload, answer, timedOut);
   if (!result) return null;
+
+  // Modo Batallón: plusFive suma +5 extra al acertar esta pregunta.
+  if (result.correct && (payload as any).plusFiveActive && isBatallonRoomId(roomId)) {
+    result.points += 5;
+    result.roundPoints += 5;
+    payload.roundPoints = (payload.roundPoints ?? 0) + 5;
+  }
 
   payload.phase = "reveal";
   payload.timerEndsAt = undefined;
@@ -3458,7 +3516,7 @@ async function startMinigameFlow(roomId: string): Promise<void> {
   const memory = getRoom(roomId);
   if (!memory || !memory.gameState) return;
   const minigame = memory.gameState.current_minigame;
-  if (minigame === "preguntas" || minigame === "batallon") {
+  if (minigame === "preguntas") {
     await startPreguntasGame(roomId);
   } else if (minigame === "papa_caliente") {
     await startPapaCalienteGame(roomId);
@@ -3683,11 +3741,7 @@ async function resumeRoomAfterRestart(roomId: string): Promise<void> {
     delete rawPayload.resume;
   }
 
-  if (
-    (gameState.current_minigame === "preguntas" ||
-      gameState.current_minigame === "batallon") &&
-    !snapshot
-  ) {
+  if (gameState.current_minigame === "preguntas" && !snapshot) {
     const validTurnOrder = gameState.turn_order.filter((id) =>
       memory.players.has(id)
     );
@@ -4025,10 +4079,7 @@ async function resumeRoomAfterRestart(roomId: string): Promise<void> {
     return;
   }
 
-  if (
-    gameState.current_minigame === "preguntas" ||
-    gameState.current_minigame === "batallon"
-  ) {
+  if (gameState.current_minigame === "preguntas") {
     const pctx = getPreguntasContext(roomId);
     if (!pctx) {
       await fallbackRoomToLobby(roomId, memory);
@@ -4331,6 +4382,22 @@ function emitCurrentGameSync(socket: Socket, roomId: string): void {
           "game:question",
           buildComboQuestionEvent(payload.currentQuestion, payload, remainingMs)
         );
+        if (isBatallonRoom(cctx.memory)) {
+          const sid = (socket.data as any)?.sessionId as string | undefined;
+          if (sid && sid === payload.activePlayerId) {
+            syncPowerUpInventoryToSession(
+              roomId,
+              sid,
+              (payload as any).powerUpUsedBy === sid
+            );
+            const filtered = (payload as any).filteredOptions as
+              | string[]
+              | undefined;
+            if (filtered && filtered.length > 0) {
+              socket.emit("game:powerupOptions", { opciones: filtered });
+            }
+          }
+        }
       }
     } else if (payload.phase === "reveal") {
       const reveal = comboRevealByRoom.get(roomId);
@@ -4365,6 +4432,22 @@ function emitCurrentGameSync(socket: Socket, roomId: string): void {
         "game:question",
         buildPapaQuestionEvent(question, holderId, payload.round, remainingMs)
       );
+      if (isBatallonRoom(memory)) {
+        const sid = (socket.data as any)?.sessionId as string | undefined;
+        if (sid && sid === holderId) {
+          syncPowerUpInventoryToSession(
+            roomId,
+            sid,
+            (payload as any).powerUpUsedBy === sid
+          );
+          const filtered = (payload as any).filteredOptions as
+            | string[]
+            | undefined;
+          if (filtered && filtered.length > 0) {
+            socket.emit("game:powerupOptions", { opciones: filtered });
+          }
+        }
+      }
     } else if (payload.phase === "reveal") {
       const reveal = papaRevealByRoom.get(roomId);
       if (reveal && Date.now() <= reveal.endsAt + 500) {
@@ -4829,21 +4912,53 @@ io.on("connection", (socket) => {
         callback({ error: "No hay partida activa" });
         return;
       }
-      if (memory.gameState.current_minigame !== "batallon") {
-        callback({ error: "Los power-ups solo se usan en Batallón" });
+      if (!isBatallonRoom(memory)) {
+        callback({ error: "Los power-ups solo se usan en modo Batallón" });
         return;
       }
-      const ctx = getPreguntasContext(roomId);
-      if (!ctx) {
+      const minigame = memory.gameState.current_minigame;
+      if (
+        minigame !== "preguntas" &&
+        minigame !== "papa_caliente" &&
+        minigame !== "combostreak"
+      ) {
+        callback({
+          error:
+            "Estos power-ups se usan en Preguntas, Papa caliente o ComboStreak",
+        });
+        return;
+      }
+      let payload: any = null;
+      let activePlayerId: string | null | undefined;
+      if (minigame === "preguntas") {
+        const ctx = getPreguntasContext(roomId);
+        if (!ctx) {
+          callback({ error: "No hay pregunta activa" });
+          return;
+        }
+        payload = ctx.payload;
+        activePlayerId = getActivePlayerId(ctx);
+      } else if (minigame === "papa_caliente") {
+        const pctx = getPapaContext(roomId);
+        if (!pctx) {
+          callback({ error: "No hay pregunta activa" });
+          return;
+        }
+        payload = pctx.payload;
+        activePlayerId = getPapaHolderId(payload);
+      } else {
+        const cctx = getComboContext(roomId);
+        if (!cctx) {
+          callback({ error: "No hay pregunta activa" });
+          return;
+        }
+        payload = cctx.payload;
+        activePlayerId = payload.activePlayerId;
+      }
+      if (!payload || payload.phase !== "question" || !payload.currentQuestion) {
         callback({ error: "No hay pregunta activa" });
         return;
       }
-      const { payload } = ctx;
-      if (payload.phase !== "question" || !payload.currentQuestion) {
-        callback({ error: "No hay pregunta activa" });
-        return;
-      }
-      const activePlayerId = getActivePlayerId(ctx);
       if (!activePlayerId || playerId !== activePlayerId) {
         callback({ error: "No es tu turno" });
         return;
@@ -4915,7 +5030,7 @@ io.on("connection", (socket) => {
       syncPowerUpInventoryToSession(roomId, playerId, true);
 
       if (powerUpType === "sword" && swordTarget) {
-        void saveScore(roomId, swordTarget, "batallon", -swordPoints);
+        void saveScore(roomId, swordTarget, minigame, -swordPoints);
         io.to(roomId).emit("game:powerupSword", {
           target_id: swordTarget,
           pointsRemoved: swordPoints,
@@ -4923,11 +5038,26 @@ io.on("connection", (socket) => {
       }
 
       if (powerUpType === "revealAnswer") {
-        const result = await resolveTurn(roomId, {
-          playerId,
-          answer: question.correcta,
-          timedOut: false,
-        });
+        let result: any = null;
+        if (minigame === "preguntas") {
+          result = await resolveTurn(roomId, {
+            playerId,
+            answer: question.correcta,
+            timedOut: false,
+          });
+        } else if (minigame === "papa_caliente") {
+          result = await resolvePapaAnswer(roomId, {
+            playerId,
+            answer: question.correcta,
+            timedOut: false,
+          });
+        } else {
+          result = await resolveComboAnswer(roomId, {
+            playerId,
+            answer: question.correcta,
+            timedOut: false,
+          });
+        }
         callback({
           ok: true,
           correct: result?.correct ?? true,
@@ -5073,9 +5203,25 @@ io.on("connection", (socket) => {
           callback({ error: "No es tu turno" });
           return;
         }
+        const comboAnswer =
+          typeof data?.answer === "string" ? data.answer : "";
+        if (consumeShieldRetry(roomId, payload, playerId, comboAnswer)) {
+          callback({
+            ok: true,
+            correct: false,
+            points: 0,
+            multiplier: getComboTier(payload.streak ?? 0).multiplier,
+            streak: payload.streak ?? 0,
+            roundPoints: payload.roundPoints ?? 0,
+            roundOver: false,
+            reason: "correct",
+            shieldRetry: true,
+          });
+          return;
+        }
         const result = await resolveComboAnswer(roomId, {
           playerId,
-          answer: typeof data?.answer === "string" ? data.answer : "",
+          answer: comboAnswer,
           timedOut: false,
         });
         if (!result) {
@@ -5112,9 +5258,26 @@ io.on("connection", (socket) => {
           callback({ error: "No tenés la papa" });
           return;
         }
+        const papaAnswer =
+          typeof data?.answer === "string" ? data.answer : "";
+        if (consumeShieldRetry(roomId, payload, playerId, papaAnswer)) {
+          callback({
+            ok: true,
+            correct: false,
+            points: 0,
+            bonus: 0,
+            exploded: false,
+            eliminated: null,
+            nextHolder: holderId,
+            winner: null,
+            roundOver: false,
+            shieldRetry: true,
+          });
+          return;
+        }
         const result = await resolvePapaAnswer(roomId, {
           playerId,
-          answer: typeof data?.answer === "string" ? data.answer : "",
+          answer: papaAnswer,
           timedOut: false,
         });
         if (!result) {
@@ -5159,10 +5322,7 @@ io.on("connection", (socket) => {
         return;
       }
 
-      if (
-        memory.gameState.current_minigame !== "preguntas" &&
-        memory.gameState.current_minigame !== "batallon"
-      ) {
+      if (memory.gameState.current_minigame !== "preguntas") {
         callback({ error: "El minijuego activo no acepta respuestas" });
         return;
       }

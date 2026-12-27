@@ -53,6 +53,13 @@ export interface ComboStreakPayload {
   roundOver?: boolean;
   lastReason?: ComboStreakReason;
   completed?: boolean;
+  // Modo Batallón: estado de power-up de la pregunta en curso (se resetea
+  // en cada askComboQuestion cuando el modo es batallon).
+  powerUpUsedBy?: string | null;
+  plusFiveActive?: boolean;
+  shieldActive?: boolean;
+  shieldUsed?: boolean;
+  filteredOptions?: string[] | null;
 }
 
 export interface ComboAnswerResult {

@@ -18,7 +18,6 @@ export type UserId = z.infer<typeof UserIdSchema>;
 
 export const MinigameSchema = z.enum([
   "preguntas",
-  "batallon",
   "impostor",
   "respuestas_locas",
   "combostreak",
@@ -48,6 +47,9 @@ export const RoomStatusSchema = z.enum([
   "closed",
 ]);
 export type RoomStatus = z.infer<typeof RoomStatusSchema>;
+
+export const GameModeSchema = z.enum(["clasico", "batallon"]);
+export type GameMode = z.infer<typeof GameModeSchema>;
 
 /* ------------------------------------------------------------------ */
 /*  Power-ups (modo Batallón)                                         */
@@ -85,9 +87,11 @@ export const RoomConfigSchema = z.object({
     respuestas_locas: z.number().min(0).max(25),
     combostreak: z.number().min(0).max(25),
     papa_caliente: z.number().min(0).max(25),
-    // Optional on input (legacy persisted rooms omit it); defaults to 5.
-    batallon: z.number().min(0).max(25).default(5),
   }),
+  // Modo de juego de la sala (no es un minijuego): "clasico" es el juego de
+  // siempre; "batallon" agrega la capa de power-ups. Optional on input for
+  // legacy persisted rooms; defaults to "clasico".
+  modo: z.enum(["clasico", "batallon"]).default("clasico"),
   orden: z.array(MinigameSchema).nonempty(),
   // Selected question-bank tematicas. Optional for legacy persisted rooms:
   // omitted means every eligible category is allowed.

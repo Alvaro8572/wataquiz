@@ -30,6 +30,13 @@ export interface PapaCalientePayload {
   questionStartedAt?: number;
   // Preguntas ya usadas en esta partida de Papa caliente
   usedQuestionIds?: Set<string>;
+  // Modo Batallón: estado de power-up de la pregunta en curso (se resetea
+  // en cada askPapaQuestion cuando el modo es batallon).
+  powerUpUsedBy?: string | null;
+  plusFiveActive?: boolean;
+  shieldActive?: boolean;
+  shieldUsed?: boolean;
+  filteredOptions?: string[] | null;
 }
 
 /* ------------------------------------------------------------------ */

@@ -205,7 +205,7 @@ function deserializePayload(
   const withResume = (value: Record<string, unknown>) =>
     resume !== undefined ? { ...value, resume } : value;
 
-  if (minigame === "preguntas" || minigame === "batallon") {
+  if (minigame === "preguntas") {
     if (typeof payload.phase !== "string") return raw;
 
     const bank = filterEligibleBankByTematicas(
@@ -522,8 +522,8 @@ function parseRoomConfig(raw: unknown): RoomConfig {
       respuestas_locas: 0,
       combostreak: 0,
       papa_caliente: 1,
-      batallon: 0,
     },
+    modo: "clasico",
     orden: ["preguntas", "papa_caliente"],
   };
 }
@@ -669,7 +669,6 @@ async function hydrateFromRoomRow(row: any): Promise<RoomMemory | null> {
   } else if (room.status === "playing") {
     const resumableMinigames = new Set<string>([
       "preguntas",
-      "batallon",
       "impostor",
       "respuestas_locas",
       "combostreak",
@@ -782,7 +781,6 @@ export function hydrateRoomByCode(code: string): Promise<RoomMemory | null> {
 // permite en el orden de una partida.
 const PLAYABLE_MINIGAMES: ReadonlySet<Minigame> = new Set<Minigame>([
   "preguntas",
-  "batallon",
   "papa_caliente",
   "combostreak",
   "respuestas_locas",
@@ -1193,8 +1191,7 @@ export function leaveRoom(sessionId: SessionId): LeaveRoomResult | null {
     // holder (no a un espectador), así el handler sólo re-emite cuando toca.
     const preguntasActiveLeft =
       memory.gameState != null &&
-      (memory.gameState.current_minigame === "preguntas" ||
-        memory.gameState.current_minigame === "batallon") &&
+      memory.gameState.current_minigame === "preguntas" &&
       getPreguntasActivePlayerId(memory.gameState) === sessionId;
     const papaHolderLeft =
       memory.gameState != null &&
