@@ -4711,14 +4711,18 @@ io.on("connection", (socket) => {
   /* ------------------------------------------------------------------ */
 
   socket.on("room:leave", async (data, callback) => {
+    // El cliente emite room:leave sin ack en pagehide/beforeunload: nunca
+    // asumir que callback existe (eso tiraba TypeError y mataba el server).
+    const cb =
+      typeof callback === "function" ? callback : (_res: any) => {};
     try {
       handlePlayerExit(socket);
       // Leave ack waits briefly for the queued delete so a quick restart
       // cannot resurrect a player that explicitly left.
       await flushPersistence(1500);
-      callback({ ok: true });
+      cb({ ok: true });
     } catch (err: any) {
-      callback({ error: err.message });
+      cb({ error: err.message });
     }
   });
 
