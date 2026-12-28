@@ -184,6 +184,8 @@ export interface ClientToServerEvents {
   "room:start": (data: any, callback: (res: any) => void) => void;
   "game:answer": (data: any, callback: (res: any) => void) => void;
   "game:usePowerUp": (data: any, callback: (res: any) => void) => void;
+  // Debug SOLO localhost: otorga un power-up al jugador conectado.
+  "game:debugGrantPowerUp": (data: any, callback: (res: any) => void) => void;
   "game:vote": (data: any, callback: (res: any) => void) => void;
   "game:chat": (data: any, callback: (res: any) => void) => void;
   "player:reconnect": (data: any, callback: (res: any) => void) => void;

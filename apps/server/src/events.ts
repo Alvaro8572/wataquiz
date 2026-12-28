@@ -4885,6 +4885,63 @@ io.on("connection", (socket) => {
   });
 
   /* ------------------------------------------------------------------ */
+  /*  Debug local: game:debugGrantPowerUp (SOLO loopback)               */
+  /* ------------------------------------------------------------------ */
+
+  socket.on("game:debugGrantPowerUp", async (data, callback) => {
+    try {
+      const addr = String(socket.handshake.address || "");
+      const isLoopback =
+        addr === "::1" ||
+        addr === "127.0.0.1" ||
+        addr === "::ffff:127.0.0.1";
+      if (!isLoopback) {
+        callback({ error: "Debug solo disponible en localhost" });
+        return;
+      }
+      const roomId = getSocketRoom(socket);
+      if (!roomId) {
+        callback({ error: "No estás en una sala" });
+        return;
+      }
+      const playerId = (socket.data as any).sessionId as string | undefined;
+      if (!playerId) {
+        callback({ error: "No estás en la partida" });
+        return;
+      }
+      const parsed = PowerUpTypeSchema.safeParse(data?.powerUpType);
+      if (!parsed.success) {
+        callback({ error: "Power-up inválido" });
+        return;
+      }
+      const memory = getRoom(roomId);
+      if (!memory || !isBatallonRoom(memory)) {
+        callback({ error: "El modo Batallón no está activo en esta sala" });
+        return;
+      }
+      const powerUpType = parsed.data;
+      const inv = ensureBatallonInventory(memory, playerId);
+      inv[powerUpType] += 1;
+      mirrorBatallonInventory(roomId);
+      void persistGameState(roomId);
+      io.to(roomId).emit("game:powerupAwarded", {
+        session_id: playerId,
+        powerUpType,
+        rarity: POWERUP_CATALOG[powerUpType].rarity,
+      });
+      const payload: any = memory.gameState?.payload_json;
+      syncPowerUpInventoryToSession(
+        roomId,
+        playerId,
+        payload?.powerUpUsedBy === playerId
+      );
+      callback({ ok: true, powerUpType });
+    } catch (err: any) {
+      callback({ error: err.message });
+    }
+  });
+
+  /* ------------------------------------------------------------------ */
   /*  Batallón: game:usePowerUp                                         */
   /* ------------------------------------------------------------------ */
 

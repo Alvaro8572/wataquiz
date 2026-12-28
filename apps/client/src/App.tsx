@@ -8,6 +8,7 @@ import { ComboStreakGame } from "./pages/ComboStreak";
 import { RespuestasLocasGame } from "./pages/RespuestasLocas";
 import { ImpostorGame } from "./pages/Impostor";
 import { LeaderboardScreen } from "./pages/Leaderboard";
+import { DebugPowerUpPanel } from "./components/DebugPowerUpPanel";
 import { TiebreakGame } from "./pages/Tiebreak";
 import { useStore } from "./store";
 import { getSocket } from "./lib/socket";
@@ -184,6 +185,7 @@ export default function App() {
   return (
     <>
       {renderScreen()}
+      {modo === "batallon" && session && <DebugPowerUpPanel />}
       {connectionStatus === "reconnecting" &&
         session?.room_id &&
         !serverRestarting &&
