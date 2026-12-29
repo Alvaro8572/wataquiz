@@ -1,8 +1,8 @@
 import { useStore, type PowerUpType } from "../store";
 import { getSocket } from "../lib/socket";
 
-/** Cada uso cuesta 2 unidades del inventario (igual que en el servidor). */
-export const POWERUP_COST = 2;
+/** Cada uso cuesta 1 unidad del inventario (igual que en el servidor). */
+export const POWERUP_COST = 1;
 
 export const POWERUP_META: Array<{
   type: PowerUpType;
