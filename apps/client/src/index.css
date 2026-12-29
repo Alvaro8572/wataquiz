@@ -1718,6 +1718,29 @@ button.category-chip:focus-visible {
 .point-fx.attack {
   color: #fbbf24;
 }
+.point-fx.award {
+  color: #fde68a;
+}
+.grant-soon-banner {
+  background: rgba(251, 191, 36, 0.95);
+  color: #1a1305;
+  font-size: 1.05rem;
+  font-weight: 800;
+  padding: 10px 22px;
+  border-radius: 999px;
+  box-shadow: 0 12px 32px -8px rgba(251, 191, 36, 0.8);
+  animation: grant-soon-pulse 1s ease-in-out infinite;
+  margin-bottom: 10px;
+}
+@keyframes grant-soon-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
 @keyframes fx-float-up {
   0% {
     opacity: 0;

@@ -309,6 +309,7 @@ function processSessionLeave(sessionId: string): void {
   // Si la sala quedó vacía y se cerró, no debe quedar ningún timer vivo.
   if (result.remaining.length === 0) {
     clearRoomTimer(result.roomId);
+    clearBatallonGrantTimer(result.roomId);
     clearRematchState(result.roomId);
     clearCountdown(result.roomId);
     clearGameSyncState(result.roomId);
@@ -852,6 +853,71 @@ function awardPowerUpsAfterMinigame(roomId: string): void {
   void persistGameState(roomId);
 }
 
+/* ------------------------------------------------------------------ */
+/*  Batallón: entrega periódica (cada 90 s, con aviso 10 s antes)      */
+/* ------------------------------------------------------------------ */
+
+const BATALLON_GRANT_CYCLE_MS = 90_000;
+const BATALLON_GRANT_WARN_MS = 10_000;
+
+interface BatallonGrantState {
+  warnTimer: NodeJS.Timeout | null;
+  grantTimer: NodeJS.Timeout | null;
+}
+const batallonGrantStates = new Map<string, BatallonGrantState>();
+
+/** Otorga un power-up aleatorio (tabla del 1° puesto) a cada jugador. */
+function grantRandomPowerUpsToAll(roomId: string): void {
+  const memory = getRoom(roomId);
+  if (!memory || !isBatallonRoom(memory)) return;
+  for (const sid of memory.players.keys()) {
+    const type = rollPowerUpForFirst();
+    const inv = ensureBatallonInventory(memory, sid);
+    inv[type] += 1;
+    io.to(roomId).emit("game:powerupAwarded", {
+      session_id: sid,
+      powerUpType: type,
+      rarity: POWERUP_CATALOG[type].rarity,
+    });
+    syncPowerUpInventoryToSession(roomId, sid);
+  }
+  mirrorBatallonInventory(roomId);
+  void persistGameState(roomId);
+}
+
+function scheduleBatallonGrantCycle(roomId: string): void {
+  const state = batallonGrantStates.get(roomId);
+  if (!state) return;
+  state.warnTimer = setTimeout(() => {
+    if (!batallonGrantStates.has(roomId)) return;
+    io.to(roomId).emit("game:powerupGrantSoon", {
+      inSec: BATALLON_GRANT_WARN_MS / 1000,
+    });
+    state.grantTimer = setTimeout(() => {
+      if (!batallonGrantStates.has(roomId)) return;
+      grantRandomPowerUpsToAll(roomId);
+      scheduleBatallonGrantCycle(roomId);
+    }, BATALLON_GRANT_WARN_MS);
+  }, BATALLON_GRANT_CYCLE_MS - BATALLON_GRANT_WARN_MS);
+}
+
+/** Arranca el ciclo de entregas si la sala está en modo batallón. */
+function ensureBatallonGrantTimer(roomId: string): void {
+  const memory = getRoom(roomId);
+  if (!memory || !isBatallonRoom(memory)) return;
+  if (batallonGrantStates.has(roomId)) return;
+  batallonGrantStates.set(roomId, { warnTimer: null, grantTimer: null });
+  scheduleBatallonGrantCycle(roomId);
+}
+
+function clearBatallonGrantTimer(roomId: string): void {
+  const state = batallonGrantStates.get(roomId);
+  if (!state) return;
+  if (state.warnTimer) clearTimeout(state.warnTimer);
+  if (state.grantTimer) clearTimeout(state.grantTimer);
+  batallonGrantStates.delete(roomId);
+}
+
 async function advanceAfterLeaderboard(roomId: string): Promise<void> {
   const memory = getRoom(roomId);
   if (!memory || !memory.gameState) return;
@@ -1042,6 +1108,7 @@ async function endGameWithLeaderboard(
   memory.gameState.phase = "ended";
   // Partida terminada: el inventario de Batallón no persiste a la próxima.
   memory.batallonInventory = undefined;
+  clearBatallonGrantTimer(roomId);
   await persistRoomAndGameState(roomId);
   const players = buildFinalLeaderboard(memory, winnerId);
   if (!getRoom(roomId)) return;
@@ -3515,6 +3582,7 @@ async function endImpostor(roomId: string): Promise<void> {
 async function startMinigameFlow(roomId: string): Promise<void> {
   const memory = getRoom(roomId);
   if (!memory || !memory.gameState) return;
+  ensureBatallonGrantTimer(roomId);
   const minigame = memory.gameState.current_minigame;
   if (minigame === "preguntas") {
     await startPreguntasGame(roomId);
@@ -3726,6 +3794,7 @@ async function fallbackRoomToLobby(
 async function resumeRoomAfterRestart(roomId: string): Promise<void> {
   const memory = getRoom(roomId);
   if (!memory) return;
+  ensureBatallonGrantTimer(roomId);
   if (memory.room.status !== "playing" || !memory.gameState) return;
   if (resumedRoomIds.has(roomId)) return;
   resumedRoomIds.add(roomId);

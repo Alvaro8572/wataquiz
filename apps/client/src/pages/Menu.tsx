@@ -512,7 +512,9 @@ export function Menu() {
                 power-up</strong> (común 50 %, raro 30 %, épico 15 %, máximo
                 5 %) y el <strong>2° puesto</strong> recibe uno con suerte
                 (común 35 %, raro 25 %, épico 8 %, máximo 2 % o nada 30 %).
-                El 3° y siguientes no reciben nada.
+                El 3° y siguientes no reciben nada. Además,{" "}
+                <strong>cada 90 segundos todos los jugadores reciben uno al
+                azar</strong> (con un aviso de 10 segundos antes).
               </p>
               <p>
                 Los power-ups se <strong>acumulan en tu inventario</strong>{" "}

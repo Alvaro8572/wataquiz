@@ -217,6 +217,7 @@ export interface ServerToClientEvents {
   "game:voteStart": (data: any) => void;
   "game:voteUpdate": (data: any) => void;
   "game:powerupAwarded": (data: any) => void;
+  "game:powerupGrantSoon": (data: any) => void;
   "game:powerupUsed": (data: any) => void;
   "game:powerupSword": (data: any) => void;
   "game:powerupOptions": (data: any) => void;

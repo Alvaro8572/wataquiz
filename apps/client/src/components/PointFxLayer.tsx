@@ -1,8 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "../store";
 import { getSocket } from "../lib/socket";
+import { POWERUP_META } from "./PowerUpBar";
 
-type FxKind = "gain" | "loss" | "attack" | "shield";
+type FxKind = "gain" | "loss" | "attack" | "award" | "shield";
+
+const RARITY_LABEL: Record<string, string> = {
+  comun: "Común",
+  raro: "Raro",
+  epico: "Épico",
+  maximo: "Máximo",
+};
 
 type Fx = {
   id: number;
@@ -20,6 +28,14 @@ type Fx = {
  */
 export function PointFxLayer() {
   const [fxList, setFxList] = useState<Fx[]>([]);
+  const [warnSec, setWarnSec] = useState(0);
+
+  // Cuenta regresiva del aviso de entrega periódica de power-ups.
+  useEffect(() => {
+    if (warnSec <= 0) return;
+    const id = window.setTimeout(() => setWarnSec((s) => Math.max(0, s - 1)), 1000);
+    return () => window.clearTimeout(id);
+  }, [warnSec]);
   const idRef = useRef(1);
   const lastSwordAttackerRef = useRef<string | null>(null);
   const socket = getSocket();
@@ -78,22 +94,50 @@ export function PointFxLayer() {
       push("shield", "🛡️", "¡El escudo te salvó! Respondé de nuevo", 1900);
     };
 
+    const onPowerUpAwarded = (data: any) => {
+      const me = myId();
+      if (!me || data?.session_id !== me) return;
+      const meta = POWERUP_META.find((m) => m.type === data?.powerUpType);
+      if (!meta) return;
+      const rarity = RARITY_LABEL[String(data?.rarity ?? "")] ?? "";
+      push(
+        "award",
+        `${meta.icon} +1`,
+        rarity ? `${meta.label} · ${rarity}` : meta.label,
+        2200
+      );
+    };
+
+    const onGrantSoon = (data: any) => {
+      const inSec = Number(data?.inSec ?? 0);
+      if (inSec > 0) setWarnSec(Math.ceil(inSec));
+    };
+
     socket.on("game:reveal", onReveal);
     socket.on("game:powerupUsed", onPowerUpUsed);
     socket.on("game:powerupSword", onPowerUpSword);
     socket.on("game:powerupShieldRetry", onShieldRetry);
+    socket.on("game:powerupAwarded", onPowerUpAwarded);
+    socket.on("game:powerupGrantSoon", onGrantSoon);
     return () => {
       socket.off("game:reveal", onReveal);
       socket.off("game:powerupUsed", onPowerUpUsed);
       socket.off("game:powerupSword", onPowerUpSword);
       socket.off("game:powerupShieldRetry", onShieldRetry);
+      socket.off("game:powerupAwarded", onPowerUpAwarded);
+      socket.off("game:powerupGrantSoon", onGrantSoon);
     };
   }, [socket]);
 
-  if (fxList.length === 0) return null;
+  if (fxList.length === 0 && warnSec <= 0) return null;
 
   return (
     <div className="point-fx-layer" aria-live="polite">
+      {warnSec > 0 && (
+        <div className="grant-soon-banner" role="status">
+          ⚔️ Power-up para todos en <strong>{warnSec}s</strong>
+        </div>
+      )}
       {fxList.map((fx) =>
         fx.kind === "shield" ? (
           <div key={fx.id} className="shield-fx">
