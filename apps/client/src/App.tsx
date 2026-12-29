@@ -9,6 +9,7 @@ import { RespuestasLocasGame } from "./pages/RespuestasLocas";
 import { ImpostorGame } from "./pages/Impostor";
 import { LeaderboardScreen } from "./pages/Leaderboard";
 import { DebugPowerUpPanel } from "./components/DebugPowerUpPanel";
+import { PointFxLayer } from "./components/PointFxLayer";
 import { TiebreakGame } from "./pages/Tiebreak";
 import { useStore } from "./store";
 import { getSocket } from "./lib/socket";
@@ -185,6 +186,7 @@ export default function App() {
   return (
     <>
       {renderScreen()}
+      <PointFxLayer />
       {modo === "batallon" && session && <DebugPowerUpPanel />}
       {connectionStatus === "reconnecting" &&
         session?.room_id &&

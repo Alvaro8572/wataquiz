@@ -1679,6 +1679,138 @@ button.category-chip:focus-visible {
   font-size: 24px;
   line-height: 1;
 }
+/* Animaciones flotantes de puntos / escudo */
+.point-fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9995;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.point-fx {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-display, inherit);
+  animation: fx-float-up 1.5s var(--ease) forwards;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
+}
+.point-fx-main {
+  font-size: 3rem;
+  font-weight: 900;
+  line-height: 1;
+}
+.point-fx-sub {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.point-fx.gain {
+  color: #4ade80;
+}
+.point-fx.loss {
+  color: #fb7185;
+  animation-name: fx-float-up-shake;
+}
+.point-fx.attack {
+  color: #fbbf24;
+}
+@keyframes fx-float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.6);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0) scale(1.15);
+  }
+  30% {
+    transform: translateY(-6px) scale(1);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(-38px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-64px) scale(0.95);
+  }
+}
+@keyframes fx-float-up-shake {
+  0% {
+    opacity: 0;
+    transform: translate(0, 18px) scale(0.6);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-8px, 0) scale(1.2);
+  }
+  30% {
+    transform: translate(7px, -6px) scale(1);
+  }
+  45% {
+    transform: translate(-5px, -14px) scale(1.05);
+  }
+  60% {
+    transform: translate(4px, -24px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, -56px) scale(0.95);
+  }
+}
+.shield-fx {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  animation: shield-pop 1.9s var(--ease) forwards;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.7);
+}
+.shield-fx-icon {
+  font-size: 5.5rem;
+  line-height: 1;
+  filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.85));
+}
+.shield-fx-sub {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #7dd3fc;
+}
+@keyframes shield-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-14deg);
+  }
+  16% {
+    opacity: 1;
+    transform: scale(1.25) rotate(4deg);
+  }
+  28% {
+    transform: scale(1) rotate(0deg);
+  }
+  40% {
+    transform: translateX(-5px) scale(1.02);
+  }
+  48% {
+    transform: translateX(5px) scale(1.02);
+  }
+  56% {
+    transform: translateX(-3px) scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translateY(-14px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.94);
+  }
+}
+
 /* Panel debug de power-ups (solo localhost) */
 .debug-panel-toggle {
   position: fixed;
