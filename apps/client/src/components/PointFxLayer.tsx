@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useStore } from "../store";
 import { getSocket } from "../lib/socket";
 import { POWERUP_META } from "./PowerUpBar";
+import { playPowerUpSfx } from "../lib/sfx";
 
 type FxKind = "gain" | "loss" | "attack" | "award" | "shield";
 
@@ -71,6 +72,14 @@ export function PointFxLayer() {
       if (data?.powerUpType === "sword" && data?.session_id) {
         lastSwordAttackerRef.current = data.session_id;
       }
+      // Te dicen la respuesta: sonido solo para quien lo usó.
+      if (
+        data?.powerUpType === "revealAnswer" &&
+        data?.session_id &&
+        data.session_id === myId()
+      ) {
+        playPowerUpSfx("revelar");
+      }
     };
 
     const onPowerUpSword = (data: any) => {
@@ -91,6 +100,7 @@ export function PointFxLayer() {
     };
 
     const onShieldRetry = () => {
+      playPowerUpSfx("escudo");
       push("shield", "🛡️", "¡El escudo te salvó! Respondé de nuevo", 1900);
     };
 
@@ -133,9 +143,9 @@ export function PointFxLayer() {
 
   return (
     <div className="point-fx-layer" aria-live="polite">
-      {warnSec > 0 && (
-        <div className="grant-soon-banner" role="status">
-          ⚔️ Power-up para todos en <strong>{warnSec}s</strong>
+      {(warnSec === 10 || warnSec === 5) && (
+        <div className="grant-soon-text" role="status">
+          Power-ups en {warnSec} segundos
         </div>
       )}
       {fxList.map((fx) =>

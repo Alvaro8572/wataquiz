@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useStore, type PowerUpType } from "../store";
+import { POWERUP_COST } from "../components/PowerUpBar";
 import { getSocket } from "../lib/socket";
 import { playSfx, useTiempoTick } from "../lib/sfx";
 
@@ -470,7 +471,10 @@ export function Batallon() {
             {POWERUP_META.map((meta) => {
               const count = powerUpInventory[meta.type] ?? 0;
               const disabled =
-                !isMyTurn || showReveal || usedPowerUpThisRound || count <= 0;
+                !isMyTurn ||
+                showReveal ||
+                usedPowerUpThisRound ||
+                count < POWERUP_COST;
               return (
                 <button
                   key={meta.type}
@@ -557,7 +561,7 @@ export function Batallon() {
 
   function handlePowerUp(powerUpType: PowerUpType) {
     if (!question || showReveal || !isMyTurn || usedPowerUpThisRound) return;
-    if ((powerUpInventory[powerUpType] ?? 0) <= 0) return;
+    if ((powerUpInventory[powerUpType] ?? 0) < POWERUP_COST) return;
     socket.emit(
       "game:usePowerUp",
       { powerUpType } as any,
@@ -573,7 +577,8 @@ export function Batallon() {
               ...useStore.getState().powerUpInventory,
               [powerUpType]: Math.max(
                 0,
-                (useStore.getState().powerUpInventory[powerUpType] ?? 0) - 1
+                (useStore.getState().powerUpInventory[powerUpType] ?? 0) -
+                  POWERUP_COST
               ),
             },
             true

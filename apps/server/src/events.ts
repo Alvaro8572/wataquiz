@@ -109,6 +109,7 @@ import {
   POWERUP_CATALOG,
   emptyPowerUpInventory,
   normalizePowerUpInventory,
+  POWERUP_COST,
   rollPowerUpForFirst,
   rollPowerUpForSecond,
   swordDamage,
@@ -4994,7 +4995,7 @@ io.on("connection", (socket) => {
       }
       const powerUpType = parsed.data;
       const inv = ensureBatallonInventory(memory, playerId);
-      inv[powerUpType] += 1;
+      inv[powerUpType] += POWERUP_COST;
       mirrorBatallonInventory(roomId);
       void persistGameState(roomId);
       io.to(roomId).emit("game:powerupAwarded", {
@@ -5098,8 +5099,10 @@ io.on("connection", (socket) => {
         return;
       }
       const inv = ensureBatallonInventory(memory, playerId);
-      if ((inv[powerUpType] ?? 0) <= 0) {
-        callback({ error: "No tenés ese power-up" });
+      if ((inv[powerUpType] ?? 0) < POWERUP_COST) {
+        callback({
+          error: `Este power-up cuesta ${POWERUP_COST} y tenés ${inv[powerUpType] ?? 0}`,
+        });
         return;
       }
 
@@ -5146,8 +5149,8 @@ io.on("connection", (socket) => {
         effect = { correcta: question.correcta };
       }
 
-      // Consumir: descuenta 1 y marca "usado en esta ronda" (1 por ronda).
-      inv[powerUpType] -= 1;
+      // Consumir: cuesta POWERUP_COST (2) y se marca "usado en esta ronda".
+      inv[powerUpType] -= POWERUP_COST;
       payload.powerUpUsedBy = playerId;
       mirrorBatallonInventory(roomId);
       void persistGameState(roomId);

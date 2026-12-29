@@ -22,6 +22,9 @@ export const POWERUP_CATALOG: Record<
 
 export const POWERUP_TYPES = Object.keys(POWERUP_CATALOG) as PowerUpType[];
 
+/** Cada uso de un power-up cuesta 2 unidades del inventario. */
+export const POWERUP_COST = 2;
+
 const BY_RARITY: Record<PowerUpRarity, PowerUpType[]> = {
   comun: ["plusFive", "discard"],
   raro: ["fiftyFifty", "shield"],

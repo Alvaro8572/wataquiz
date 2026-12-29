@@ -521,8 +521,9 @@ export function Menu() {
                 durante toda la partida (no pasan a la siguiente) y se usan
                 desde los círculos que aparecen <strong>abajo de las
                 opciones</strong>, en Preguntas, Papa caliente y ComboStreak.
-                Podés usar <strong>uno solo por pregunta</strong>: al usarlo,
-                el resto se pone gris hasta la siguiente. Impostor y
+                Podés usar <strong>uno solo por pregunta</strong> y{" "}
+                <strong>cada uso cuesta 2</strong> de tu inventario: al
+                usarlo, el resto se pone gris hasta la siguiente. Impostor y
                 Respuestas locas se juegan normal, sin power-ups.
               </p>
             </div>

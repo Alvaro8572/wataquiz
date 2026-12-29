@@ -147,6 +147,67 @@ export function playSfx(name: SfxName, delayMs = 0): void {
   }
 }
 
+let synthCtx: AudioContext | null = null;
+
+function getSynthCtx(): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const Ctor =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (!Ctor) return null;
+    if (!synthCtx) synthCtx = new Ctor();
+    if (synthCtx.state === "suspended") void synthCtx.resume();
+    return synthCtx;
+  } catch {
+    return null;
+  }
+}
+
+function tone(
+  ctx: AudioContext,
+  freq: number,
+  startAt: number,
+  duration: number,
+  type: OscillatorType,
+  peak: number
+): void {
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.0001, startAt);
+  gain.gain.exponentialRampToValueAtTime(peak, startAt + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(startAt);
+  osc.stop(startAt + duration + 0.05);
+}
+
+/**
+ * Sonidos sintetizados (sin archivos) para animaciones de power-ups:
+ * "escudo" = golpe metálico al absorber el fallo; "revelar" = arpegio
+ * brillante cuando te dicen la respuesta.
+ */
+export function playPowerUpSfx(kind: "escudo" | "revelar"): void {
+  const ctx = getSynthCtx();
+  if (!ctx) return;
+  const volumes = loadVolumes();
+  const vol = (volumes.master / 100) * (volumes.sfx / 100);
+  if (vol <= 0) return;
+  const now = ctx.currentTime;
+  if (kind === "escudo") {
+    tone(ctx, 740, now, 0.16, "triangle", 0.35 * vol);
+    tone(ctx, 1108, now + 0.07, 0.28, "triangle", 0.3 * vol);
+    tone(ctx, 1480, now + 0.07, 0.2, "sine", 0.18 * vol);
+  } else {
+    tone(ctx, 659, now, 0.16, "sine", 0.32 * vol);
+    tone(ctx, 880, now + 0.09, 0.16, "sine", 0.32 * vol);
+    tone(ctx, 1318, now + 0.18, 0.34, "sine", 0.3 * vol);
+  }
+}
+
 /** Soft tick during the last seconds of a visible countdown. */
 export function useTiempoTick(
   timer: number,

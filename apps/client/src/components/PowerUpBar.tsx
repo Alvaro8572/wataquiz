@@ -1,6 +1,9 @@
 import { useStore, type PowerUpType } from "../store";
 import { getSocket } from "../lib/socket";
 
+/** Cada uso cuesta 2 unidades del inventario (igual que en el servidor). */
+export const POWERUP_COST = 2;
+
 export const POWERUP_META: Array<{
   type: PowerUpType;
   label: string;
@@ -35,7 +38,7 @@ export function PowerUpBar({
 
   const handleUse = (powerUpType: PowerUpType) => {
     if (!enabled || usedPowerUpThisRound) return;
-    if ((powerUpInventory[powerUpType] ?? 0) <= 0) return;
+    if ((powerUpInventory[powerUpType] ?? 0) < POWERUP_COST) return;
     socket.emit(
       "game:usePowerUp",
       { powerUpType } as any,
@@ -51,7 +54,8 @@ export function PowerUpBar({
               ...useStore.getState().powerUpInventory,
               [powerUpType]: Math.max(
                 0,
-                (useStore.getState().powerUpInventory[powerUpType] ?? 0) - 1
+                (useStore.getState().powerUpInventory[powerUpType] ?? 0) -
+                  POWERUP_COST
               ),
             },
             true
@@ -72,7 +76,8 @@ export function PowerUpBar({
     <div className="powerup-row" aria-label="Tus power-ups">
       {POWERUP_META.map((meta) => {
         const count = powerUpInventory[meta.type] ?? 0;
-        const disabled = !enabled || usedPowerUpThisRound || count <= 0;
+        const disabled =
+          !enabled || usedPowerUpThisRound || count < POWERUP_COST;
         return (
           <button
             key={meta.type}

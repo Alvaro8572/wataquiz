@@ -1721,14 +1721,12 @@ button.category-chip:focus-visible {
 .point-fx.award {
   color: #fde68a;
 }
-.grant-soon-banner {
-  background: rgba(251, 191, 36, 0.95);
-  color: #1a1305;
-  font-size: 1.05rem;
-  font-weight: 800;
-  padding: 10px 22px;
-  border-radius: 999px;
-  box-shadow: 0 12px 32px -8px rgba(251, 191, 36, 0.8);
+.grant-soon-text {
+  color: #fde68a;
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
   animation: grant-soon-pulse 1s ease-in-out infinite;
   margin-bottom: 10px;
 }

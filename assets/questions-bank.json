@@ -1,7 +1,7 @@
 {
   "version": "1.7.0",
   "generated": "2026-12-23",
-  "total": 429,
+  "total": 436,
   "questions": [
     {
       "id": "geografia_europa_alemania_001",
@@ -6865,6 +6865,118 @@
       ],
       "correcta": "Work at a Pizza Place",
       "media_url": "/questions/roblox/roblox-games/work-at-a-pizza-place.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_america_canada_032",
+      "tematica": "Geografía",
+      "subtematica": "América",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Canadá?",
+      "opciones": [
+        "Ottawa",
+        "Washington D.C.",
+        "Ciudad de México",
+        "La Habana"
+      ],
+      "correcta": "Ottawa",
+      "media_url": "/questions/geografia/america/canada.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_america_ecuador_033",
+      "tematica": "Geografía",
+      "subtematica": "América",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Ecuador?",
+      "opciones": [
+        "Quito",
+        "Bogotá",
+        "Lima",
+        "Santiago"
+      ],
+      "correcta": "Quito",
+      "media_url": "/questions/geografia/america/ecuador.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_america_panama_034",
+      "tematica": "Geografía",
+      "subtematica": "América",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Panamá?",
+      "opciones": [
+        "Ciudad de Panamá",
+        "San José",
+        "Tegucigalpa",
+        "Managua"
+      ],
+      "correcta": "Ciudad de Panamá",
+      "media_url": "/questions/geografia/america/panama.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_asia_india_035",
+      "tematica": "Geografía",
+      "subtematica": "Asia",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de India?",
+      "opciones": [
+        "Nueva Delhi",
+        "Islamabad",
+        "Katmandú",
+        "Colombo"
+      ],
+      "correcta": "Nueva Delhi",
+      "media_url": "/questions/geografia/america/india.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_asia_iran_036",
+      "tematica": "Geografía",
+      "subtematica": "Asia",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Irán?",
+      "opciones": [
+        "Teherán",
+        "Bagdad",
+        "Kabul",
+        "Riad"
+      ],
+      "correcta": "Teherán",
+      "media_url": "/questions/geografia/america/iran.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_asia_arabia_saudita_037",
+      "tematica": "Geografía",
+      "subtematica": "Asia",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Arabia Saudita?",
+      "opciones": [
+        "Riad",
+        "Teherán",
+        "Doha",
+        "Mascate"
+      ],
+      "correcta": "Riad",
+      "media_url": "/questions/geografia/asia/arabia-saudita.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_europa_polonia_038",
+      "tematica": "Geografía",
+      "subtematica": "Europa",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Polonia?",
+      "opciones": [
+        "Varsovia",
+        "Praga",
+        "Budapest",
+        "Viena"
+      ],
+      "correcta": "Varsovia",
+      "media_url": "/questions/geografia/europa/polonia.jpg",
       "media_type": "image"
     }
   ]
