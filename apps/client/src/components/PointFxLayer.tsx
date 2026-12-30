@@ -37,6 +37,17 @@ export function PointFxLayer() {
     const id = window.setTimeout(() => setWarnSec((s) => Math.max(0, s - 1)), 1000);
     return () => window.clearTimeout(id);
   }, [warnSec]);
+
+  // Hitos visibles: solo a los 10 s y a los 5 s, con animación completa.
+  const [milestone, setMilestone] = useState<{ sec: number; id: number } | null>(
+    null
+  );
+  useEffect(() => {
+    if (warnSec !== 10 && warnSec !== 5) return;
+    setMilestone({ sec: warnSec, id: Date.now() });
+    // Sin cleanup: el tick siguiente (1 s) no debe cortar la animación (1,8 s).
+    window.setTimeout(() => setMilestone(null), 1800);
+  }, [warnSec]);
   const idRef = useRef(1);
   const lastSwordAttackerRef = useRef<string | null>(null);
   const socket = getSocket();
@@ -139,13 +150,13 @@ export function PointFxLayer() {
     };
   }, [socket]);
 
-  if (fxList.length === 0 && warnSec <= 0) return null;
+  if (fxList.length === 0 && !milestone) return null;
 
   return (
     <div className="point-fx-layer" aria-live="polite">
-      {(warnSec === 10 || warnSec === 5) && (
-        <div className="grant-soon-text" role="status">
-          Power-ups en {warnSec} segundos
+      {milestone && (
+        <div key={milestone.id} className="grant-soon-text" role="status">
+          ⚔️ Power-ups en {milestone.sec} segundos
         </div>
       )}
       {fxList.map((fx) =>

@@ -1723,20 +1723,41 @@ button.category-chip:focus-visible {
 }
 .grant-soon-text {
   color: #fde68a;
-  font-size: 1.35rem;
+  font-size: 1.7rem;
   font-weight: 900;
-  letter-spacing: 0.02em;
-  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
-  animation: grant-soon-pulse 1s ease-in-out infinite;
+  letter-spacing: 0.03em;
+  text-align: center;
+  text-shadow:
+    0 3px 14px rgba(0, 0, 0, 0.85),
+    0 0 26px rgba(251, 191, 36, 0.55);
+  animation: grant-soon-pop 1.8s var(--ease) forwards;
   margin-bottom: 10px;
 }
-@keyframes grant-soon-pulse {
-  0%,
-  100% {
+@keyframes grant-soon-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.45) rotate(-4deg);
+  }
+  16% {
+    opacity: 1;
+    transform: translateY(0) scale(1.18) rotate(1.5deg);
+  }
+  28% {
+    transform: scale(1) rotate(0deg);
+  }
+  42% {
+    transform: scale(1.05);
+  }
+  55% {
     transform: scale(1);
   }
-  50% {
-    transform: scale(1.07);
+  78% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-22px) scale(0.96);
   }
 }
 @keyframes fx-float-up {
