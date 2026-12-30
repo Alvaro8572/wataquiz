@@ -1,7 +1,7 @@
 {
-  "version": "1.7.0",
-  "generated": "2026-12-23",
-  "total": 436,
+  "version": "1.8.0",
+  "generated": "2026-12-30",
+  "total": 543,
   "questions": [
     {
       "id": "geografia_europa_alemania_001",
@@ -6977,6 +6977,1718 @@
       ],
       "correcta": "Varsovia",
       "media_url": "/questions/geografia/europa/polonia.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_general_001",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién es el protagonista de Jujutsu Kaisen?",
+      "opciones": [
+        "Yuji Itadori",
+        "Megumi Fushiguro",
+        "Yuta Okkotsu",
+        "Satoru Gojo"
+      ],
+      "correcta": "Yuji Itadori",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_general_002",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué se come Yuji Itadori para salvar a Megumi?",
+      "opciones": [
+        "Un ojo de Sukuna",
+        "Un dedo de Ryomen Sukuna",
+        "Una reliquia maldita",
+        "La Lanza Invertida"
+      ],
+      "correcta": "Un dedo de Ryomen Sukuna",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_general_003",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién es el maestro de Yuji, Megumi y Nobara?",
+      "opciones": [
+        "Masamichi Yaga",
+        "Kento Nanami",
+        "Satoru Gojo",
+        "Suguru Geto"
+      ],
+      "correcta": "Satoru Gojo",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_general_004",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cuál es la técnica innata de Megumi Fushiguro?",
+      "opciones": [
+        "Resonancia",
+        "Santo Sacrificio",
+        "Alma de Vuelo",
+        "Diez Sombras"
+      ],
+      "correcta": "Diez Sombras",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_general_005",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué armas usa Nobara Kugisaki en combate?",
+      "opciones": [
+        "Un martillo y clavos con energía maldita",
+        "Una katana y shurikens",
+        "Dos abanicos de metal",
+        "Un arco y flechas"
+      ],
+      "correcta": "Un martillo y clavos con energía maldita",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_general_006",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cuál es el rango más alto de un hechicero jujutsu?",
+      "opciones": [
+        "Grado 1",
+        "Grado Especial",
+        "Grado 2",
+        "Grado 3"
+      ],
+      "correcta": "Grado Especial",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_general_007",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cuántos dedos tiene completos el cuerpo de Ryomen Sukuna?",
+      "opciones": [
+        "10",
+        "15",
+        "20",
+        "19"
+      ],
+      "correcta": "20",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_general_008",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué apodo recibe Ryomen Sukuna?",
+      "opciones": [
+        "El Rey de los Demonios",
+        "El Más Fuerte",
+        "El Deshonrado",
+        "El Rey de las Maldiciones"
+      ],
+      "correcta": "El Rey de las Maldiciones",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_general_009",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién dirige el Colegio Técnico de Hechicería de Tokio?",
+      "opciones": [
+        "Masamichi Yaga",
+        "Yoshinobu Gakuganji",
+        "Satoru Gojo",
+        "Tengen"
+      ],
+      "correcta": "Masamichi Yaga",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_general_010",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién dirige la escuela de hechicería de Kioto?",
+      "opciones": [
+        "Masamichi Yaga",
+        "Yoshinobu Gakuganji",
+        "Utahime Iori",
+        "Mei Mei"
+      ],
+      "correcta": "Yoshinobu Gakuganji",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_general_011",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cómo se llama la técnica innata de Satoru Gojo?",
+      "opciones": [
+        "La Maldición de Sangre",
+        "El Juicio Divino",
+        "El Ilimitado",
+        "La Barrera Infinita"
+      ],
+      "correcta": "El Ilimitado",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_general_012",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué crea Gojo al combinar sus técnicas Azul y Rojo?",
+      "opciones": [
+        "El Negro Supremacía",
+        "El Blanco Vacío",
+        "El Verde Esmeralda",
+        "El Púrpura"
+      ],
+      "correcta": "El Púrpura",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_general_013",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿En qué se convierte Yuji al comerse el dedo de Sukuna?",
+      "opciones": [
+        "En el receptáculo de Sukuna",
+        "En un hechicero de Grado Especial",
+        "En una maldición de Grado 1",
+        "En el nuevo director de Tokio"
+      ],
+      "correcta": "En el receptáculo de Sukuna",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_general_014",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué es la energía maldita?",
+      "opciones": [
+        "La moneda de los hechiceros",
+        "La energía que usan los hechiceros jujutsu",
+        "La comida de las maldiciones",
+        "Un tipo de arma antigua"
+      ],
+      "correcta": "La energía que usan los hechiceros jujutsu",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_general_015",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cuál es el shikigami más poderoso de Megumi?",
+      "opciones": [
+        "Divine Dog",
+        "Max Elephant",
+        "Mahoraga",
+        "Round Deer"
+      ],
+      "correcta": "Mahoraga",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_general_016",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué hechicero habla usando palabras relacionadas con el sushi?",
+      "opciones": [
+        "Panda",
+        "Maki Zenin",
+        "Yuta Okkotsu",
+        "Toge Inumaki"
+      ],
+      "correcta": "Toge Inumaki",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_general_017",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cómo se llama el evento de intercambio entre las escuelas de Tokio y Kioto?",
+      "opciones": [
+        "El Intercambio de Buena Voluntad",
+        "El Torneo de los Hechiceros",
+        "La Batalla de las Escuelas",
+        "El Concurso de Dominios"
+      ],
+      "correcta": "El Intercambio de Buena Voluntad",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_jujutsu_kaisen_general_018",
+      "tematica": "Anime",
+      "subtematica": "Jujutsu Kaisen",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué apodo tiene Satoru Gojo entre los hechiceros?",
+      "opciones": [
+        "El Deshonrado",
+        "El más fuerte",
+        "El Rey de las Maldiciones",
+        "El Iluminado"
+      ],
+      "correcta": "El más fuerte",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_mha_general_001",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién es el protagonista de My Hero Academia?",
+      "opciones": [
+        "Katsuki Bakugo",
+        "Shoto Todoroki",
+        "Izuku Midoriya",
+        "Eijiro Kirishima"
+      ],
+      "correcta": "Izuku Midoriya",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_mha_general_002",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué poder le entrega All Might a Izuku Midoriya?",
+      "opciones": [
+        "One Punch",
+        "Super Fuerza Total",
+        "Quirk de Explosión",
+        "One For All"
+      ],
+      "correcta": "One For All",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_mha_general_003",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué número de usuario del One For All es Izuku Midoriya?",
+      "opciones": [
+        "El noveno",
+        "El primero",
+        "El quinto",
+        "El décimo segundo"
+      ],
+      "correcta": "El noveno",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_mha_general_004",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cuál es el nombre de héroe de Katsuki Bakugo?",
+      "opciones": [
+        "Explosion God",
+        "Dynamight",
+        "Gran Bakugo",
+        "Kacchan"
+      ],
+      "correcta": "Dynamight",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_mha_general_005",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cuál es el Quirk de Katsuki Bakugo?",
+      "opciones": [
+        "Músculos reforzados",
+        "Hielo y fuego",
+        "Explosión",
+        "Velocidad extrema"
+      ],
+      "correcta": "Explosión",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_mha_general_006",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Por qué el Quirk de Shoto Todoroki es especial?",
+      "opciones": [
+        "Puede volverse invisible",
+        "Controla la gravedad",
+        "Escucha a cualquier distancia",
+        "Combina fuego y hielo"
+      ],
+      "correcta": "Combina fuego y hielo",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_mha_general_007",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cómo se llama la academia donde estudia la Clase 1-A?",
+      "opciones": [
+        "Academia U.A.",
+        "Academia Shiketsu",
+        "Instituto Ketsubutsu",
+        "Escuela Seiai"
+      ],
+      "correcta": "Academia U.A.",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_mha_general_008",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién es el director de la Academia U.A.?",
+      "opciones": [
+        "All Might",
+        "Nezu",
+        "Shota Aizawa",
+        "Endeavor"
+      ],
+      "correcta": "Nezu",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_mha_general_009",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué es un Quirk en My Hero Academia?",
+      "opciones": [
+        "Una enfermedad rara",
+        "Una marca de nacimiento",
+        "Un poder especial que puede tener una persona",
+        "Un tipo de entrenamiento"
+      ],
+      "correcta": "Un poder especial que puede tener una persona",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_mha_general_010",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién es el maestro principal de la Clase 1-A?",
+      "opciones": [
+        "All Might",
+        "Present Mic",
+        "Cementoss",
+        "Shota Aizawa"
+      ],
+      "correcta": "Shota Aizawa",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_mha_general_011",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cuál es el Quirk de Shota Aizawa?",
+      "opciones": [
+        "Borrar: anula el Quirk de quien mira",
+        "Hipnosis: controla mentes",
+        "Duplicar: crea copias",
+        "Gravedad: flota objetos"
+      ],
+      "correcta": "Borrar: anula el Quirk de quien mira",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_mha_general_012",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién lidera la Liga de Villanos?",
+      "opciones": [
+        "All For One",
+        "Tomura Shigaraki",
+        "Stain",
+        "Dabi"
+      ],
+      "correcta": "Tomura Shigaraki",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_mha_general_013",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cuál es el Quirk de Tomura Shigaraki?",
+      "opciones": [
+        "Fuego azul",
+        "Niebla oscura",
+        "Putrefacción: todo lo que toca se deshace",
+        "Control de sangre"
+      ],
+      "correcta": "Putrefacción: todo lo que toca se deshace",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_mha_general_014",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿A quién apodan el Símbolo de la Paz?",
+      "opciones": [
+        "Endeavor",
+        "Eraser Head",
+        "Gran Torino",
+        "All Might"
+      ],
+      "correcta": "All Might",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_mha_general_015",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cuál es el Quirk de Ochaco Uraraka?",
+      "opciones": [
+        "Gravedad Cero",
+        "Invulnerabilidad",
+        "Super oído",
+        "Rayo eléctrico"
+      ],
+      "correcta": "Gravedad Cero",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_mha_general_016",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cuál es el Quirk de Tenya Iida?",
+      "opciones": [
+        "Piernas de acero",
+        "Motor",
+        "Vuelo supersónico",
+        "Fuerza bruta"
+      ],
+      "correcta": "Motor",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_mha_general_017",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué estudia Mei Hatsume en la U.A.?",
+      "opciones": [
+        "Curar heridas",
+        "Cocinar para héroes",
+        "Crear objetos de apoyo para héroes",
+        "Dibujar trajes"
+      ],
+      "correcta": "Crear objetos de apoyo para héroes",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_mha_general_018",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué debe aprobar un estudiante para practicar como héroe profesional?",
+      "opciones": [
+        "El examen final de la U.A.",
+        "El torneo deportivo",
+        "Una prueba de la Liga",
+        "La licencia provisional de héroe"
+      ],
+      "correcta": "La licencia provisional de héroe",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_demon_slayer_general_001",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién es el protagonista de Demon Slayer?",
+      "opciones": [
+        "Tanjiro Kamado",
+        "Nezuko Kamado",
+        "Zenitsu Agatsuma",
+        "Inosuke Hashibira"
+      ],
+      "correcta": "Tanjiro Kamado",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_demon_slayer_general_002",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿A qué se dedicaba la familia de Tanjiro?",
+      "opciones": [
+        "Pescaba en el río",
+        "Vendía carbón",
+        "Cultivaba arroz",
+        "Trabajaba en una fragua"
+      ],
+      "correcta": "Vendía carbón",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_demon_slayer_general_003",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién convirtió a Nezuko en demonio y mató a su familia?",
+      "opciones": [
+        "Akaza",
+        "Kokushibo",
+        "Muzan Kibutsuji",
+        "Doma"
+      ],
+      "correcta": "Muzan Kibutsuji",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_demon_slayer_general_004",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Con qué se puede derrotar a un demonio?",
+      "opciones": [
+        "Con una katana común",
+        "Con una lanza de bambú",
+        "Con cualquier espada",
+        "Con una katana Nichirin"
+      ],
+      "correcta": "Con una katana Nichirin",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_demon_slayer_general_005",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué no pueden tocar los demonios sin morir?",
+      "opciones": [
+        "La luz del sol",
+        "La luz de la luna",
+        "El agua bendita",
+        "El fuego de una fogata"
+      ],
+      "correcta": "La luz del sol",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_demon_slayer_general_006",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién es el Pilar del Agua?",
+      "opciones": [
+        "Tanjiro Kamado",
+        "Giyu Tomioka",
+        "Sakonji Urokodaki",
+        "Tengen Uzui"
+      ],
+      "correcta": "Giyu Tomioka",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_demon_slayer_general_007",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién es el Pilar de la Llama?",
+      "opciones": [
+        "Shinobu Kocho",
+        "Mitsuri Kanroji",
+        "Kyojuro Rengoku",
+        "Muichiro Tokito"
+      ],
+      "correcta": "Kyojuro Rengoku",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_demon_slayer_general_008",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién es el Pilar del Sonido?",
+      "opciones": [
+        "Gyomei Himejima",
+        "Sanemi Shinazugawa",
+        "Obanai Iguro",
+        "Tengen Uzui"
+      ],
+      "correcta": "Tengen Uzui",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_demon_slayer_general_009",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién entrenó a Tanjiro Kamado como cazador de demonios?",
+      "opciones": [
+        "Sakonji Urokodaki",
+        "Ubuyashiki Kagaya",
+        "Jigoro Kuwajima",
+        "Kozo Kanamori"
+      ],
+      "correcta": "Sakonji Urokodaki",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_demon_slayer_general_010",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿En qué consiste la Prueba Final de selección de cazadores?",
+      "opciones": [
+        "Derrotar a un demonio en un día",
+        "Sobrevivir 7 días en el monte Fujikasane",
+        "Encontrar una flor rara",
+        "Cazar conejos en el bosque"
+      ],
+      "correcta": "Sobrevivir 7 días en el monte Fujikasane",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_demon_slayer_general_011",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿De qué color es la hoja de la katana de Tanjiro?",
+      "opciones": [
+        "Roja",
+        "Plateada brillante",
+        "Negra",
+        "Azul"
+      ],
+      "correcta": "Negra",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_demon_slayer_general_012",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué poder de sangre tiene Nezuko?",
+      "opciones": [
+        "Telarañas de seda",
+        "Hielo que congela",
+        "Voz que duerme",
+        "Llamas rosadas que queman demonios"
+      ],
+      "correcta": "Llamas rosadas que queman demonios",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_demon_slayer_general_013",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué son las Doce Lunas Demoníacas?",
+      "opciones": [
+        "Los doce demonios más fuertes de Muzan",
+        "Las fases de la luna llena",
+        "Doce espadas legendarias",
+        "Doce pilares de los cazadores"
+      ],
+      "correcta": "Los doce demonios más fuertes de Muzan",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_demon_slayer_general_014",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién es la Luna Superior Uno?",
+      "opciones": [
+        "Akaza",
+        "Kokushibo",
+        "Doma",
+        "Enmu"
+      ],
+      "correcta": "Kokushibo",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_demon_slayer_general_015",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cuál era el gran deseo de Muzan Kibutsuji?",
+      "opciones": [
+        "Gobernar Japón",
+        "Comer a todos los Pilares",
+        "Volverse inmune a la luz del sol",
+        "Crear un ejército de dioses"
+      ],
+      "correcta": "Volverse inmune a la luz del sol",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_demon_slayer_general_016",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cómo se llama el líder del Cuerpo de Cazadores de Demonios?",
+      "opciones": [
+        "Muzan Kibutsuji",
+        "Sakonji Urokodaki",
+        "Gotou",
+        "Kagaya Ubuyashiki"
+      ],
+      "correcta": "Kagaya Ubuyashiki",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_demon_slayer_general_017",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué flor crece en el monte Fujikasane y aleja a los demonios?",
+      "opciones": [
+        "La flor de glicina",
+        "La flor de cerezo",
+        "La flor de loto",
+        "La flor de girasol"
+      ],
+      "correcta": "La flor de glicina",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_demon_slayer_general_018",
+      "tematica": "Anime",
+      "subtematica": "Demon Slayer",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cuál es la primera postura de la Respiración de Agua?",
+      "opciones": [
+        "Danza del remolino",
+        "Corte en la superficie del agua",
+        "Garras feroces",
+        "Lluvia concentrada"
+      ],
+      "correcta": "Corte en la superficie del agua",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_pokemon_general_001",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién es el protagonista del anime Pokémon?",
+      "opciones": [
+        "Gary Oak",
+        "Brock",
+        "Ash Ketchum",
+        "Tracey Sketchit"
+      ],
+      "correcta": "Ash Ketchum",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_pokemon_general_002",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cuál fue el primer Pokémon de Ash?",
+      "opciones": [
+        "Charmander",
+        "Bulbasaur",
+        "Squirtle",
+        "Pikachu"
+      ],
+      "correcta": "Pikachu",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_pokemon_general_003",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿De qué tipo es Pikachu?",
+      "opciones": [
+        "Eléctrico",
+        "Fuego",
+        "Planta",
+        "Volador"
+      ],
+      "correcta": "Eléctrico",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_pokemon_general_004",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿De qué pueblo es Ash?",
+      "opciones": [
+        "Pueblo Verde",
+        "Pueblo Paleta",
+        "Ciudad Carmín",
+        "Pueblo Lavanda"
+      ],
+      "correcta": "Pueblo Paleta",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_pokemon_general_005",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién es el Profesor Pokémon del Pueblo Paleta?",
+      "opciones": [
+        "El Profesor Elm",
+        "El Profesor Birch",
+        "El Profesor Oak",
+        "El Profesor Juniper"
+      ],
+      "correcta": "El Profesor Oak",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_pokemon_general_006",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cuál es el Pokémon número 1 de la Pokédex?",
+      "opciones": [
+        "Pikachu",
+        "Squirtle",
+        "Charmander",
+        "Bulbasaur"
+      ],
+      "correcta": "Bulbasaur",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_pokemon_general_007",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cuál es el Pokémon número 150 de la Pokédex?",
+      "opciones": [
+        "Mewtwo",
+        "Mew",
+        "Articuno",
+        "Dragonite"
+      ],
+      "correcta": "Mewtwo",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_pokemon_general_008",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿De qué tipos es Charizard?",
+      "opciones": [
+        "Fuego y Tierra",
+        "Fuego y Volador",
+        "Fuego y Dragón",
+        "Volador y Planta"
+      ],
+      "correcta": "Fuego y Volador",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_pokemon_general_009",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿En qué evoluciona Magikarp?",
+      "opciones": [
+        "Milotic",
+        "Feebas",
+        "Gyarados",
+        "Seaking"
+      ],
+      "correcta": "Gyarados",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_pokemon_general_010",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué piedra hace evolucionar a Eevee en Vaporeon?",
+      "opciones": [
+        "La Piedra Fuego",
+        "La Piedra Hoja",
+        "La Piedra Trueno",
+        "La Piedra Agua"
+      ],
+      "correcta": "La Piedra Agua",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_pokemon_general_011",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿En qué evoluciona Eevee con la Piedra Fuego?",
+      "opciones": [
+        "Flareon",
+        "Vaporeon",
+        "Jolteon",
+        "Espeon"
+      ],
+      "correcta": "Flareon",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_pokemon_general_012",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿De qué tipos es Gengar?",
+      "opciones": [
+        "Fantasma y Psíquico",
+        "Fantasma y Veneno",
+        "Oscuro y Veneno",
+        "Fantasma y Fuego"
+      ],
+      "correcta": "Fantasma y Veneno",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_pokemon_general_013",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué le gusta hacer a Snorlax todo el tiempo?",
+      "opciones": [
+        "Nadar",
+        "Correr",
+        "Dormir",
+        "Volar"
+      ],
+      "correcta": "Dormir",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_pokemon_general_014",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿De qué tipo es Psyduck?",
+      "opciones": [
+        "Psíquico",
+        "Pato volador",
+        "Tierra",
+        "Agua"
+      ],
+      "correcta": "Agua",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_pokemon_general_015",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quiénes son los villanos que persiguen a Pikachu en el anime?",
+      "opciones": [
+        "El Equipo Rocket",
+        "El Equipo Aqua",
+        "El Equipo Magma",
+        "El Equipo Galaxia"
+      ],
+      "correcta": "El Equipo Rocket",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_pokemon_general_016",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cuál de estos es uno de los Pokémon iniciales de Kanto?",
+      "opciones": [
+        "Pikachu",
+        "Squirtle",
+        "Pidgey",
+        "Zubat"
+      ],
+      "correcta": "Squirtle",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_pokemon_general_017",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿De qué tipo es Bulbasaur?",
+      "opciones": [
+        "Planta y Tierra",
+        "Agua y Veneno",
+        "Planta y Veneno",
+        "Planta y Fuego"
+      ],
+      "correcta": "Planta y Veneno",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_pokemon_general_018",
+      "tematica": "Anime",
+      "subtematica": "Pokémon",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué Pokémon evoluciona de Charmander?",
+      "opciones": [
+        "Charizard directo",
+        "Charmander no evoluciona",
+        "Charbok",
+        "Charmeleon"
+      ],
+      "correcta": "Charmeleon",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "anime_mha_denki-kaminari_124",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Denki Kaminari",
+        "Hanta Sero",
+        "Kyoka Jiro",
+        "Kosei Tsuburaba"
+      ],
+      "correcta": "Denki Kaminari",
+      "media_url": "/questions/anime/my-hero-academia/denki-kaminari.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "anime_mha_kyora-jiro_125",
+      "tematica": "Anime",
+      "subtematica": "My Hero Academia",
+      "tipo": "Identificar personaje",
+      "enunciado": "¿Quién es este personaje?",
+      "opciones": [
+        "Kyoka Jiro",
+        "Denki Kaminari",
+        "Momo Yaoyorozu",
+        "Ochaco Uraraka"
+      ],
+      "correcta": "Kyoka Jiro",
+      "media_url": "/questions/anime/my-hero-academia/kyora-jiro.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "musica_reggaeton_bailando_616",
+      "tematica": "Música",
+      "subtematica": "Reggaeton",
+      "tipo": "Identificar canción",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Bailando",
+        "Despacito",
+        "Felices los 4",
+        "Mi Gente"
+      ],
+      "correcta": "Bailando",
+      "media_url": "/questions/musica/reggaeton/bailando.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_reggaeton_envolver_617",
+      "tematica": "Música",
+      "subtematica": "Reggaeton",
+      "tipo": "Identificar canción",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "La Bachata",
+        "Envolver",
+        "Tití Me Preguntó",
+        "Hawái"
+      ],
+      "correcta": "Envolver",
+      "media_url": "/questions/musica/reggaeton/envolver.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_reggaeton_la_bachata_618",
+      "tematica": "Música",
+      "subtematica": "Reggaeton",
+      "tipo": "Identificar canción",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Envolver",
+        "Provenza",
+        "La Bachata",
+        "El Merengue"
+      ],
+      "correcta": "La Bachata",
+      "media_url": "/questions/musica/reggaeton/la-bachata.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_reggaeton_me_porto_bonito_619",
+      "tematica": "Música",
+      "subtematica": "Reggaeton",
+      "tipo": "Identificar canción",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Yonaguni",
+        "Ojitos Lindos",
+        "Tití Me Preguntó",
+        "Me Porto Bonito"
+      ],
+      "correcta": "Me Porto Bonito",
+      "media_url": "/questions/musica/reggaeton/me-porto-bonito.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_reggaeton_moscow_mule_620",
+      "tematica": "Música",
+      "subtematica": "Reggaeton",
+      "tipo": "Identificar canción",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Moscow Mule",
+        "La Noche de Anoche",
+        "Efecto",
+        "Un Verano Sin Ti"
+      ],
+      "correcta": "Moscow Mule",
+      "media_url": "/questions/musica/reggaeton/moscow-mule.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_reggaeton_taki_taki_621",
+      "tematica": "Música",
+      "subtematica": "Reggaeton",
+      "tipo": "Identificar canción",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Con Calma",
+        "Taki Taki",
+        "China",
+        "La Llevo Al Cielo"
+      ],
+      "correcta": "Taki Taki",
+      "media_url": "/questions/musica/reggaeton/taki-taki.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_pop_espresso_622",
+      "tematica": "Música",
+      "subtematica": "Pop",
+      "tipo": "Identificar canción",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Please Please Please",
+        "Good Luck, Babe!",
+        "Espresso",
+        "Taste"
+      ],
+      "correcta": "Espresso",
+      "media_url": "/questions/musica/pop/espresso.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_clasica_dies_irae_623",
+      "tematica": "Música",
+      "subtematica": "Clásica",
+      "tipo": "Identificar pieza",
+      "enunciado": "¿Cómo se llama esta pieza clásica?",
+      "opciones": [
+        "Rondo alla Turca",
+        "El Danubio Azul",
+        "Für Elise",
+        "Dies Irae"
+      ],
+      "correcta": "Dies Irae",
+      "media_url": "/questions/musica/musica-clasica/dies-irae.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_clasica_nocturne_op9_no2_624",
+      "tematica": "Música",
+      "subtematica": "Clásica",
+      "tipo": "Identificar pieza",
+      "enunciado": "¿Cómo se llama esta pieza clásica?",
+      "opciones": [
+        "Nocturno Op. 9 n.º 2",
+        "Claro de Luna PC",
+        "Für Elise",
+        "La Primavera"
+      ],
+      "correcta": "Nocturno Op. 9 n.º 2",
+      "media_url": "/questions/musica/musica-clasica/nocturne-op9-no2.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "cine_shrek_general_001",
+      "tematica": "Cine",
+      "subtematica": "Shrek",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién es el protagonista de Shrek?",
+      "opciones": [
+        "Burro",
+        "Fiona",
+        "Lord Farquaad",
+        "Shrek"
+      ],
+      "correcta": "Shrek",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_shrek_general_002",
+      "tematica": "Cine",
+      "subtematica": "Shrek",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué clase de criatura es Shrek?",
+      "opciones": [
+        "Un ogro",
+        "Un trol",
+        "Un gigante",
+        "Un enano"
+      ],
+      "correcta": "Un ogro",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_shrek_general_003",
+      "tematica": "Cine",
+      "subtematica": "Shrek",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Dónde vive Shrek al comienzo de la película?",
+      "opciones": [
+        "En un castillo",
+        "En un pantano",
+        "En la ciudad de Duloc",
+        "En un molino viejo"
+      ],
+      "correcta": "En un pantano",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_shrek_general_004",
+      "tematica": "Cine",
+      "subtematica": "Shrek",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién desterró a las criaturas de cuentos al pantano de Shrek?",
+      "opciones": [
+        "El Rey Arturo",
+        "El Hada Madrina",
+        "Lord Farquaad",
+        "Rumpelstiltskin"
+      ],
+      "correcta": "Lord Farquaad",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_shrek_general_005",
+      "tematica": "Cine",
+      "subtematica": "Shrek",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién gobierna la ciudad de Duloc?",
+      "opciones": [
+        "El Rey Harold",
+        "Shrek",
+        "El Gato con Botas",
+        "Lord Farquaad"
+      ],
+      "correcta": "Lord Farquaad",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_shrek_general_006",
+      "tematica": "Cine",
+      "subtematica": "Shrek",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué pide Lord Farquaad a cambio de devolverle el pantano a Shrek?",
+      "opciones": [
+        "Que rescate a la princesa Fiona",
+        "Que le entregue a Burro",
+        "Que le construya un castillo",
+        "Que le traiga oro"
+      ],
+      "correcta": "Que rescate a la princesa Fiona",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_shrek_general_007",
+      "tematica": "Cine",
+      "subtematica": "Shrek",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué peculiaridad tiene la princesa Fiona?",
+      "opciones": [
+        "Duerme cien años",
+        "Al caer el sol se convierte en ogra",
+        "No puede salir del castillo",
+        "Habla solo con animales"
+      ],
+      "correcta": "Al caer el sol se convierte en ogra",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_shrek_general_008",
+      "tematica": "Cine",
+      "subtematica": "Shrek",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Quién acompaña a Shrek en la misión al castillo?",
+      "opciones": [
+        "El Gato con Botas",
+        "Pinocho",
+        "Burro",
+        "Jengibre"
+      ],
+      "correcta": "Burro",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_shrek_general_009",
+      "tematica": "Cine",
+      "subtematica": "Shrek",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Cómo se llama la dragona que protege a Fiona?",
+      "opciones": [
+        "Elizabeth",
+        "Saphira",
+        "Norberta",
+        "La Dragona"
+      ],
+      "correcta": "La Dragona",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_shrek_general_010",
+      "tematica": "Cine",
+      "subtematica": "Shrek",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Con quién se casa Shrek al final de la primera película?",
+      "opciones": [
+        "Con la princesa Fiona",
+        "Con la Reina Lilian",
+        "Con la Dragona",
+        "Con nadie"
+      ],
+      "correcta": "Con la princesa Fiona",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_shrek_general_011",
+      "tematica": "Cine",
+      "subtematica": "Shrek",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué personaje usa botas y un sable?",
+      "opciones": [
+        "Pinocho",
+        "El Gato con Botas",
+        "Los Tres Cerditos",
+        "El Hombre de Jengibre"
+      ],
+      "correcta": "El Gato con Botas",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "cine_shrek_general_012",
+      "tematica": "Cine",
+      "subtematica": "Shrek",
+      "tipo": "Preguntas generales",
+      "enunciado": "¿Qué tipo de personajes invaden el pantano de Shrek?",
+      "opciones": [
+        "Dinosaurios",
+        "Extraterrenales",
+        "Criaturas de cuentos de hadas",
+        "Robot"
+      ],
+      "correcta": "Criaturas de cuentos de hadas",
+      "media_url": "",
+      "media_type": "text"
+    },
+    {
+      "id": "geografia_africa_burundi_039",
+      "tematica": "Geografía",
+      "subtematica": "África",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Burundi?",
+      "opciones": [
+        "Kigali",
+        "Dodoma",
+        "Juba",
+        "Gitega"
+      ],
+      "correcta": "Gitega",
+      "media_url": "/questions/geografia/africa/burundi.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_africa_chad_040",
+      "tematica": "Geografía",
+      "subtematica": "África",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Chad?",
+      "opciones": [
+        "N’Djamena",
+        "Niamey",
+        "Bamako",
+        "Jartum"
+      ],
+      "correcta": "N’Djamena",
+      "media_url": "/questions/geografia/africa/chad.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_africa_egipto_041",
+      "tematica": "Geografía",
+      "subtematica": "África",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Egipto?",
+      "opciones": [
+        "Alejandría",
+        "El Cairo",
+        "Guiza",
+        "Luxor"
+      ],
+      "correcta": "El Cairo",
+      "media_url": "/questions/geografia/africa/egipto.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "musica_rock_boulevard_of_broken_dreams_625",
+      "tematica": "Música",
+      "subtematica": "Rock",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Creep",
+        "Enter Sandman",
+        "Boulevard of Broken Dreams",
+        "The Final Countdown"
+      ],
+      "correcta": "Boulevard of Broken Dreams",
+      "media_url": "/questions/musica/rock/boulevard-of-broken-dreams.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_rock_creep_626",
+      "tematica": "Música",
+      "subtematica": "Rock",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Boulevard of Broken Dreams",
+        "Otherside",
+        "Toxicity",
+        "Creep"
+      ],
+      "correcta": "Creep",
+      "media_url": "/questions/musica/rock/creep.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_rock_enter_sandman_627",
+      "tematica": "Música",
+      "subtematica": "Rock",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Enter Sandman",
+        "Master of Puppets",
+        "The Final Countdown",
+        "Chop Suey!"
+      ],
+      "correcta": "Enter Sandman",
+      "media_url": "/questions/musica/rock/enter-sandman.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_rock_its_my_life_628",
+      "tematica": "Música",
+      "subtematica": "Rock",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Boulevard of Broken Dreams",
+        "It’s My Life",
+        "Creep",
+        "Enter Sandman"
+      ],
+      "correcta": "It’s My Life",
+      "media_url": "/questions/musica/rock/its-my-life.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "musica_rock_the_final_countdown_629",
+      "tematica": "Música",
+      "subtematica": "Rock",
+      "tipo": "Canción / Artista / Álbum",
+      "enunciado": "¿Qué canción es esta?",
+      "opciones": [
+        "Enter Sandman",
+        "It’s My Life",
+        "The Final Countdown",
+        "Master of Puppets"
+      ],
+      "correcta": "The Final Countdown",
+      "media_url": "/questions/musica/rock/the-final-countdown.mp3",
+      "media_type": "audio"
+    },
+    {
+      "id": "geografia_africa_niger_042",
+      "tematica": "Geografía",
+      "subtematica": "África",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Níger?",
+      "opciones": [
+        "Bamako",
+        "Dakar",
+        "Lomé",
+        "Niamey"
+      ],
+      "correcta": "Niamey",
+      "media_url": "/questions/geografia/africa/niger.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_africa_nigeria_043",
+      "tematica": "Geografía",
+      "subtematica": "África",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Nigeria?",
+      "opciones": [
+        "Abuya",
+        "Lagos",
+        "Accra",
+        "Nairobi"
+      ],
+      "correcta": "Abuya",
+      "media_url": "/questions/geografia/africa/nigeria.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_africa_senegal_044",
+      "tematica": "Geografía",
+      "subtematica": "África",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Senegal?",
+      "opciones": [
+        "Bamako",
+        "Dakar",
+        "Conakri",
+        "Niamey"
+      ],
+      "correcta": "Dakar",
+      "media_url": "/questions/geografia/africa/senegal.jpg",
+      "media_type": "image"
+    },
+    {
+      "id": "geografia_africa_togo_045",
+      "tematica": "Geografía",
+      "subtematica": "África",
+      "tipo": "Capital",
+      "enunciado": "¿Cuál es la capital de Togo?",
+      "opciones": [
+        "Cotonú",
+        "Accra",
+        "Lomé",
+        "Uagadugú"
+      ],
+      "correcta": "Lomé",
+      "media_url": "/questions/geografia/africa/togo.jpg",
       "media_type": "image"
     }
   ]

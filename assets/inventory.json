@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-23",
-  "totalFiles": 238,
+  "updated": "2026-12-30",
+  "totalFiles": 261,
   "categories": {
     "audio_menu": {
       "path": "assets/audio/",
@@ -50,19 +50,17 @@
     },
     "geografia": {
       "path": "assets/questions/geografia/",
-      "count": 31,
+      "count": 38,
       "desglose": {
         "europa": 9,
-        "africa": 5,
+        "africa": 12,
         "asia": 6,
         "america": 7,
         "oceania": 4
       },
       "faltantes": [
         "Canadá",
-        "Egipto",
         "Kenia",
-        "Nigeria",
         "Australia",
         "Fiyi"
       ],
@@ -70,10 +68,10 @@
     },
     "anime": {
       "path": "assets/questions/anime/",
-      "count": 47,
+      "count": 49,
       "desglose": {
         "pokemon": 14,
-        "my-hero-academia": 9,
+        "my-hero-academia": 11,
         "jujutsu-kaisen": 10,
         "demon-slayer": 14,
         "uma-musume": 0,
@@ -145,13 +143,13 @@
     },
     "musica": {
       "path": "assets/questions/musica/",
-      "count": 44,
+      "count": 58,
       "desglose": {
-        "musica-clasica": 8,
+        "musica-clasica": 10,
         "phonk": 10,
-        "pop": 10,
-        "reggaeton": 9,
-        "rock": 7
+        "pop": 11,
+        "reggaeton": 15,
+        "rock": 12
       },
       "faltantes": [
         "Más audios de 5s para todas las subcategorías"
