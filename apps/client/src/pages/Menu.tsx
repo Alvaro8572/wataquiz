@@ -23,6 +23,7 @@ const DEFAULT_CONFIG = {
     respuestas_locas: 0,
     combostreak: 0,
     papa_caliente: 1,
+    casino: 0,
   },
   modo: "clasico",
   orden: ["preguntas", "papa_caliente"],
@@ -63,6 +64,13 @@ const MINIGAMES = [
     tag: "Explota · supervivencia",
     text: "Quien tiene la papa responde; si acierta se la pasa al siguiente y si falla explota y queda fuera de la ronda. El cronómetro general de la ronda dura 30 s y no se reinicia al pasar la papa.",
     score: "Último en pie: +20 pts",
+  },
+  {
+    icon: "🎰",
+    name: "Casino",
+    tag: "WataCoins · 5 sub-juegos",
+    text: "Cada jugador arranca con 100 WataCoins. En cada ronda todos votan cuál de los 5 sub-juegos se juega (Ruleta de Puntos, 21 Preguntas, Dados del Destino, Contra el Reloj o Todo o Nada), el ganador se juega una ronda completa y todos los jugadores participan una vez; si hay empate se elige al azar entre los más votados.",
+    score: "Al final: 5 WC = 1 pt (se trunca la coma)",
   },
 ];
 

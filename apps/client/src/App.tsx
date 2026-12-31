@@ -7,6 +7,7 @@ import { PapaCalienteGame } from "./pages/PapaCaliente";
 import { ComboStreakGame } from "./pages/ComboStreak";
 import { RespuestasLocasGame } from "./pages/RespuestasLocas";
 import { ImpostorGame } from "./pages/Impostor";
+import { CasinoGame } from "./pages/Casino";
 import { LeaderboardScreen } from "./pages/Leaderboard";
 import { DebugPowerUpPanel } from "./components/DebugPowerUpPanel";
 import { PointFxLayer } from "./components/PointFxLayer";
@@ -171,6 +172,7 @@ export default function App() {
         if (currentMinigame === "respuestas_locas")
           return <RespuestasLocasGame />;
         if (currentMinigame === "impostor") return <ImpostorGame />;
+        if (currentMinigame === "casino") return <CasinoGame />;
         return <ComingSoon title={currentMinigame ?? "Minijuego"} />;
       case "leaderboard":
         return <LeaderboardScreen />;

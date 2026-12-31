@@ -65,6 +65,25 @@ import {
   type ComboStreakReason,
 } from "./games/combo-streak";
 import {
+  allCasinoVotesCast,
+  answerCasinoQuestion,
+  beginCasinoRound,
+  buildCasinoPodium,
+  casinoWcToPoints,
+  chooseCasinoRelojTier,
+  chooseCasinoRuletaCell,
+  createCasinoPayload,
+  decideCasino,
+  getCasinoQuestionTimerMs,
+  getRelojTier,
+  resolveCasinoVoting,
+  startCasinoAttempt,
+  submitCasinoVote,
+  CASINO_VOTING_MS,
+  type CasinoPayload,
+  type CasinoReveal,
+} from "./games/casino";
+import {
   createRespuestasPayload,
   loadRespuestasPrompts,
   pickRespuestasPrompt,
@@ -339,6 +358,11 @@ function processSessionLeave(sessionId: string): void {
   if (result.remaining.length > 0 && result.papaHolderLeft) {
     handlePapaPlayerLeft(result.roomId);
   }
+  if (result.remaining.length > 0 && result.casinoActiveLeft) {
+    void handleCasinoActivePlayerLeft(result.roomId);
+  } else if (result.remaining.length > 0 && result.casinoVotingLeft) {
+    void handleCasinoVotingPlayerLeft(result.roomId);
+  }
 
   const rematch = rematchStates.get(result.roomId);
   if (rematch && result.remaining.length > 0) {
@@ -443,6 +467,10 @@ const PAPA_ROUND_END_DELAY_MS = 1800;
 const COMBO_CATEGORY_MS = 1800;
 const COMBO_REVEAL_MS = 2200;
 const COMBO_FIRST_ROUND_DELAY_MS = 600;
+// Casino timings: initial mount delay, reveal after turn-ending answer, podium hold.
+const CASINO_FIRST_TURN_DELAY_MS = 600;
+const CASINO_REVEAL_MS = 2200;
+const CASINO_PODIUM_MS = 4000;
 // Respuestas locas timings: first mount delay and reveal after voting.
 const RESPUESTAS_FIRST_DELAY_MS = 600;
 const RESPUESTAS_REVEAL_MS = 5000;
@@ -455,6 +483,7 @@ const IMPLEMENTED_MINIGAMES = new Set<string>([
   "combostreak",
   "respuestas_locas",
   "impostor",
+  "casino",
 ]);
 
 interface RematchState {
@@ -942,7 +971,8 @@ async function advanceAfterLeaderboard(roomId: string): Promise<void> {
     next === "papa_caliente" ||
     next === "combostreak" ||
     next === "respuestas_locas" ||
-    next === "impostor"
+    next === "impostor" ||
+    next === "casino"
   ) {
     clearRoomTimer(roomId);
     clearGameSyncState(roomId);
@@ -2238,6 +2268,515 @@ async function endPapaCaliente(roomId: string): Promise<void> {
 
   setRoomTimer(roomId, LEADERBOARD_MS, () => {
     void advanceAfterLeaderboard(roomId);
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/*  Casino: flujo completo                                            */
+/* ------------------------------------------------------------------ */
+
+let casinoBankCache: ReturnType<typeof loadEligibleBank> | null = null;
+
+function getCasinoBank(roomId: string): ReturnType<typeof loadEligibleBank> {
+  if (!casinoBankCache) casinoBankCache = loadEligibleBank();
+  return filterEligibleBankByTematicas(
+    casinoBankCache,
+    getSelectedTematicas(roomId)
+  );
+}
+
+interface CasinoContext {
+  memory: RoomMemory;
+  gameState: GameState;
+  payload: CasinoPayload;
+}
+
+function getCasinoContext(roomId: string): CasinoContext | null {
+  const memory = getRoom(roomId);
+  if (!memory || !memory.gameState) return null;
+  if (memory.gameState.current_minigame !== "casino") return null;
+
+  const raw = memory.gameState.payload_json as any;
+  if (!raw || typeof raw !== "object" || !Array.isArray(raw.turnOrder)) {
+    return null;
+  }
+  if (!raw.coinsByPlayer || typeof raw.coinsByPlayer !== "object") {
+    raw.coinsByPlayer = {};
+  }
+  if (!Array.isArray(raw.usedQuestionIds)) raw.usedQuestionIds = [];
+  if (typeof raw.turnIndex !== "number") raw.turnIndex = 0;
+  if (typeof raw.roundIndex !== "number") raw.roundIndex = 0;
+  if (typeof raw.totalRounds !== "number") {
+    raw.totalRounds = Math.max(1, raw.roundIndex + 1);
+  }
+
+  return {
+    memory,
+    gameState: memory.gameState,
+    payload: raw as CasinoPayload,
+  };
+}
+
+function getCasinoVotingRemainingMs(payload: CasinoPayload): number {
+  if (payload.phase !== "voting") return 0;
+  const endsAt = payload.timerEndsAt ? Date.parse(payload.timerEndsAt) : NaN;
+  if (!Number.isFinite(endsAt)) return CASINO_VOTING_MS;
+  return Math.max(0, endsAt - Date.now());
+}
+
+function buildCasinoRoundStartEvent(
+  payload: CasinoPayload,
+  votingRemainingMs?: number
+) {
+  return {
+    minigame: "casino",
+    phase: payload.phase,
+    round: (payload.roundIndex ?? 0) + 1,
+    totalRounds: payload.totalRounds,
+    turn: payload.activePlayerId ?? null,
+    turn_number: (payload.turnIndex ?? 0) + 1,
+    turn_total: payload.turnOrder.length,
+    coins: { ...payload.coinsByPlayer },
+    pendingChoice: payload.pendingChoice ?? null,
+    subgame: payload.subgame ?? null,
+    roundSubgame: payload.roundSubgame ?? null,
+    votes: { ...(payload.votes ?? {}) },
+    timer_ms:
+      payload.phase === "voting"
+        ? Math.max(
+            0,
+            votingRemainingMs ?? getCasinoVotingRemainingMs(payload)
+          )
+        : null,
+  };
+}
+
+function buildCasinoQuestionEvent(payload: CasinoPayload, timerMs: number) {
+  const question = payload.currentQuestion!;
+  const cards = payload.veintiunaCards ?? [];
+  const reloj = payload.relojTier
+    ? getRelojTier(payload.relojTier)
+    : null;
+  return {
+    minigame: "casino",
+    subgame: payload.subgame,
+    id: question.id,
+    tematica: question.tematica,
+    subtematica: question.subtematica,
+    tipo: question.tipo,
+    enunciado: question.enunciado,
+    opciones: payload.options ?? question.opciones,
+    media_url: question.media_url,
+    media_type: question.media_type,
+    timer_ms: timerMs,
+    turn: payload.activePlayerId ?? null,
+    round: (payload.roundIndex ?? 0) + 1,
+    total_rounds: payload.totalRounds,
+    turn_number: (payload.turnIndex ?? 0) + 1,
+    turn_total: payload.turnOrder.length,
+    coins: { ...payload.coinsByPlayer },
+    dado: payload.dado ?? null,
+    ruletaCellId: payload.ruletaCellId ?? null,
+    ruletaValue: payload.ruletaValue ?? null,
+    relojTier: reloj?.tier ?? payload.relojTier ?? null,
+    relojSeconds: reloj?.seconds ?? null,
+    veintiunaCards: [...cards],
+    veintiunaPot: cards.reduce((sum, value) => sum + value, 0),
+    todoPot: payload.todoPot ?? null,
+  };
+}
+
+function buildCasinoRevealEvent(reveal: CasinoReveal) {
+  return {
+    minigame: "casino",
+    ...reveal,
+    coinsByPlayer: { ...reveal.coinsByPlayer },
+  };
+}
+
+async function startCasinoGame(roomId: string): Promise<void> {
+  const memory = getRoom(roomId);
+  if (!memory || !memory.gameState) return;
+  if (memory.gameState.current_minigame !== "casino") return;
+
+  clearRoomTimer(roomId);
+  clearGameSyncState(roomId);
+
+  const bank = getCasinoBank(roomId);
+  const ids = Array.from(memory.players.keys());
+  const roundsPerPlayer = Math.max(
+    1,
+    memory.room.config.repeticiones.casino ?? 0
+  );
+  const payload = createCasinoPayload(ids, roundsPerPlayer);
+  memory.gameState.payload_json = payload as any;
+  memory.gameState.current_round = 1;
+  memory.gameState.phase = "minigame";
+  memory.gameState.timer_ends_at = undefined;
+
+  if (ids.length === 0 || bank.groups.length === 0) {
+    payload.phase = "ended";
+    payload.completed = true;
+    payload.turnOrder = [];
+    payload.totalRounds = 0;
+    await endCasino(roomId);
+    return;
+  }
+
+  void persistGameState(roomId);
+  setRoomTimer(roomId, CASINO_FIRST_TURN_DELAY_MS, () => {
+    void startCasinoRound(roomId, 0);
+  });
+}
+
+async function startCasinoRound(
+  roomId: string,
+  roundIndex: number
+): Promise<void> {
+  const ctx = getCasinoContext(roomId);
+  if (!ctx) return;
+  const { memory, gameState, payload } = ctx;
+
+  clearRoomTimer(roomId);
+  clearGameSyncState(roomId);
+
+  if (roundIndex >= payload.totalRounds) {
+    await endCasino(roomId);
+    return;
+  }
+  const playerIds = Array.from(memory.players.keys());
+  if (!beginCasinoRound(payload, playerIds, roundIndex)) {
+    await endCasino(roomId);
+    return;
+  }
+
+  gameState.current_round = roundIndex + 1;
+  gameState.phase = "minigame";
+  const now = Date.now();
+  payload.timerMs = CASINO_VOTING_MS;
+  payload.timerEndsAt = new Date(now + CASINO_VOTING_MS).toISOString();
+  gameState.timer_ends_at = payload.timerEndsAt;
+  void persistGameState(roomId);
+
+  io.to(roomId).emit(
+    "game:roundStart",
+    buildCasinoRoundStartEvent(payload, CASINO_VOTING_MS)
+  );
+
+  const deadlineIso = payload.timerEndsAt;
+  setRoomTimer(roomId, CASINO_VOTING_MS, () => {
+    const current = getCasinoContext(roomId);
+    if (!current || current.payload.phase !== "voting") return;
+    if (current.payload.timerEndsAt !== deadlineIso) return;
+    void resolveCasinoVotingTurn(roomId);
+  });
+}
+
+async function resolveCasinoVotingTurn(roomId: string): Promise<void> {
+  const ctx = getCasinoContext(roomId);
+  if (!ctx) return;
+  const { memory, gameState, payload } = ctx;
+  if (payload.phase !== "voting") return;
+
+  clearRoomTimer(roomId);
+  payload.timerEndsAt = undefined;
+  payload.timerMs = undefined;
+  gameState.timer_ends_at = undefined;
+
+  const voterIds = Array.from(memory.players.keys());
+  const bank = getCasinoBank(roomId);
+  const outcome = resolveCasinoVoting(payload, voterIds, bank);
+  if (!outcome.ok) {
+    await endCasino(roomId);
+    return;
+  }
+
+  void persistGameState(roomId);
+  if (outcome.kind === "question") {
+    emitCasinoQuestion(roomId);
+  } else {
+    io.to(roomId).emit("game:roundStart", buildCasinoRoundStartEvent(payload));
+  }
+}
+
+function emitCasinoQuestion(roomId: string): void {
+  const ctx = getCasinoContext(roomId);
+  if (!ctx) return;
+  const { gameState, payload } = ctx;
+  if (payload.phase !== "question" || !payload.currentQuestion) return;
+
+  const timerMs = payload.timerMs ?? getCasinoQuestionTimerMs(payload);
+  const now = Date.now();
+  payload.questionStartedAt = now;
+  payload.timerMs = timerMs;
+  payload.timerEndsAt = new Date(now + timerMs).toISOString();
+  gameState.timer_ends_at = payload.timerEndsAt;
+  void persistGameState(roomId);
+
+  io.to(roomId).emit(
+    "game:question",
+    buildCasinoQuestionEvent(payload, timerMs)
+  );
+
+  const questionId = payload.currentQuestion.id;
+  const deadlineIso = payload.timerEndsAt;
+  setRoomTimer(roomId, timerMs, () => {
+    const timeoutCtx = getCasinoContext(roomId);
+    if (!timeoutCtx) return;
+    const timeoutPayload = timeoutCtx.payload;
+    if (timeoutPayload.phase !== "question") return;
+    if (!timeoutPayload.currentQuestion) return;
+    if (timeoutPayload.currentQuestion.id !== questionId) return;
+    if (timeoutPayload.timerEndsAt !== deadlineIso) return;
+    void resolveCasinoAnswer(roomId, { answer: "", timedOut: true });
+  });
+}
+
+async function resolveCasinoAnswer(
+  roomId: string,
+  options: { playerId?: string; answer: string; timedOut?: boolean }
+): Promise<CasinoReveal | null> {
+  clearRoomTimer(roomId);
+
+  const ctx = getCasinoContext(roomId);
+  if (!ctx) return null;
+  const { gameState, payload } = ctx;
+  if (payload.phase !== "question") return null;
+
+  const activePlayerId = payload.activePlayerId;
+  if (!payload.currentQuestion || !activePlayerId) return null;
+  if (options.playerId && options.playerId !== activePlayerId) return null;
+
+  const timedOut = Boolean(options.timedOut);
+  const answer = timedOut ? "" : options.answer;
+  const outcome = answerCasinoQuestion(payload, answer, timedOut);
+  if (!outcome.ok) return null;
+
+  const reveal = outcome.reveal;
+  payload.timerEndsAt = undefined;
+  payload.timerMs = undefined;
+  gameState.timer_ends_at = undefined;
+
+  if (outcome.next === "decision") {
+    payload.phase = "decision";
+    payload.revealEndsAt = undefined;
+    void persistGameState(roomId);
+    io.to(roomId).emit("game:reveal", buildCasinoRevealEvent(reveal));
+    return reveal;
+  }
+
+  payload.phase = "reveal";
+  const revealEndsAt = new Date(Date.now() + CASINO_REVEAL_MS).toISOString();
+  payload.revealEndsAt = revealEndsAt;
+  void persistGameState(roomId);
+  io.to(roomId).emit("game:reveal", buildCasinoRevealEvent(reveal));
+
+  setRoomTimer(roomId, CASINO_REVEAL_MS, () => {
+    const current = getCasinoContext(roomId);
+    if (!current || current.payload.phase !== "reveal") return;
+    if (current.payload.revealEndsAt !== revealEndsAt) return;
+    void advanceCasinoAttempt(roomId);
+  });
+
+  return reveal;
+}
+
+async function applyCasinoDecision(
+  roomId: string,
+  decision: string
+): Promise<{ ok: boolean; error?: string }> {
+  const ctx = getCasinoContext(roomId);
+  if (!ctx) return { ok: false, error: "No hay partida de Casino activa" };
+  const { gameState, payload } = ctx;
+  if (payload.phase !== "decision") {
+    return { ok: false, error: "No hay decisión pendiente" };
+  }
+
+  const bank = getCasinoBank(roomId);
+  const outcome = decideCasino(payload, decision, bank);
+  if (!outcome.ok) return { ok: false, error: outcome.error };
+
+  if (outcome.kind === "question") {
+    payload.timerEndsAt = undefined;
+    gameState.timer_ends_at = undefined;
+    void persistGameState(roomId);
+    emitCasinoQuestion(roomId);
+    return { ok: true };
+  }
+
+  const reveal = outcome.reveal;
+  gameState.timer_ends_at = undefined;
+  payload.phase = "reveal";
+  const revealEndsAt = new Date(Date.now() + CASINO_REVEAL_MS).toISOString();
+  payload.revealEndsAt = revealEndsAt;
+  void persistGameState(roomId);
+  io.to(roomId).emit("game:reveal", buildCasinoRevealEvent(reveal));
+
+  setRoomTimer(roomId, CASINO_REVEAL_MS, () => {
+    const current = getCasinoContext(roomId);
+    if (!current || current.payload.phase !== "reveal") return;
+    if (current.payload.revealEndsAt !== revealEndsAt) return;
+    void advanceCasinoAttempt(roomId);
+  });
+
+  return { ok: true };
+}
+
+async function advanceCasinoAttempt(roomId: string): Promise<void> {
+  const ctx = getCasinoContext(roomId);
+  if (!ctx) return;
+  if (ctx.payload.phase === "ended") return;
+  clearRoomTimer(roomId);
+  const { payload } = ctx;
+  const nextIndex = (payload.turnIndex ?? 0) + 1;
+  if (nextIndex < payload.turnOrder.length) {
+    const outcome = startCasinoAttempt(
+      payload,
+      nextIndex,
+      getCasinoBank(roomId)
+    );
+    if (!outcome.ok) {
+      await endCasino(roomId);
+      return;
+    }
+    void persistGameState(roomId);
+    if (outcome.kind === "question") {
+      emitCasinoQuestion(roomId);
+    } else {
+      io.to(roomId).emit("game:roundStart", buildCasinoRoundStartEvent(payload));
+    }
+    return;
+  }
+  await startCasinoRound(roomId, (payload.roundIndex ?? 0) + 1);
+}
+
+async function handleCasinoActivePlayerLeft(roomId: string): Promise<void> {
+  const ctx = getCasinoContext(roomId);
+  if (!ctx) return;
+  const { memory, payload } = ctx;
+  if (payload.phase === "ended") return;
+
+  if (payload.phase === "voting") {
+    const voterIds = Array.from(memory.players.keys());
+    if (voterIds.length === 0) {
+      await endCasino(roomId);
+      return;
+    }
+    if (allCasinoVotesCast(payload.votes, voterIds)) {
+      await resolveCasinoVotingTurn(roomId);
+      return;
+    }
+    if (!payload.activePlayerId || !memory.players.has(payload.activePlayerId)) {
+      const maxIndex = Math.max(0, payload.turnOrder.length - 1);
+      payload.turnIndex = Math.min(Math.max(0, payload.turnIndex ?? 0), maxIndex);
+      payload.activePlayerId = payload.turnOrder[payload.turnIndex];
+    }
+    void persistGameState(roomId);
+    io.to(roomId).emit("game:roundStart", buildCasinoRoundStartEvent(payload));
+    return;
+  }
+
+  clearRoomTimer(roomId);
+  clearGameSyncState(roomId);
+  const nextIndex = Math.max(0, payload.turnIndex ?? 0);
+  if (nextIndex < payload.turnOrder.length) {
+    const outcome = startCasinoAttempt(
+      payload,
+      nextIndex,
+      getCasinoBank(roomId)
+    );
+    if (!outcome.ok) {
+      await endCasino(roomId);
+      return;
+    }
+    void persistGameState(roomId);
+    if (outcome.kind === "question") {
+      emitCasinoQuestion(roomId);
+    } else {
+      io.to(roomId).emit("game:roundStart", buildCasinoRoundStartEvent(payload));
+    }
+    return;
+  }
+  await startCasinoRound(roomId, (payload.roundIndex ?? 0) + 1);
+}
+
+async function handleCasinoVotingPlayerLeft(roomId: string): Promise<void> {
+  const ctx = getCasinoContext(roomId);
+  if (!ctx) return;
+  const { memory, payload } = ctx;
+  if (payload.phase !== "voting") return;
+  const voterIds = Array.from(memory.players.keys());
+  if (voterIds.length === 0) {
+    await endCasino(roomId);
+    return;
+  }
+  if (allCasinoVotesCast(payload.votes, voterIds)) {
+    await resolveCasinoVotingTurn(roomId);
+    return;
+  }
+  if (!payload.activePlayerId || !memory.players.has(payload.activePlayerId)) {
+    const maxIndex = Math.max(0, payload.turnOrder.length - 1);
+    payload.turnIndex = Math.min(Math.max(0, payload.turnIndex ?? 0), maxIndex);
+    payload.activePlayerId = payload.turnOrder[payload.turnIndex];
+  }
+  io.to(roomId).emit("game:roundStart", buildCasinoRoundStartEvent(payload));
+}
+
+async function endCasino(roomId: string): Promise<void> {
+  clearRoomTimer(roomId);
+  const ctx = getCasinoContext(roomId);
+  if (!ctx) return;
+  const { memory, gameState, payload } = ctx;
+
+  payload.phase = "ended";
+  payload.completed = true;
+  payload.timerEndsAt = undefined;
+  payload.revealEndsAt = undefined;
+  payload.currentQuestion = undefined;
+  gameState.timer_ends_at = undefined;
+  clearGameSyncState(roomId);
+  void persistGameState(roomId);
+
+  const playerList = Array.from(memory.players.values()).map((player) => ({
+    session_id: player.session_id,
+    nickname: player.nickname,
+    avatar_id: player.avatar_id,
+  }));
+  const pointsByPlayer: Record<string, number> = {};
+  for (const player of memory.players.values()) {
+    const wc = payload.coinsByPlayer[player.session_id] ?? 0;
+    const points = casinoWcToPoints(wc);
+    pointsByPlayer[player.session_id] = points;
+    if (points !== 0) {
+      void saveScore(roomId, player.session_id, "casino", points);
+    }
+  }
+  const podium = buildCasinoPodium(payload.coinsByPlayer, playerList).map(
+    (entry) => ({
+      ...entry,
+      points: pointsByPlayer[entry.session_id] ?? 0,
+    })
+  );
+
+  io.to(roomId).emit("game:minigameEnd", {
+    minigame: "casino",
+    podium,
+    coins: { ...payload.coinsByPlayer },
+    points: pointsByPlayer,
+  });
+
+  setRoomTimer(roomId, CASINO_PODIUM_MS, async () => {
+    if (!getRoom(roomId)) return;
+    const players = await getLeaderboard(roomId);
+    if (!getRoom(roomId)) return;
+    io.to(roomId).emit("game:leaderboard", {
+      players,
+      duration_ms: LEADERBOARD_MS,
+    });
+    awardPowerUpsAfterMinigame(roomId);
+    setRoomTimer(roomId, LEADERBOARD_MS, () => {
+      void advanceAfterLeaderboard(roomId);
+    });
   });
 }
 
@@ -3595,6 +4134,8 @@ async function startMinigameFlow(roomId: string): Promise<void> {
     await startRespuestasLocasGame(roomId);
   } else if (minigame === "impostor") {
     await startImpostorGame(roomId);
+  } else if (minigame === "casino") {
+    await startCasinoGame(roomId);
   }
 }
 
@@ -3986,6 +4527,99 @@ async function resumeRoomAfterRestart(roomId: string): Promise<void> {
         const current = getRespuestasContext(roomId);
         if (!current || current.payload.phase !== "reveal") return;
         advanceRespuestasRound(roomId);
+      });
+      return;
+    }
+    return;
+  }
+
+  if (gameState.current_minigame === "casino") {
+    const cctx = getCasinoContext(roomId);
+    if (!cctx) {
+      await fallbackRoomToLobby(roomId, memory);
+      return;
+    }
+    const { payload } = cctx;
+    if (payload.phase === "ended") {
+      runOrScheduleResumeTimer(roomId, remainingMs, () => {
+        void advanceAfterLeaderboard(roomId);
+      });
+      return;
+    }
+    if (payload.phase === "voting") {
+      if (remainingMs <= 0) {
+        void resolveCasinoVotingTurn(roomId);
+        return;
+      }
+      const deadlineIso = new Date(Date.now() + remainingMs).toISOString();
+      payload.timerEndsAt = deadlineIso;
+      cctx.gameState.timer_ends_at = deadlineIso;
+      void persistGameState(roomId);
+      broadcastRoomGameSync(roomId);
+      setRoomTimer(roomId, remainingMs, () => {
+        const current = getCasinoContext(roomId);
+        if (!current || current.payload.phase !== "voting") return;
+        if (current.payload.timerEndsAt !== deadlineIso) return;
+        void resolveCasinoVotingTurn(roomId);
+      });
+      return;
+    }
+    if (payload.phase === "choosing" || payload.phase === "decision") {
+      broadcastRoomGameSync(roomId);
+      return;
+    }
+    if (payload.phase === "question") {
+      if (!payload.currentQuestion) {
+        const attempt = startCasinoAttempt(
+          payload,
+          payload.turnIndex ?? 0,
+          getCasinoBank(roomId)
+        );
+        if (!attempt.ok) {
+          await endCasino(roomId);
+          return;
+        }
+        void persistGameState(roomId);
+        if (attempt.kind === "question") emitCasinoQuestion(roomId);
+        else
+          io.to(roomId).emit("game:roundStart", buildCasinoRoundStartEvent(payload));
+        return;
+      }
+      if (remainingMs <= 0) {
+        void resolveCasinoAnswer(roomId, { answer: "", timedOut: true });
+        return;
+      }
+      const deadlineIso = new Date(Date.now() + remainingMs).toISOString();
+      payload.timerEndsAt = deadlineIso;
+      cctx.gameState.timer_ends_at = deadlineIso;
+      void persistGameState(roomId);
+      broadcastRoomGameSync(roomId);
+      const questionId = payload.currentQuestion.id;
+      setRoomTimer(roomId, remainingMs, () => {
+        const current = getCasinoContext(roomId);
+        if (!current) return;
+        const p = current.payload;
+        if (
+          p.phase !== "question" ||
+          p.currentQuestion?.id !== questionId ||
+          p.timerEndsAt !== deadlineIso
+        ) {
+          return;
+        }
+        void resolveCasinoAnswer(roomId, { answer: "", timedOut: true });
+      });
+      return;
+    }
+    if (payload.phase === "reveal") {
+      if (remainingMs <= 0) {
+        void advanceCasinoAttempt(roomId);
+        return;
+      }
+      broadcastRoomGameSync(roomId);
+      setRoomTimer(roomId, remainingMs, () => {
+        const current = getCasinoContext(roomId);
+        if (!current || current.payload.phase !== "reveal") return;
+        void advanceCasinoAttempt(roomId);
       });
       return;
     }
@@ -4432,6 +5066,40 @@ function emitCurrentGameSync(socket: Socket, roomId: string): void {
     return;
   }
 
+  if (memory?.gameState?.current_minigame === "casino") {
+    const cctx = getCasinoContext(roomId);
+    if (!cctx) return;
+    const { payload } = cctx;
+    if (payload.phase === "ended") return;
+
+    socket.emit("game:roundStart", buildCasinoRoundStartEvent(payload));
+
+    if (payload.phase === "question" && payload.currentQuestion) {
+      const now = Date.now();
+      const endsAt = payload.timerEndsAt
+        ? Date.parse(payload.timerEndsAt)
+        : (payload.questionStartedAt ?? now) +
+          (payload.timerMs ?? getCasinoQuestionTimerMs(payload));
+      const remainingMs = Math.max(0, endsAt - now);
+      if (remainingMs > 0) {
+        socket.emit(
+          "game:question",
+          buildCasinoQuestionEvent(payload, remainingMs)
+        );
+      }
+    } else if (payload.phase === "decision" && payload.lastReveal) {
+      socket.emit("game:reveal", buildCasinoRevealEvent(payload.lastReveal));
+    } else if (payload.phase === "reveal" && payload.lastReveal) {
+      const endsAt = payload.revealEndsAt
+        ? Date.parse(payload.revealEndsAt)
+        : Date.now();
+      if (Date.now() <= endsAt + 500) {
+        socket.emit("game:reveal", buildCasinoRevealEvent(payload.lastReveal));
+      }
+    }
+    return;
+  }
+
   if (memory?.gameState?.current_minigame === "combostreak") {
     const cctx = getComboContext(roomId);
     if (!cctx) return;
@@ -4669,7 +5337,8 @@ function getActiveTurnId(memory: RoomMemory): string | null {
     return null;
   }
   if (
-    gameState.current_minigame === "combostreak" &&
+    (gameState.current_minigame === "combostreak" ||
+      gameState.current_minigame === "casino") &&
     typeof payload?.activePlayerId === "string"
   ) {
     return payload.activePlayerId;
@@ -5208,6 +5877,129 @@ io.on("connection", (socket) => {
   });
 
   /* ------------------------------------------------------------------ */
+  /*  Casino: acciones de turno (sub-juego, celda, tier, decisión)      */
+  /* ------------------------------------------------------------------ */
+
+  socket.on("game:casinoAction", async (data, callback) => {
+    try {
+      const roomId = getSocketRoom(socket);
+      if (!roomId) {
+        callback({ error: "No estás en una sala" });
+        return;
+      }
+      const playerId = (socket.data as any).sessionId as string | undefined;
+      if (!playerId || isSessionOffline(roomId, playerId)) {
+        callback({ error: "No estás en la partida" });
+        return;
+      }
+      const memory = getRoom(roomId);
+      if (!memory || !memory.gameState) {
+        callback({ error: "No hay partida activa" });
+        return;
+      }
+      if (memory.gameState.current_minigame !== "casino") {
+        callback({ error: "No hay partida de Casino activa" });
+        return;
+      }
+      const ctx = getCasinoContext(roomId);
+      if (!ctx) {
+        callback({ error: "No hay partida de Casino activa" });
+        return;
+      }
+      const { memory: casinoMemory, payload } = ctx;
+      if (payload.phase === "ended") {
+        callback({ error: "El Casino ya terminó" });
+        return;
+      }
+
+      const action = typeof data?.action === "string" ? data.action : "";
+      const bank = getCasinoBank(roomId);
+
+      if (action === "vote_subgame") {
+        if (payload.phase !== "voting") {
+          callback({ error: "No es momento de votar" });
+          return;
+        }
+        const voterIds = Array.from(casinoMemory.players.keys());
+        const outcome = submitCasinoVote(
+          payload,
+          playerId,
+          typeof data?.subgame === "string" ? data.subgame : "",
+          voterIds
+        );
+        if (!outcome.ok) {
+          callback({ error: outcome.error });
+          return;
+        }
+        void persistGameState(roomId);
+        if (outcome.allVoted) {
+          await resolveCasinoVotingTurn(roomId);
+        } else {
+          io.to(roomId).emit(
+            "game:roundStart",
+            buildCasinoRoundStartEvent(payload)
+          );
+        }
+        callback({ ok: true, allVoted: outcome.allVoted });
+        return;
+      }
+
+      if (!payload.activePlayerId || payload.activePlayerId !== playerId) {
+        callback({ error: "No es tu turno" });
+        return;
+      }
+
+      if (action === "choose_ruleta_cell") {
+        const outcome = chooseCasinoRuletaCell(
+          payload,
+          typeof data?.cellId === "string" ? data.cellId : "",
+          bank
+        );
+        if (!outcome.ok) {
+          callback({ error: outcome.error });
+          return;
+        }
+        void persistGameState(roomId);
+        emitCasinoQuestion(roomId);
+        callback({ ok: true, kind: outcome.kind });
+        return;
+      }
+
+      if (action === "choose_reloj_tier") {
+        const outcome = chooseCasinoRelojTier(
+          payload,
+          Number(data?.tier),
+          bank
+        );
+        if (!outcome.ok) {
+          callback({ error: outcome.error });
+          return;
+        }
+        void persistGameState(roomId);
+        emitCasinoQuestion(roomId);
+        callback({ ok: true, kind: outcome.kind });
+        return;
+      }
+
+      if (action === "decide") {
+        const decision =
+          typeof data?.decision === "string" ? data.decision : "";
+        const outcome = await applyCasinoDecision(roomId, decision);
+        if (!outcome.ok) {
+          callback({ error: outcome.error });
+          return;
+        }
+        callback({ ok: true });
+        return;
+      }
+
+      callback({ error: "Acción inválida" });
+    } catch (err: any) {
+      callback({ error: err.message });
+    }
+  });
+
+  /* ------------------------------------------------------------------ */
   /*  Partida: game:answer                                              */
   /* ------------------------------------------------------------------ */
 
@@ -5317,6 +6109,44 @@ io.on("connection", (socket) => {
         if (allAnswered) {
           finishRespuestasAnswering(roomId);
         }
+        return;
+      }
+
+      if (memory.gameState.current_minigame === "casino") {
+        const cctx = getCasinoContext(roomId);
+        if (!cctx) {
+          callback({ error: "No hay pregunta activa" });
+          return;
+        }
+        const { payload } = cctx;
+        const playerId = (socket.data as any).sessionId ?? socket.id;
+        if (payload.phase !== "question" || !payload.currentQuestion) {
+          callback({ error: "No hay pregunta activa" });
+          return;
+        }
+        if (!payload.activePlayerId || playerId !== payload.activePlayerId) {
+          callback({ error: "No es tu turno" });
+          return;
+        }
+        const casinoAnswer =
+          typeof data?.answer === "string" ? data.answer : "";
+        const reveal = await resolveCasinoAnswer(roomId, {
+          playerId,
+          answer: casinoAnswer,
+          timedOut: false,
+        });
+        if (!reveal) {
+          callback({ error: "No hay pregunta activa" });
+          return;
+        }
+        callback({
+          ok: true,
+          correct: reveal.correct,
+          delta: reveal.delta,
+          coins: reveal.coins,
+          roundOver: reveal.roundOver,
+          stage: reveal.stage,
+        });
         return;
       }
 

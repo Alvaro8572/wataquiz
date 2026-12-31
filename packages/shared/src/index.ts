@@ -22,6 +22,7 @@ export const MinigameSchema = z.enum([
   "respuestas_locas",
   "combostreak",
   "papa_caliente",
+  "casino",
   "muerte_subita",
 ]);
 export type Minigame = z.infer<typeof MinigameSchema>;
@@ -87,6 +88,8 @@ export const RoomConfigSchema = z.object({
     respuestas_locas: z.number().min(0).max(25),
     combostreak: z.number().min(0).max(25),
     papa_caliente: z.number().min(0).max(25),
+    // Optional on input for legacy persisted rooms; defaults to 0 (off).
+    casino: z.number().min(0).max(25).default(0),
   }),
   // Modo de juego de la sala (no es un minijuego): "clasico" es el juego de
   // siempre; "batallon" agrega la capa de power-ups. Optional on input for
@@ -183,6 +186,7 @@ export interface ClientToServerEvents {
   "room:updateConfig": (data: any, callback: (res: any) => void) => void;
   "room:start": (data: any, callback: (res: any) => void) => void;
   "game:answer": (data: any, callback: (res: any) => void) => void;
+  "game:casinoAction": (data: any, callback: (res: any) => void) => void;
   "game:usePowerUp": (data: any, callback: (res: any) => void) => void;
   // Debug SOLO localhost: otorga un power-up al jugador conectado.
   "game:debugGrantPowerUp": (data: any, callback: (res: any) => void) => void;

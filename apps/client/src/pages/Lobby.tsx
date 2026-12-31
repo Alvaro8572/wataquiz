@@ -10,19 +10,31 @@ type MinigameKey =
   | "impostor"
   | "respuestas_locas"
   | "combostreak"
-  | "papa_caliente";
+  | "papa_caliente"
+  | "casino";
 
-const MINIGAMES: Array<{
+type MinigameConfig = {
   key: MinigameKey;
   label: string;
   icon: string;
   min: number;
-}> = [
+};
+
+const GENERAL_MINIGAMES: MinigameConfig[] = [
   { key: "preguntas", label: "Preguntas", icon: "🤔", min: 0 },
   { key: "impostor", label: "Impostor", icon: "🎭", min: 0 },
   { key: "respuestas_locas", label: "Respuestas locas", icon: "😂", min: 0 },
   { key: "combostreak", label: "ComboStreak", icon: "🔥", min: 0 },
   { key: "papa_caliente", label: "Papa caliente", icon: "🥔", min: 0 },
+];
+
+const CASINO_MINIGAMES: MinigameConfig[] = [
+  { key: "casino", label: "Casino", icon: "🎰", min: 0 },
+];
+
+const MINIGAMES: MinigameConfig[] = [
+  ...GENERAL_MINIGAMES,
+  ...CASINO_MINIGAMES,
 ];
 
 const MINIGAME_LABEL: Record<string, string> = Object.fromEntries(
@@ -261,6 +273,47 @@ export function Lobby() {
     emitConfig({ ...config, orden: nextOrden });
   };
 
+  const renderMinigameRow = (m: MinigameConfig) => {
+    const value = Number(repeticiones[m.key] ?? m.min);
+    const off = m.min === 0 && value === 0;
+    return (
+      <div className="config-row" key={m.key}>
+        <span className="config-name">
+          <span style={{ marginRight: 8 }}>{m.icon}</span>
+          {m.label}
+          {off && (
+            <span className="badge badge-red" style={{ marginLeft: 8 }}>
+              apagado
+            </span>
+          )}
+        </span>
+        {isHost ? (
+          <div className="stepper">
+            <button
+              className="stepper-btn"
+              onClick={() => updateRep(m.key, -1)}
+              disabled={value <= m.min}
+              aria-label={`Restar una repetición de ${m.label}`}
+            >
+              −
+            </button>
+            <span className="stepper-value">{value}</span>
+            <button
+              className="stepper-btn"
+              onClick={() => updateRep(m.key, 1)}
+              disabled={value >= 25}
+              aria-label={`Sumar una repetición de ${m.label}`}
+            >
+              +
+            </button>
+          </div>
+        ) : (
+          <span className="config-value">{value}</span>
+        )}
+      </div>
+    );
+  };
+
   const handleCopyCode = async () => {
     try {
       await navigator.clipboard.writeText(room.code);
@@ -430,46 +483,23 @@ export function Lobby() {
               : "Modo clásico: la partida de siempre, sin power-ups."}
           </p>
 
-          {MINIGAMES.map((m) => {
-            const value = Number(repeticiones[m.key] ?? m.min);
-            const off = m.min === 0 && value === 0;
-            return (
-              <div className="config-row" key={m.key}>
-                <span className="config-name">
-                  <span style={{ marginRight: 8 }}>{m.icon}</span>
-                  {m.label}
-                  {off && (
-                    <span className="badge badge-red" style={{ marginLeft: 8 }}>
-                      apagado
-                    </span>
-                  )}
-                </span>
-                {isHost ? (
-                  <div className="stepper">
-                    <button
-                      className="stepper-btn"
-                      onClick={() => updateRep(m.key, -1)}
-                      disabled={value <= m.min}
-                      aria-label={`Restar una repetición de ${m.label}`}
-                    >
-                      −
-                    </button>
-                    <span className="stepper-value">{value}</span>
-                    <button
-                      className="stepper-btn"
-                      onClick={() => updateRep(m.key, 1)}
-                      disabled={value >= 25}
-                      aria-label={`Sumar una repetición de ${m.label}`}
-                    >
-                      +
-                    </button>
-                  </div>
-                ) : (
-                  <span className="config-value">{value}</span>
-                )}
-              </div>
-            );
-          })}
+          <div className="config-section">
+            <h3 className="config-section-title">Generales</h3>
+            {GENERAL_MINIGAMES.map((m) => renderMinigameRow(m))}
+          </div>
+
+          <div className="config-section">
+            <h3 className="config-section-title">Casino</h3>
+            <div className="casino-lobby-card">
+              {CASINO_MINIGAMES.map((m) => renderMinigameRow(m))}
+              <p className="config-note casino-lobby-note">
+                5 sub-juegos con WataCoins (100 iniciales): cada ronda se vota
+                entre Ruleta de Puntos, 21 Preguntas, Dados del Destino, Contra
+                el Reloj y Todo o Nada; el ganador se juega una ronda y todos
+                participan una vez. Al final 5 WC = 1 pt.
+              </p>
+            </div>
+          </div>
 
           <div className="config-row category-config-row">
             <div className="category-header">
@@ -530,7 +560,7 @@ export function Lobby() {
 
             <p className="config-note category-note">
               {isHost
-                ? "Elegí qué categorías del banco de preguntas se juegan. Tiene que quedar al menos una activa; aplica a Preguntas, Papa caliente, ComboStreak, Impostor y desempate (Respuestas locas no usa categorías)."
+                ? "Elegí qué categorías del banco de preguntas se juegan. Tiene que quedar al menos una activa; aplica a Preguntas, Papa caliente, ComboStreak, Impostor, Casino y desempate (Respuestas locas no usa categorías)."
                 : "El anfitrión elige qué categorías de preguntas se juegan."}
             </p>
           </div>

@@ -522,6 +522,7 @@ function parseRoomConfig(raw: unknown): RoomConfig {
       respuestas_locas: 0,
       combostreak: 0,
       papa_caliente: 1,
+      casino: 0,
     },
     modo: "clasico",
     orden: ["preguntas", "papa_caliente"],
@@ -673,6 +674,7 @@ async function hydrateFromRoomRow(row: any): Promise<RoomMemory | null> {
       "respuestas_locas",
       "combostreak",
       "papa_caliente",
+      "casino",
     ]);
     const resumable =
       Boolean(gameState) &&
@@ -785,6 +787,7 @@ const PLAYABLE_MINIGAMES: ReadonlySet<Minigame> = new Set<Minigame>([
   "combostreak",
   "respuestas_locas",
   "impostor",
+  "casino",
 ]);
 
 /**
@@ -1015,6 +1018,8 @@ export interface LeaveRoomResult {
   impostorPlayerLeft: boolean;
   preguntasActiveLeft: boolean;
   papaHolderLeft: boolean;
+  casinoActiveLeft: boolean;
+  casinoVotingLeft: boolean;
 }
 
 /** Jugador activo de Preguntas (turn_order[currentPlayerIndex]) o null. */
@@ -1067,6 +1072,36 @@ function removeFromGameState(gameState: GameState, sessionId: SessionId): void {
     );
     payload.roundIndex = Math.max(0, roundIndex - removedBefore);
     payload.totalRounds = payload.roundOrder.length;
+  }
+
+  // Casino: hay una entrada por turno en turnOrder; el índice actual debe
+  // seguir apuntando a la misma ronda pendiente tras filtrar al que sale.
+  if (Array.isArray(payload.turnOrder) && typeof payload.turnIndex === "number") {
+    const turnIndex = Number.isFinite(payload.turnIndex)
+      ? Math.max(0, Math.floor(payload.turnIndex))
+      : 0;
+    let removedBefore = 0;
+    for (let i = 0; i < turnIndex && i < payload.turnOrder.length; i++) {
+      if (payload.turnOrder[i] === sessionId) removedBefore++;
+    }
+    payload.turnOrder = payload.turnOrder.filter(
+      (id: unknown) => id !== sessionId
+    );
+    payload.turnIndex = Math.max(0, turnIndex - removedBefore);
+  }
+  if (
+    payload.coinsByPlayer &&
+    typeof payload.coinsByPlayer === "object" &&
+    !Array.isArray(payload.coinsByPlayer)
+  ) {
+    delete payload.coinsByPlayer[sessionId];
+  }
+  if (
+    payload.votes &&
+    typeof payload.votes === "object" &&
+    !Array.isArray(payload.votes)
+  ) {
+    delete payload.votes[sessionId];
   }
 
   // Respuestas locas: limpiar la respuesta y el voto del jugador que sale.
@@ -1197,6 +1232,12 @@ export function leaveRoom(sessionId: SessionId): LeaveRoomResult | null {
       memory.gameState != null &&
       memory.gameState.current_minigame === "papa_caliente" &&
       getPapaHolderPlayerId(memory.gameState) === sessionId;
+    const casinoActiveLeft =
+      memory.gameState?.current_minigame === "casino" &&
+      (memory.gameState.payload_json as any)?.activePlayerId === sessionId;
+    const casinoVotingLeft =
+      memory.gameState?.current_minigame === "casino" &&
+      (memory.gameState.payload_json as any)?.phase === "voting";
 
     memory.players.delete(sessionId);
     // Limpiar inventario de Batallón del jugador que se fue.
@@ -1264,6 +1305,8 @@ export function leaveRoom(sessionId: SessionId): LeaveRoomResult | null {
         impostorPlayerLeft,
         preguntasActiveLeft,
         papaHolderLeft,
+        casinoActiveLeft,
+        casinoVotingLeft,
       };
     }
 
@@ -1317,6 +1360,8 @@ export function leaveRoom(sessionId: SessionId): LeaveRoomResult | null {
       impostorPlayerLeft,
       preguntasActiveLeft,
       papaHolderLeft,
+      casinoActiveLeft,
+      casinoVotingLeft,
     };
   }
 
